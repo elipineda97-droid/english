@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<script type="text/plain" id="rti-api"><script type="text/plain" id="rti-api">https://script.google.com/macros/s/AKfycby2FlLLv4_xzIAnPHbAIvmrwsjoe7Cq0P_kRYP7xgw_4r3fQNvfNT2ytvKU3NytlF5ynA/exec</script>
+<!-- TEACHER: line 4 is only for the copy of this file that lives outside Google (GitHub Pages).
+     Replace the words between the two tags of line 4 with the web app link of your sheet. The link ends with /exec -->
+<base target="_top">
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Road to Intermediate</title>
+<style>
+:root{--bg:#f5f2ea;--card:#ffffff;--ink:#17262b;--muted:#5b6b70;--line:#d9d4c7;--brand:#0f6e63;--brandink:#ffffff;--soft:#e2f1ee;--accent:#b7791f;--ok:#1b7a43;--okbg:#e2f4e8;--bad:#b3261e;--badbg:#fbe8e6;--hintbg:#fff3d1;--hintink:#6b4a00}
+@media (prefers-color-scheme:dark){:root{--bg:#10181a;--card:#1a2427;--ink:#e7eeee;--muted:#9db0b3;--line:#2d3b3f;--brand:#45bcab;--brandink:#04211d;--soft:#17332f;--accent:#f0b84a;--ok:#6fd598;--okbg:#143424;--bad:#ff8f85;--badbg:#3a1a18;--hintbg:#3a3012;--hintink:#f4d98a}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+#bar{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--brand);color:var(--brandink);font-weight:600;font-size:15px}
+#sync{font-weight:400;font-size:13px;opacity:.9}
+#app{max-width:560px;margin:0 auto;padding:14px 14px 48px}
+h1{font-size:24px;line-height:1.2;margin:6px 0 4px}
+h2{font-size:19px;margin:0 0 6px}
+p{margin:6px 0}
+.muted{color:var(--muted);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.hero{border:2px solid var(--brand)}
+.row{display:flex;gap:10px;align-items:center}
+.grow{flex:1;min-width:0}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:10px 14px;cursor:pointer;width:100%;text-align:center}
+button:disabled{opacity:.55;cursor:default}
+button.primary{background:var(--brand);border-color:var(--brand);color:var(--brandink);font-weight:600}
+button.small{width:auto;min-height:40px;padding:6px 12px;font-size:15px}
+button.link{width:auto;min-height:36px;border:none;background:none;color:var(--muted);padding:4px 6px;font-size:15px}
+.stack>*+*{margin-top:10px}
+label{display:block;font-size:15px;color:var(--muted);margin:10px 0 4px}
+input[type=text],input[type=tel]{font:inherit;width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:12px 0}
+.check input{width:22px;height:22px;margin-top:2px;flex:none}
+.err{color:var(--bad);font-size:15px;min-height:20px;margin:6px 0}
+.top{display:flex;justify-content:space-between;align-items:center}
+.steplabel{font-size:14px;color:var(--muted)}
+.pbar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:6px 0 2px}
+.pfill{height:100%;background:var(--brand)}
+.q{font-size:19px;white-space:pre-line;margin:0 0 12px}
+.opts>*+*{margin-top:8px}
+button.opt{text-align:left}
+button.right{background:var(--okbg);border-color:var(--ok);color:var(--ok);font-weight:600}
+button.wrong{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+button.chosen{border-color:var(--brand);background:var(--soft)}
+.fb{border-radius:12px;padding:10px 12px;margin-top:12px;font-size:16px;display:none;white-space:pre-line}
+.fb.ok{display:block;background:var(--okbg);color:var(--ok)}
+.fb.bad{display:block;background:var(--badbg);color:var(--bad)}
+.fb.hint{display:block;background:var(--hintbg);color:var(--hintink)}
+.fb.note{display:block;background:var(--soft);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:52px;padding:8px;border:1px dashed var(--line);border-radius:12px;margin-bottom:10px}
+.chips.answer{border-style:solid;background:var(--soft)}
+.chip{width:auto;min-height:40px;padding:6px 12px}
+.line{font-size:22px;font-weight:600;margin:4px 0 12px}
+.mlist>*+*{margin-top:8px}
+.m{display:flex;gap:12px;align-items:center;text-align:left}
+.badge{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;background:var(--soft);color:var(--brand)}
+.badge.done{background:var(--okbg);color:var(--ok)}
+.badge.lock{background:var(--line);color:var(--muted)}
+.tag{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--brand)}
+.big{font-size:40px;font-weight:700;line-height:1.1}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}
+.rec{color:var(--bad);font-weight:600}
+#toast{position:fixed;left:12px;right:12px;bottom:14px;max-width:536px;margin:0 auto;background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:12px;font-size:15px;display:none;z-index:9}
+audio{width:100%;margin-top:8px}
+.stat{display:flex;gap:8px;margin-top:12px}
+.stat>div{flex:1;background:var(--soft);border-radius:12px;padding:8px 6px;text-align:center}
+.stat b{display:block;font-size:20px}
+.stat span{font-size:13px;color:var(--muted)}
+.score{display:flex;align-items:baseline;gap:12px;margin-top:6px}
+.bars{margin:10px 0 4px}
+.bar{display:flex;align-items:center;gap:8px;font-size:14px;margin:5px 0}
+.bar .nm{width:62px;color:var(--muted)}
+.bar .tr{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar .fl{height:100%;background:var(--ok)}
+.bar .fl.mid{background:var(--accent)}
+.bar .fl.low{background:var(--bad)}
+.bar .pc{width:40px;text-align:right}
+.seg{display:flex;gap:6px;margin:10px 0}
+.seg button{min-height:44px;padding:6px 4px;font-size:14px}
+.seg button.on{background:var(--brand);color:var(--brandink);border-color:var(--brand);font-weight:600}
+.g{display:flex;gap:12px;align-items:center;text-align:left}
+.gi{flex:none;width:40px;height:40px;border-radius:10px;background:var(--soft);color:var(--brand);display:flex;align-items:center;justify-content:center;font-weight:700}
+.tense{display:inline-block;font-size:14px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--brand);color:var(--brandink);margin-bottom:10px}
+.timer{font-variant-numeric:tabular-nums;font-weight:700}
+.tok{width:auto;min-height:44px;padding:6px 12px}
+.tok.sel{border-color:var(--bad);background:var(--badbg);color:var(--bad);text-decoration:line-through}
+.tok.fixed{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:600}
+.cols{display:flex;gap:10px}
+.cols>div{flex:1}
+.cols button{margin-bottom:8px}
+button.pickd{border-color:var(--brand);background:var(--soft)}
+.word{font-size:34px;font-weight:700;text-align:center;margin:6px 0 12px}
+.tag.lightRED{background:var(--badbg);color:var(--bad)}
+.tag.lightYELLOW{background:var(--hintbg);color:var(--hintink)}
+.tag.lightGREEN{background:var(--okbg);color:var(--ok)}
+.foot{text-align:center;font-size:13px;color:var(--muted);margin-top:6px}
+.wbad{color:var(--bad);text-decoration:underline}
+.wmid{color:var(--accent)}
+.wmiss{color:var(--bad);text-decoration:line-through}
+a.btn{display:block;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:48px;padding:11px 14px;text-align:center;text-decoration:none;margin-top:8px}
+</style>
+</head>
+<body class="notranslate">
+<div id="bar"><span>Road to Intermediate</span><span id="sync"></span></div>
+<div id="app"><div class="card"><p>Loading…</p></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+(function () {
+'use strict';
+
+/*ENGINE-START*/
+/* Sentence engine: the program verbs of Phase 1A to 2B in the six tenses of the Basic level.
+   Pure functions, no screen code. The same file is tested in Node. All sentences are original. */
+var ENG = (function () {
+  var TN = { FUT: 'Simple Future', PRP: 'Present Progressive', PAST: 'Simple Past', PRS: 'Simple Present', PPF: 'Present Perfect', PAP: 'Past Progressive' };
+  var SCOPE = { P1: ['FUT', 'PRP', 'PAST'], P2: ['PRS', 'PPF', 'PAP'], ALL: ['FUT', 'PRP', 'PAST', 'PRS', 'PPF', 'PAP'] };
+  var CODE = { FUT: 'F', PRP: 'R', PAST: 'P', PRS: 'S', PPF: 'H', PAP: 'W' };
+  var PHASE = { FUT: 1, PRP: 1, PAST: 1, PRS: 2, PPF: 2, PAP: 2 };
+  var TIME = {
+    FUT: ['tomorrow', 'tonight', 'next week'],
+    PRP: ['right now', 'at the moment'],
+    PAST: ['yesterday', 'last night', 'last week'],
+    PRS: ['every day', 'every week', 'on Saturdays'],
+    PPF: ['today', 'this week'],
+    PAP: ['yesterday at noon', 'yesterday at five', 'yesterday in the afternoon']
+  };
+  var WHW = { o: 'what', p: 'where', w: 'who' };
+  /* base, S form, past, past participle, -ing, phase, tenses not used (F R P S H W), complements text|kind, flags
+     kind: o = thing (What), p = place (Where), w = person (Who), x = no WH question. flag n = no time word in Simple Present */
+  var RAW = [
+    ['eat', 'eats', 'ate', 'eaten', 'eating', 1, '', 'pizza|o,chicken|o,an apple|o'],
+    ['drink', 'drinks', 'drank', 'drunk', 'drinking', 1, '', 'coffee|o,water|o,orange juice|o'],
+    ['read', 'reads', 'read', 'read', 'reading', 1, '', 'a book|o,the newspaper|o,an email|o'],
+    ['write', 'writes', 'wrote', 'written', 'writing', 1, '', 'a letter|o,an email|o,a message|o'],
+    ['watch', 'watches', 'watched', 'watched', 'watching', 1, '', 'a movie|o,TV|o,the news|o'],
+    ['call', 'calls', 'called', 'called', 'calling', 1, '', 'a friend|w,the doctor|w,the teacher|w'],
+    ['take', 'takes', 'took', 'taken', 'taking', 1, '', 'a taxi|o,the bus|o,a shower|x'],
+    ['give', 'gives', 'gave', 'given', 'giving', 1, '', 'a present|o,flowers|o,money|o'],
+    ['buy', 'buys', 'bought', 'bought', 'buying', 1, '', 'bread|o,fruit|o,milk|o'],
+    ['sell', 'sells', 'sold', 'sold', 'selling', 1, '', 'fruit|o,phones|o,clothes|o'],
+    ['open', 'opens', 'opened', 'opened', 'opening', 1, '', 'the door|o,the window|o,the store|o'],
+    ['close', 'closes', 'closed', 'closed', 'closing', 1, '', 'the door|o,the window|o,the store|o'],
+    ['listen to', 'listens to', 'listened to', 'listened to', 'listening to', 1, '', 'music|o,the radio|o,a podcast|o'],
+    ['go', 'goes', 'went', 'gone', 'going', 1, '', 'to the mall|p,to the beach|p,to school|p'],
+    ['come', 'comes', 'came', 'come', 'coming', 1, '', 'to class|x,to the office|x,home|x'],
+    ['sit', 'sits', 'sat', 'sat', 'sitting', 1, '', 'on the sofa|p,in the park|p,near the window|p'],
+    ['stand', 'stands', 'stood', 'stood', 'standing', 1, '', 'in line|p,at the door|p,near the window|p'],
+    ['cook', 'cooks', 'cooked', 'cooked', 'cooking', 1, '', 'dinner|o,rice|o,chicken soup|o'],
+    ['ask', 'asks', 'asked', 'asked', 'asking', 1, '', 'a question|o,for help|x,for directions|x'],
+    ['play', 'plays', 'played', 'played', 'playing', 1, '', 'soccer|o,the guitar|o,video games|o'],
+    ['tell', 'tells', 'told', 'told', 'telling', 1, '', 'a story|x,the truth|x,a joke|x'],
+    ['work', 'works', 'worked', 'worked', 'working', 1, '', 'in a bank|p,at a hospital|p,in an office|p'],
+    ['repair', 'repairs', 'repaired', 'repaired', 'repairing', 1, '', 'cars|o,computers|o,phones|o'],
+    ['study', 'studies', 'studied', 'studied', 'studying', 1, '', 'English|o,math|o,history|o'],
+    ['bring', 'brings', 'brought', 'brought', 'bringing', 1, '', 'the books|o,food|o,water|o'],
+    ['pick up', 'picks up', 'picked up', 'picked up', 'picking up', 1, '', 'the children|x,the mail|o,a package|o'],
+    ['put', 'puts', 'put', 'put', 'putting', 1, '', 'the keys on the table|x,the books in the bag|x'],
+    ['meet', 'meets', 'met', 'met', 'meeting', 1, '', 'a friend|w,the new teacher|w,a client|w'],
+    ['drive', 'drives', 'drove', 'driven', 'driving', 2, '', 'a car|o,a truck|o,a taxi|o'],
+    ['dance', 'dances', 'danced', 'danced', 'dancing', 2, '', 'salsa|o,merengue|o,punta|o'],
+    ['want', 'wants', 'wanted', 'wanted', 'wanting', 2, 'FRHW', 'a pizza|o,a coffee|o,a new phone|o', 'n'],
+    ['know', 'knows', 'knew', 'known', 'knowing', 2, 'FRHW', 'the answer|o,the address|o,the rules|o', 'n'],
+    ['teach', 'teaches', 'taught', 'taught', 'teaching', 2, '', 'English|o,math|o,a class|o'],
+    ['visit', 'visits', 'visited', 'visited', 'visiting', 2, '', 'a friend|w,the museum|o,the doctor|w'],
+    ['think', 'thinks', 'thought', 'thought', 'thinking', 2, '', 'about the exam|x,about the trip|x,about the future|x'],
+    ['like', 'likes', 'liked', 'liked', 'liking', 2, 'FRHW', 'the movie|o,the food|o,the song|o', 'n'],
+    ['plan', 'plans', 'planned', 'planned', 'planning', 2, '', 'a trip|o,a party|o,a meeting|o'],
+    ['travel', 'travels', 'traveled', 'traveled', 'traveling', 2, '', 'to Roatan|p,to Copan|p,to Tela|p'],
+    ['talk', 'talks', 'talked', 'talked', 'talking', 2, '', 'to the teacher|x,about the exam|x,with a friend|x'],
+    ['need', 'needs', 'needed', 'needed', 'needing', 2, 'RW', 'help|o,money|o,a taxi|o', 'n'],
+    ['make', 'makes', 'made', 'made', 'making', 2, '', 'a cake|o,breakfast|o,a list|o'],
+    ['do', 'does', 'did', 'done', 'doing', 2, '', 'the homework|o,exercise|o,the dishes|o'],
+    ['sing', 'sings', 'sang', 'sung', 'singing', 2, '', 'a song|o,in the shower|x,at church|x'],
+    ['walk', 'walks', 'walked', 'walked', 'walking', 2, '', 'to school|p,in the park|p,to work|p'],
+    ['feel', 'feels', 'felt', 'felt', 'feeling', 2, 'RW', 'happy|x,tired|x,sick|x'],
+    ['cut', 'cuts', 'cut', 'cut', 'cutting', 2, '', 'the cake|o,the paper|o,the grass|o'],
+    ['have', 'has', 'had', 'had', 'having', 2, 'RW', 'an exam|o,a meeting|o,a party|o'],
+    ['sleep', 'sleeps', 'slept', 'slept', 'sleeping', 2, '', 'on the sofa|p,at home|p,in a hotel|p'],
+    ['send', 'sends', 'sent', 'sent', 'sending', 2, '', 'a message|o,an email|o,a package|o'],
+    ['run', 'runs', 'ran', 'run', 'running', 2, '', 'in the park|p,on the beach|p,at the gym|p'],
+    ['see', 'sees', 'saw', 'seen', 'seeing', 2, 'RW', 'a movie|o,the doctor|x,a friend|x'],
+    ['wear', 'wears', 'wore', 'worn', 'wearing', 2, '', 'a uniform|o,glasses|o,a blue shirt|o'],
+    ['argue', 'argues', 'argued', 'argued', 'arguing', 2, '', 'with a friend|x,about money|x,with the taxi driver|x'],
+    ['help', 'helps', 'helped', 'helped', 'helping', 2, '', 'a friend|w,the teacher|w,the children|w'],
+    ['pay', 'pays', 'paid', 'paid', 'paying', 2, '', 'the bill|o,the rent|o,the taxi|o']
+  ];
+  var VERBS = RAW.map(function (r) {
+    return { base: r[0], s3: r[1], past: r[2], pp: r[3], ing: r[4], ph: r[5], excl: r[6], flags: r[8] || '',
+      comps: r[7].split(',').map(function (c) { var a = c.split('|'); return { t: a[0], k: a[1] }; }) };
+  });
+  var SUBJ = [
+    { s: 'I', q: 'I', be: 'am', was: 'was', hv: 'have', dz: 'do', t: 0 },
+    { s: 'You', q: 'you', be: 'are', was: 'were', hv: 'have', dz: 'do', t: 0 },
+    { s: 'We', q: 'we', be: 'are', was: 'were', hv: 'have', dz: 'do', t: 0 },
+    { s: 'They', q: 'they', be: 'are', was: 'were', hv: 'have', dz: 'do', t: 0 },
+    { s: 'He', q: 'he', be: 'is', was: 'was', hv: 'has', dz: 'does', t: 1 },
+    { s: 'She', q: 'she', be: 'is', was: 'was', hv: 'has', dz: 'does', t: 1 },
+    { s: 'Marta', q: 'Marta', be: 'is', was: 'was', hv: 'has', dz: 'does', t: 1 },
+    { s: 'Luis', q: 'Luis', be: 'is', was: 'was', hv: 'has', dz: 'does', t: 1 }
+  ];
+  /* Regular past forms by the sound of -ed. The last five are common verbs added so the ID group is not too small. */
+  var ED = [['watched', 't'], ['cooked', 't'], ['asked', 't'], ['worked', 't'], ['picked', 't'], ['danced', 't'], ['liked', 't'], ['talked', 't'], ['walked', 't'], ['helped', 't'],
+    ['called', 'd'], ['opened', 'd'], ['closed', 'd'], ['listened', 'd'], ['played', 'd'], ['repaired', 'd'], ['studied', 'd'], ['planned', 'd'], ['traveled', 'd'], ['argued', 'd'],
+    ['wanted', 'id'], ['visited', 'id'], ['needed', 'id'], ['started', 'id'], ['waited', 'id'], ['decided', 'id'], ['invited', 'id'], ['ended', 'id']];
+  var HINT = {
+    CONTRACTION: 'Use full forms: is not, do not, did not.',
+    NOT_MISSING: 'This sentence is negative. You need NOT.',
+    FUT_WILL: 'In class we use GOING TO for Simple Future.',
+    FUT_GONNA: 'Write GOING TO, not gonna.',
+    BE_MISSING: 'You need AM, IS, ARE, WAS or WERE before the verb.',
+    BE_WRONG: 'Check AM, IS or ARE. Which one goes with this subject?',
+    WAS_WERE: 'Check WAS or WERE. Which one goes with this subject?',
+    GOING_TO_MISSING: 'Simple Future needs GOING TO before the verb.',
+    GOING_ING: 'After GOING TO the verb goes in base form.',
+    ING_MISSING: 'After AM, IS, ARE, WAS or WERE the action verb needs -ING.',
+    DID_PAST: 'Look at the verb after DID. DID already shows the past.',
+    DID_AFF: 'In an affirmative sentence you do not need DID. Use the past form of the verb.',
+    DID_MISSING: 'A negative sentence or a question in Simple Past needs DID.',
+    PAST_BASE: 'The time is in the past. Check the form of the verb.',
+    S3_MISSING: 'With HE, SHE or a name, check the ending of the verb in Simple Present.',
+    S3_EXTRA: 'Only HE, SHE or a name take the S form.',
+    DO_DOES: 'Check DO or DOES. Which one goes with this subject?',
+    DOES_S: 'Look at the verb after DOES. DOES already has the S.',
+    DO_MISSING: 'A negative sentence or a question in Simple Present needs DO or DOES.',
+    HAVE_MISSING: 'Present Perfect needs HAVE or HAS before the verb.',
+    HAVE_HAS: 'Check HAVE or HAS. Which one goes with this subject?',
+    PP_PAST: 'After HAVE or HAS you need the past participle, not the simple past.',
+    PP_BASE: 'After HAVE or HAS you need the past participle.',
+    WRONG_TENSE: 'Check the tense. Read the name of the tense again.',
+    Q_WORD_ORDER: 'Question order: question word, helper, person, verb.',
+    SPELLING: 'Almost. Check the spelling.'
+  };
+  var R = Math.random;
+  function setRandom(f) { R = f || Math.random; }
+  function pick(a) { return a[Math.floor(R() * a.length)]; }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function isQ(form) { return form === 'YN' || form === 'WH'; }
+  function skillOf(tn, form) { return tn + '_' + (isQ(form) ? 'Q' : form); }
+  function allowed(v, tn) { return v.excl.indexOf(CODE[tn]) < 0; }
+  function verbsFor(scope) { return VERBS.filter(function (v) { return scope !== 'P1' || v.ph === 1; }); }
+  function other(x) { return { is: 'are', are: 'is', am: 'is', was: 'were', were: 'was', has: 'have', have: 'has', does: 'do', 'do': 'does' }[x]; }
+  function alt(s) { return String(s).replace(/\btravelled\b/g, 'traveled').replace(/\btravelling\b/g, 'traveling'); }
+  function timeFor(tn, v) { return (tn === 'PRS' && v.flags.indexOf('n') >= 0) ? '' : pick(TIME[tn]); }
+
+  /* The sentence as a list of parts, each with its role. */
+  function parts(tn, form, v, sj, comp, time) {
+    var q = isQ(form), neg = form === 'NEG', out = [], aux = null, verb, going = false;
+    if (tn === 'FUT') { aux = sj.be; going = true; verb = v.base; }
+    else if (tn === 'PRP') { aux = sj.be; verb = v.ing; }
+    else if (tn === 'PAP') { aux = sj.was; verb = v.ing; }
+    else if (tn === 'PPF') { aux = sj.hv; verb = v.pp; }
+    else if (tn === 'PAST') { if (q || neg) { aux = 'did'; verb = v.base; } else verb = v.past; }
+    else { if (q || neg) { aux = sj.dz; verb = v.base; } else verb = sj.t ? v.s3 : v.base; }
+    if (form === 'WH') out.push({ t: WHW[comp.k], r: 'wh' });
+    if (q) { out.push({ t: aux, r: 'aux' }); out.push({ t: sj.q, r: 'subj' }); }
+    else { out.push({ t: sj.s, r: 'subj' }); if (aux) out.push({ t: aux, r: 'aux' }); if (neg) out.push({ t: 'not', r: 'not' }); }
+    if (going) out.push({ t: 'going to', r: 'going' });
+    out.push({ t: verb, r: 'verb' });
+    if (form !== 'WH') out.push({ t: comp.t, r: 'comp' });
+    if (time) out.push({ t: time, r: 'time' });
+    return out;
+  }
+  function join(p) { return p.map(function (x) { return x.t; }).join(' '); }
+  function sentence(p, q) { return cap(join(p)) + (q ? '?' : '.'); }
+
+  /* Picks a verb, a subject, a complement and a time that fit together. o: {scope, tn, form, third, pronouns, filter} */
+  function context(o) {
+    o = o || {};
+    var scope = o.scope || 'ALL';
+    var tn = o.tn || pick(SCOPE[scope]);
+    var form = o.form || pick(['AFF', 'NEG', 'YN', 'WH']);
+    var vs = verbsFor(scope).filter(function (v) {
+      if (!allowed(v, tn)) return false;
+      if (o.filter && !o.filter(v)) return false;
+      if (form === 'WH' && !v.comps.some(function (c) { return !!WHW[c.k]; })) return false;
+      return true;
+    });
+    if (!vs.length) return null;
+    var v = pick(vs);
+    var comp = pick(form === 'WH' ? v.comps.filter(function (c) { return !!WHW[c.k]; }) : v.comps);
+    var third = SUBJ.filter(function (s) { return s.t && !(o.pronouns && s.s.length > 3); });
+    var rest = SUBJ.filter(function (s) { return !s.t && !(isQ(form) && s.s === 'I'); });
+    var sj = o.third ? pick(third) : (R() < 0.6 ? pick(third) : pick(rest));
+    return { tn: tn, form: form, v: v, sj: sj, comp: comp, time: timeFor(tn, v) };
+  }
+  function idOf(c) { return c.tn + '|' + c.form + '|' + c.v.base; }
+  function verbPhrase(c) {
+    return parts(c.tn, c.form, c.v, c.sj, c.comp, '').filter(function (x) { return /^(aux|not|going|verb)$/.test(x.r); }).map(function (x) { return x.t; }).join(' ');
+  }
+
+  /* 1. Fill the gap with the verb. Forms: AFF or NEG. */
+  function gapItem(c) {
+    var tail = c.comp.t + (c.time ? ' ' + c.time : '');
+    return { kind: 'gap', key: skillOf(c.tn, c.form), tn: c.tn, form: c.form, id: idOf(c),
+      prompt: c.sj.s + ' ___ (' + (c.form === 'NEG' ? 'not ' : '') + c.v.base + ') ' + tail + '.',
+      ans: verbPhrase(c), full: sentence(parts(c.tn, c.form, c.v, c.sj, c.comp, c.time), false), c: c };
+  }
+
+  /* 2. Build the question from chips. One extra chip is a trap. Forms: YN or WH. */
+  function traps(c) {
+    var v = c.v, sj = c.sj, d = [];
+    if (c.tn === 'PAST') d.push([v.past !== v.base ? v.past : v.s3, 'DID_PAST']);
+    else if (c.tn === 'PRS') { if (sj.t) d.push([v.s3, 'DOES_S']); d.push([other(sj.dz), 'DO_DOES']); }
+    else if (c.tn === 'FUT') { d.push([other(sj.be), 'BE_WRONG']); d.push([v.ing, 'GOING_ING']); }
+    else if (c.tn === 'PRP') { d.push([v.base, 'ING_MISSING']); d.push([other(sj.be), 'BE_WRONG']); }
+    else if (c.tn === 'PAP') { d.push([v.base, 'ING_MISSING']); d.push([other(sj.was), 'WAS_WERE']); }
+    else { if (v.past !== v.pp) d.push([v.past, 'PP_PAST']); d.push([other(sj.hv), 'HAVE_HAS']); }
+    return d;
+  }
+  function qbItem(c) {
+    var p = parts(c.tn, c.form, c.v, c.sj, c.comp, c.time);
+    var chips = p.map(function (x) { return x.t; });
+    var cand = traps(c).filter(function (d) { return chips.indexOf(d[0]) < 0; });
+    var ex = cand.length ? pick(cand) : null;
+    return { kind: 'qb', key: skillOf(c.tn, c.form), tn: c.tn, form: c.form, id: idOf(c), chips: chips,
+      extra: ex ? ex[0] : null, extraErr: ex ? ex[1] : '', full: sentence(p, true), c: c };
+  }
+
+  /* 3. One word is wrong: find it and fix it. */
+  var ALL4 = ['AFF', 'NEG', 'YN', 'WH'];
+  var FIX = {
+    DID_PAST: { tn: ['PAST'], forms: ['NEG', 'YN', 'WH'], role: 'verb', ok: function (v) { return v.past !== v.base; }, bad: function (c) { return c.v.past; } },
+    PAST_BASE: { tn: ['PAST'], forms: ['AFF'], role: 'verb', ok: function (v) { return v.past !== v.base; }, bad: function (c) { return c.v.base; } },
+    S3_MISSING: { tn: ['PRS'], forms: ['AFF'], third: true, role: 'verb', bad: function (c) { return c.v.base; } },
+    DOES_S: { tn: ['PRS'], forms: ['NEG', 'YN', 'WH'], third: true, role: 'verb', bad: function (c) { return c.v.s3; } },
+    DO_DOES: { tn: ['PRS'], forms: ['NEG', 'YN', 'WH'], role: 'aux', bad: function (c) { return other(c.sj.dz); } },
+    BE_WRONG: { tn: ['FUT', 'PRP'], forms: ALL4, role: 'aux', bad: function (c) { return other(c.sj.be); } },
+    ING_MISSING: { tn: ['PRP', 'PAP'], forms: ALL4, role: 'verb', bad: function (c) { return c.v.base; } },
+    GOING_ING: { tn: ['FUT'], forms: ALL4, role: 'verb', bad: function (c) { return c.v.ing; } },
+    PP_PAST: { tn: ['PPF'], forms: ALL4, role: 'verb', ok: function (v) { return v.past !== v.pp; }, bad: function (c) { return c.v.past; } },
+    HAVE_HAS: { tn: ['PPF'], forms: ALL4, role: 'aux', bad: function (c) { return other(c.sj.hv); } },
+    WAS_WERE: { tn: ['PAP'], forms: ALL4, role: 'aux', bad: function (c) { return other(c.sj.was); } }
+  };
+  function fixTypes(scope) {
+    return Object.keys(FIX).filter(function (k) { return FIX[k].tn.some(function (t) { return SCOPE[scope || 'ALL'].indexOf(t) >= 0; }); });
+  }
+  function fixItem(o) {
+    o = o || {};
+    var scope = o.scope || 'ALL';
+    var type = o.type || pick(fixTypes(scope));
+    var f = FIX[type];
+    var tn = pick(f.tn.filter(function (t) { return SCOPE[scope].indexOf(t) >= 0; }));
+    var c = context({ scope: scope, tn: tn, form: pick(f.forms), third: !!f.third, filter: function (v) {
+      return v.base.indexOf(' ') < 0 && v.base !== 'do' && v.base !== 'have' && (!f.ok || f.ok(v)) && (!o.not || v.base !== o.not);
+    } });
+    var p = parts(c.tn, c.form, c.v, c.sj, c.comp, c.time);
+    var idx = -1;
+    p.forEach(function (x, i) { if (x.r === f.role) idx = i; });
+    var tokens = p.map(function (x) { return x.t; });
+    var fix = tokens[idx];
+    tokens[idx] = f.bad(c);
+    if (idx === 0) fix = cap(fix);
+    tokens[0] = cap(tokens[0]);
+    return { kind: 'fix', err: type, key: skillOf(c.tn, c.form), tn: c.tn, form: c.form, id: type + '|' + c.v.base, tokens: tokens, bad: idx, fix: fix,
+      end: isQ(c.form) ? '?' : '.', full: sentence(p, isQ(c.form)), c: c };
+  }
+
+  /* 4. Same sentence, another tense. */
+  function tmItem(o) {
+    o = o || {};
+    var scope = o.scope || 'ALL';
+    var to = o.tn || pick(SCOPE[scope]);
+    var from = pick(SCOPE[scope].filter(function (t) { return t !== to; }));
+    var form = o.form || pick(['AFF', 'AFF', 'NEG', 'YN']);
+    var c = context({ scope: scope, tn: to, form: form, filter: function (v) { return allowed(v, from); } });
+    var q = isQ(form);
+    return { kind: 'tm', key: skillOf(to, form), tn: to, form: form, id: 'TM|' + idOf(c), from: from,
+      source: sentence(parts(from, form, c.v, c.sj, c.comp, timeFor(from, c.v)), q),
+      ans: cap(join(parts(to, form, c.v, c.sj, c.comp, ''))), time: c.time, end: q ? '?' : '.',
+      full: sentence(parts(to, form, c.v, c.sj, c.comp, c.time), q), c: c };
+  }
+
+  /* 5. Listen and name the tense. No time word in the audio. */
+  function lcItem(o) {
+    o = o || {};
+    var c = context({ scope: o.scope || 'ALL', tn: o.tn, form: pick(['AFF', 'AFF', 'NEG', 'YN']) });
+    /* "They cut the cake" sounds the same in Simple Present and Simple Past: with he or she the S form makes the difference */
+    if (c.form === 'AFF' && c.v.past === c.v.base && (c.tn === 'PRS' || c.tn === 'PAST') && !c.sj.t) c.sj = pick(SUBJ.filter(function (s) { return s.t; }));
+    return { kind: 'lc', key: 'LISTEN_' + c.tn, tn: c.tn, form: c.form, id: 'LC|' + idOf(c),
+      say: sentence(parts(c.tn, c.form, c.v, c.sj, c.comp, ''), isQ(c.form)), opts: SCOPE[o.scope || 'ALL'].slice(), c: c };
+  }
+
+  /* 6. The sound of -ed. */
+  function edItem(not) {
+    var x; do { x = pick(ED); } while (not && x[0] === not);
+    return { kind: 'ed', key: 'ED_' + x[1].toUpperCase(), word: x[0], sound: x[1], id: 'ED|' + x[0] };
+  }
+
+  /* 7. Match the base form with its past or its past participle. */
+  function vmBoard(scope, n) {
+    var col = scope === 'P1' ? 'past' : (scope === 'P2' ? 'pp' : (R() < 0.5 ? 'past' : 'pp'));
+    var pool = verbsFor(scope || 'ALL').filter(function (v) { return !/ed$/.test(v.past) && v[col] !== v.base && v.base.indexOf(' ') < 0; });
+    var chosen = [];
+    while (chosen.length < (n || 6) && pool.length) { chosen.push(pool.splice(Math.floor(R() * pool.length), 1)[0]); }
+    return { kind: 'vm', col: col, label: col === 'past' ? 'Past' : 'Past participle', key: col === 'past' ? 'IRREG_PAST' : 'IRREG_PP',
+      pairs: chosen.map(function (v) { return [v.base, v[col]]; }) };
+  }
+
+  /* Names the mistake in a wrong verb phrase. c: context, a: the answer in lower case without punctuation. Returns '' if unknown. */
+  function lev(a, b) {
+    var m = a.length, n = b.length, i, j, prev, cur, tmp;
+    if (Math.abs(m - n) > 2) return 3;
+    prev = []; for (j = 0; j <= n; j++) prev.push(j);
+    for (i = 1; i <= m; i++) { cur = [i]; for (j = 1; j <= n; j++) cur.push(Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1))); tmp = prev; prev = cur; }
+    return prev[n];
+  }
+  function grammar(c, a) {
+    var v = c.v, sj = c.sj, tn = c.tn, neg = c.form === 'NEG';
+    var w = a.split(' ');
+    function has(x) { return w.indexOf(x) >= 0; }
+    function any(l) { return l.some(has); }
+    function first(s) { return s.split(' ')[0]; }
+    var f = { base: first(v.base), s3: first(v.s3), past: first(v.past), pp: first(v.pp), ing: first(v.ing) };
+    var particle = v.base.indexOf(' ') > 0 ? v.base.slice(v.base.indexOf(' ') + 1) : '';
+    var core = w.slice();
+    if (particle && core.length > 1 && core[core.length - 1] === particle) core.pop();
+    var vw = core[core.length - 1];
+    if (a.indexOf("'") >= 0) return 'CONTRACTION';
+    if (neg && !has('not')) return 'NOT_MISSING';
+    if (tn === 'FUT') {
+      if (has('will')) return 'FUT_WILL';
+      if (has('gonna')) return 'FUT_GONNA';
+      if (!any(['am', 'is', 'are'])) return any(['was', 'were']) ? 'WRONG_TENSE' : 'BE_MISSING';
+      if (!has(sj.be)) return 'BE_WRONG';
+      if (a.indexOf('going to') < 0) return 'GOING_TO_MISSING';
+      if (vw !== f.base && (vw === f.ing || vw === f.past || vw === f.s3 || vw === f.pp)) return 'GOING_ING';
+      return '';
+    }
+    if (tn === 'PRP' || tn === 'PAP') {
+      var fam = tn === 'PRP' ? ['am', 'is', 'are'] : ['was', 'were'];
+      var oth = tn === 'PRP' ? ['was', 'were'] : ['am', 'is', 'are'];
+      if (a.indexOf('going to') >= 0 && f.ing !== 'going') return 'WRONG_TENSE';
+      if (!any(fam)) return any(oth.concat(['did', 'do', 'does', 'have', 'has'])) ? 'WRONG_TENSE' : 'BE_MISSING';
+      if (!has(tn === 'PRP' ? sj.be : sj.was)) return tn === 'PRP' ? 'BE_WRONG' : 'WAS_WERE';
+      if (vw !== f.ing && (vw === f.base || vw === f.s3 || vw === f.past || vw === f.pp)) return 'ING_MISSING';
+      return '';
+    }
+    if (tn === 'PPF') {
+      if (!any(['have', 'has'])) return any(['had', 'did', 'was', 'were', 'is', 'are', 'am']) ? 'WRONG_TENSE' : 'HAVE_MISSING';
+      if (!has(sj.hv)) return 'HAVE_HAS';
+      if (vw !== f.pp) {
+        if (vw === f.past) return 'PP_PAST';
+        if (vw === f.base || vw === f.s3 || vw === f.ing) return 'PP_BASE';
+      }
+      return '';
+    }
+    if (tn === 'PAST') {
+      if (!neg) {
+        if (has('did') && !(f.past === 'did' && w.length === 1)) return 'DID_AFF';
+        if (any(['was', 'were', 'is', 'are', 'am', 'have', 'has'])) return 'WRONG_TENSE';
+        if (vw !== f.past && (vw === f.base || vw === f.s3)) return 'PAST_BASE';
+        if (vw !== f.past && (vw === f.ing || vw === f.pp)) return 'WRONG_TENSE';
+        return '';
+      }
+      if (!has('did')) return any(['do', 'does', 'is', 'are', 'am', 'was', 'were', 'have', 'has']) ? 'WRONG_TENSE' : 'DID_MISSING';
+      if (vw !== f.base && (vw === f.past || vw === f.s3 || vw === f.pp)) return 'DID_PAST';
+      if (vw !== f.base && vw === f.ing) return 'WRONG_TENSE';
+      return '';
+    }
+    if (!neg) {
+      if (sj.t && vw === f.base && f.base !== f.s3) return 'S3_MISSING';
+      if (!sj.t && vw === f.s3 && f.base !== f.s3) return 'S3_EXTRA';
+      if (vw !== (sj.t ? f.s3 : f.base) && (vw === f.past || vw === f.ing || vw === f.pp)) return 'WRONG_TENSE';
+      return '';
+    }
+    if (!any(['do', 'does'])) return has('did') ? 'WRONG_TENSE' : 'DO_MISSING';
+    if (!has(sj.dz)) return 'DO_DOES';
+    if (vw !== f.base && vw === f.s3) return 'DOES_S';
+    if (vw !== f.base && (vw === f.past || vw === f.ing)) return 'WRONG_TENSE';
+    return '';
+  }
+  function diagnose(c, a) {
+    a = alt(a);
+    var g = grammar(c, a);
+    if (g) return g;
+    var d = lev(a, verbPhrase(c));
+    return d > 0 && d <= 2 ? 'SPELLING' : '';
+  }
+
+  return { TN: TN, SCOPE: SCOPE, PHASE: PHASE, TIME: TIME, VERBS: VERBS, SUBJ: SUBJ, ED: ED, HINT: HINT, FIX: FIX,
+    setRandom: setRandom, pick: pick, cap: cap, alt: alt, isQ: isQ, skillOf: skillOf, allowed: allowed, verbsFor: verbsFor,
+    parts: parts, sentence: sentence, context: context, verbPhrase: verbPhrase, gapItem: gapItem, qbItem: qbItem,
+    fixTypes: fixTypes, fixItem: fixItem, tmItem: tmItem, lcItem: lcItem, edItem: edItem, vmBoard: vmBoard, diagnose: diagnose };
+})();
+/*ENGINE-END*/
+
+var $app = document.getElementById('app');
+var S = { num: '', pin: '', me: '', missions: [], state: null, config: {}, feedback: null, today: '', group: null, kahoots: [] };   // pin holds the token after login
+var Q = [];          // answers waiting to be saved
+var POOL = null;     // questions for extra practice
+var TRAPS = {};      // tag prefix -> [[regex, error tag, hint]]
+var RUN = null;      // the activity on screen
+/* The same file runs in two places.
+   Inside Google (the page that the web app link opens): it talks to the sheet with google.script.run, and Google gives that page no microphone.
+   On any other address (GitHub Pages): it sends its requests to the web app link written in line 4, and it can use the microphone. */
+var PAGE_VERSION = '0.5.0';
+var GAS = !!(window.google && window.google.script && window.google.script.run);
+var API_URL = (function () {
+  if (typeof window.__rtiApi === 'string') return window.__rtiApi;   // for the tests
+  var n = document.getElementById('rti-api');
+  var m = /https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec/.exec(n ? String(n.textContent) : '');
+  return m ? m[0] : '';
+})();
+var MIC_PAGE = !GAS;      // false: this page can never get the microphone, so it never asks for it
+var MIC_OK = MIC_PAGE;    // turns false after the phone refuses the microphone
+var DEVICE = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'iOS' : (/Android/.test(navigator.userAgent) ? 'Android' : 'Other');
+var STEP_ORDER = ['diagnostic', 'warmup', 'listen', 'repeat', 'attack', 'interaction', 'proof', 'speak'];
+var STEP = {
+  diagnostic: { t: 'Diagnostic', d: 'One try for each question and no hints. Do your best. You will see your result at the end.' },
+  warmup: { t: 'Warm-up', d: 'Three quick questions to start.' },
+  listen: { t: 'Listen', d: 'Listen to the conversation and answer the questions.' },
+  repeat: { t: 'Repeat', d: 'Listen, repeat out loud and record yourself.' },
+  attack: { t: 'Attack!', d: 'Write complete sentences. Use full forms: I am, he is. No contractions.' },
+  interaction: { t: 'Interaction', d: 'Choose a question, ask it, then write the answer you hear.' },
+  proof: { t: 'Proof', d: 'Three new questions with no hints. This is your score for today.' },
+  speak: { t: 'Speak', d: 'Answer the examiner out loud. Then record one minute for your teacher.' },
+  extra: { t: 'Practice', d: '' }
+};
+var GLOBAL_TRAPS = [["\\b(i'm|you're|he's|she's|it's|we're|they're|isn't|aren't|wasn't|weren't|don't|doesn't|didn't|can't|won't|i'll|what's|where's|who's|that's|i've|haven't|hasn't)\\b", 'CONTRACTION', 'Use full forms: I am, he is, do not.']];
+var PRAISE = ['Correct! \u00a1Muy bien!', 'Great job! \u00a1Correcto!', 'Yes! \u00a1Excelente!', 'Perfect! \u00a1As\u00ed es!'];
+
+/* ------------------------------------------------------------ small tools */
+
+function el(tag, props) {
+  var n = document.createElement(tag), k, i;
+  props = props || {};
+  for (k in props) {
+    if (!Object.prototype.hasOwnProperty.call(props, k)) continue;
+    if (k === 'class') n.className = props[k];
+    else if (k === 'text') n.textContent = props[k];
+    else if (k.slice(0, 2) === 'on') n.addEventListener(k.slice(2), props[k]);
+    else if (props[k] !== false && props[k] !== null && props[k] !== undefined) n.setAttribute(k, props[k]);
+  }
+  for (i = 2; i < arguments.length; i++) add(n, arguments[i]);
+  return n;
+}
+function add(n, c) {
+  if (c === null || c === undefined || c === false) return;
+  if (Array.isArray(c)) { c.forEach(function (x) { add(n, x); }); return; }
+  n.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+}
+function show() {
+  $app.innerHTML = '';
+  for (var i = 0; i < arguments.length; i++) add($app, arguments[i]);
+  window.scrollTo(0, 0);
+}
+function shuffle(a) {
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toast.h); toast.h = setTimeout(function () { t.style.display = 'none'; }, 4500);
+}
+function setSync(txt) { document.getElementById('sync').textContent = txt; }
+function secsSince(t0) { return Math.min(180, Math.round((Date.now() - t0) / 1000)); }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+var LS = {
+  get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+  set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} },
+  del: function (k) { try { window.localStorage.removeItem(k); } catch (e) {} }
+};
+
+/* An error of the connection (not an answer of the sheet) carries net = true: the page keeps the session and the answers, and offers to try again. */
+function netError(msg) { var e = new Error(msg); e.net = true; return e; }
+var NO_NET = 'No connection. Check your internet and try again.';
+var SLOW_CALL = { saveAudio: 120000, getCoach: 90000, assess: 40000 };
+
+function call(fn) { return request(fn, Array.prototype.slice.call(arguments, 1), null); }
+
+function request(fn, args, o) {
+  if (GAS) {
+    return new Promise(function (resolve, reject) {
+      var r = window.google.script.run.withSuccessHandler(resolve).withFailureHandler(function (e) {
+        var msg = String((e && e.message) || e).replace(/^Error:\s*/, '');
+        reject(/NetworkError|Connection failure|HTTP 0\b/i.test(msg) ? netError(NO_NET) : new Error(msg));
+      });
+      r[fn].apply(r, args);
+    });
+  }
+  if (!API_URL || !window.fetch) return Promise.reject(netError('This page is not connected to the class sheet.'));
+  /* A request with a text body and no other header needs no permission step, so the web app of the sheet accepts it from another address.
+     The web app answers with a redirect to the result, and the browser follows it. No cookie of Google is sent. */
+  var body = JSON.stringify({ fn: fn, args: args });
+  var opt = { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body, redirect: 'follow', credentials: 'omit' };
+  var ctrl = window.AbortController ? new AbortController() : null, timer = null;
+  if (ctrl) { opt.signal = ctrl.signal; timer = setTimeout(function () { ctrl.abort(); }, SLOW_CALL[fn] || 45000); }
+  if (o && o.keep && body.length < 60000) opt.keepalive = true;   // lets a save finish while the page is closing
+  return window.fetch(API_URL, opt).then(function (res) { return res.text(); }).then(function (txt) {
+    clearTimeout(timer);
+    var r = null;
+    try { r = JSON.parse(txt); } catch (e) { r = null; }
+    if (!r || typeof r !== 'object' || typeof r.ok !== 'boolean') throw netError('The class sheet did not answer well. Try again, or tell your teacher.');
+    if (!r.ok) throw new Error(String(r.error || 'Something went wrong.'));
+    return r.r;
+  }, function () {
+    clearTimeout(timer);
+    throw netError(NO_NET);
+  });
+}
+
+/* ------------------------------------------------------------------ voice */
+
+var TTS = {
+  ok: ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window),
+  main: null, other: null,
+  load: function () {
+    if (!TTS.ok) return;
+    var v = window.speechSynthesis.getVoices().filter(function (x) { return /^en/i.test(x.lang); });
+    if (!v.length) return;
+    var us = v.filter(function (x) { return /en[-_]US/i.test(x.lang); });
+    TTS.main = us[0] || v[0];
+    TTS.other = v.filter(function (x) { return x !== TTS.main && !/en[-_]US/i.test(x.lang); })[0] || v.filter(function (x) { return x !== TTS.main; })[0] || null;
+  },
+  unlock: function () {
+    if (!TTS.ok || TTS.unlocked) return;
+    TTS.unlocked = true;
+    try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); } catch (e) {}
+  },
+  say: function (text, o) {
+    o = o || {};
+    if (!TTS.ok) { if (o.done) o.done(); return false; }
+    try {
+      if (!o.keep) window.speechSynthesis.cancel();
+      if (!TTS.main) TTS.load();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = o.slow ? 0.65 : 0.92;
+      if (o.other && TTS.other) { u.voice = TTS.other; u.lang = TTS.other.lang; }
+      else { if (TTS.main) u.voice = TTS.main; if (o.other) u.pitch = 0.7; }
+      if (o.done) { u.onend = o.done; u.onerror = o.done; }
+      window.speechSynthesis.speak(u);
+      return true;
+    } catch (e) { if (o.done) o.done(); return false; }
+  },
+  stop: function () { if (TTS.ok) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
+};
+if (TTS.ok) { TTS.load(); try { window.speechSynthesis.onvoiceschanged = TTS.load; } catch (e) {} }
+
+function listenButtons(text, o) {
+  if (!TTS.ok) return null;
+  o = o || {};
+  return el('div', { class: 'row' },
+    el('button', { class: 'small', onclick: function () { TTS.say(text, { other: o.other }); } }, '\u25B6 Listen'),
+    el('button', { class: 'small', onclick: function () { TTS.say(text, { other: o.other, slow: true }); } }, '\u25B6 Slow'));
+}
+
+var Rec = {
+  supported: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder),
+  start: function () {
+    var self = this;
+    return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      var mime = '';
+      ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].some(function (m) {
+        if (window.MediaRecorder.isTypeSupported && window.MediaRecorder.isTypeSupported(m)) { mime = m; return true; }
+        return false;
+      });
+      self.stream = stream; self.chunks = [];
+      self.rec = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 32000 }) : new MediaRecorder(stream);
+      self.rec.ondataavailable = function (e) { if (e.data && e.data.size) self.chunks.push(e.data); };
+      self.t0 = Date.now();
+      self.rec.start();
+    });
+  },
+  stop: function () {
+    var self = this;
+    return new Promise(function (resolve) {
+      if (!self.rec) { resolve(null); return; }
+      var rec = self.rec;
+      rec.onstop = function () {
+        var blob = new Blob(self.chunks, { type: rec.mimeType || 'audio/webm' });
+        try { self.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        self.rec = null;
+        resolve({ blob: blob, secs: Math.round((Date.now() - self.t0) / 1000), mime: blob.type || 'audio/webm' });
+      };
+      try { rec.stop(); } catch (e) { self.rec = null; resolve(null); }
+    });
+  }
+};
+function blobToB64(blob) {
+  return new Promise(function (resolve, reject) {
+    var r = new FileReader();
+    r.onload = function () { resolve(String(r.result).split(',')[1] || ''); };
+    r.onerror = reject;
+    r.readAsDataURL(blob);
+  });
+}
+
+/* ------------------------------------------------------- checking answers */
+
+function norm(s) {
+  return String(s === null || s === undefined ? '' : s).toLowerCase()
+    .replace(/[\u2018\u2019`\u00b4]/g, "'").replace(/[.?!,;:"\u201c\u201d\u00bf\u00a1]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function matches(ans, list) {
+  var n = norm(ans);
+  for (var i = 0; i < (list || []).length; i++) {
+    var a = String(list[i]);
+    if (a.indexOf('re:') === 0) { try { if (new RegExp(a.slice(3)).test(n)) return true; } catch (e) {} }
+    else if (norm(a) === n) return true;
+  }
+  return false;
+}
+function collectTraps(items) {
+  (items || []).forEach(function (it) {
+    if (it.type === 'meta' && it.d && it.d.traps) { for (var k in it.d.traps) if (Object.prototype.hasOwnProperty.call(it.d.traps, k)) TRAPS[k] = it.d.traps[k]; }
+  });
+}
+function trapFor(item, ans) {
+  var n = norm(ans), list = (item.d.traps || []).slice(), k;
+  for (k in TRAPS) if (Object.prototype.hasOwnProperty.call(TRAPS, k) && String(item.tag).indexOf(k) === 0) list = list.concat(TRAPS[k]);
+  list = GLOBAL_TRAPS.concat(list);
+  for (var i = 0; i < list.length; i++) { try { if (new RegExp(list[i][0]).test(n)) return { tag: list[i][1], hint: list[i][2] }; } catch (e) {} }
+  return null;
+}
+
+/* ---- "almost" hints: when no rule explains a mistake, the answer is compared with the accepted answers ---- */
+
+/* Turns a simple answer pattern (letters, spaces, groups and optional parts) into the list of sentences it accepts. */
+function expandRe(src) {
+  if (/[^a-z0-9' ()|?^$]/.test(src)) return null;
+  var i = 0, n = src.length;
+  function seq() {
+    var out = [''];
+    while (i < n && src.charAt(i) !== ')' && src.charAt(i) !== '|') {
+      var c = src.charAt(i), part, next = [], a, b;
+      if (c === '^' || c === '$') { i++; continue; }
+      if (c === '?') throw new Error('pattern');
+      if (c === '(') { i++; part = alt(); if (src.charAt(i) !== ')') throw new Error('pattern'); i++; }
+      else { part = [c]; i++; }
+      if (src.charAt(i) === '?') { i++; part = part.concat(['']); }
+      for (a = 0; a < out.length; a++) for (b = 0; b < part.length; b++) next.push(out[a] + part[b]);
+      if (next.length > 400) throw new Error('pattern');
+      out = next;
+    }
+    return out;
+  }
+  function alt() { var out = seq(); while (src.charAt(i) === '|') { i++; out = out.concat(seq()); } return out; }
+  try { var r = alt(); return i === n ? r : null; } catch (e) { return null; }
+}
+var GRAMMAR_WORDS = ' am is are was were be been do does did have has had not to going will the a an ';
+function verbOf(w) {
+  if (!verbOf.map) {
+    verbOf.map = {};
+    ENG.VERBS.forEach(function (v) { [v.base, v.s3, v.past, v.pp, v.ing].forEach(function (f) { verbOf.map[f.split(' ')[0]] = v.base; }); });
+  }
+  return verbOf.map[w] || '';
+}
+/* Returns {tag, hint} when a wrong answer is one word away from an accepted answer, or has the right words in the wrong order.
+   The hint points at the place of the problem and never gives the answer. The tag is empty when the word is a grammar word
+   or a verb form, so that the mistake stays with the structure of the question. */
+function nearHint(val, ansList, show, listening) {
+  var s = norm(val).split(' '), seen = {}, list = [], found = [], i;
+  function push(t) { t = norm(t); if (t && !seen[t]) { seen[t] = true; list.push(t.split(' ')); } }
+  (ansList || []).forEach(function (a) {
+    a = String(a);
+    if (a.indexOf('re:') === 0) { var ex = expandRe(a.slice(3)); if (ex) ex.forEach(push); }
+    else push(a);
+  });
+  if (!list.length && show) push(show);
+  if (!list.length || !s[0]) return null;
+  function gram(w) { return GRAMMAR_WORDS.indexOf(' ' + w + ' ') >= 0; }
+  function without(a, k) { return a.slice(0, k).concat(a.slice(k + 1)).join(' '); }
+  for (i = 0; i < list.length; i++) {
+    var v = list[i], k = 0, diff = 0, at = -1;
+    if (s.join(' ') === v.join(' ')) return null;
+    if (v.length >= 3 && s.length === v.length && s.slice().sort().join(' ') === v.slice().sort().join(' ')) found.push({ rank: 0, tag: 'WORD_ORDER', hint: 'The words are right, but the order is not. Check the order of the words.' });
+    if (v.length >= 3 && s.length === v.length) {
+      for (k = 0; k < v.length; k++) if (s[k] !== v[k]) { diff++; at = k; }
+      if (diff === 1) found.push({ rank: 1, word: s[at], tag: (gram(s[at]) || gram(v[at]) || (verbOf(s[at]) && verbOf(s[at]) === verbOf(v[at]))) ? '' : 'ONE_WORD' });
+    } else if (v.length >= 3 && s.length === v.length + 1) {
+      while (k < v.length && s[k] === v[k]) k++;
+      if (without(s, k) === v.join(' ')) found.push({ rank: 2, word: s[k], tag: (gram(s[k]) || verbOf(s[k])) ? '' : 'ONE_WORD' });
+    } else if (s.length + 1 === v.length) {
+      while (k < s.length && s[k] === v[k]) k++;
+      if (without(v, k) === s.join(' ')) found.push({ rank: 3, tag: (gram(v[k]) || verbOf(v[k])) ? '' : 'ONE_WORD', hint: 'Almost! One word is missing.' + (listening ? ' Listen again.' : ' Read your sentence word by word.') });
+    }
+  }
+  if (!found.length) return null;
+  found.sort(function (a, b) { return a.rank - b.rank; });
+  var f = found[0];
+  return { tag: f.tag, hint: f.hint || ((listening ? 'Almost! Listen again and check this word: "' : 'Almost! Check this word: "') + f.word + '".') };
+}
+function praise() { return PRAISE[Math.floor(Math.random() * PRAISE.length)]; }
+
+/* ---------------------------------------------------------- saving answers */
+
+function logAttempt(item, step, n, hint, ok, ans, err, sec, idSuffix, tag) {
+  tally(n, !!ok);
+  Q.push({ t: Date.now(), m: item.m || '', step: step, item: item.id + (idSuffix || ''), tag: tag || item.tag, n: n, hint: !!hint, ok: !!ok, ans: String(ans || ''), err: err || '', sec: sec || 0 });
+  LS.set('rti_q', JSON.stringify(Q));
+  if (Q.length >= 12) flush(false);
+}
+var flushing = null;
+function flush(withState, leaving) {
+  if (flushing) return flushing.then(function () { return flush(withState, leaving); });
+  var batch = Q.splice(0, Q.length);
+  if (!batch.length && !withState) return Promise.resolve();
+  setSync('Saving\u2026');
+  flushing = request('saveBatch', [S.num, S.pin, batch, withState ? S.state : null, DEVICE], leaving ? { keep: true } : null).then(function () {
+    flushing = null; LS.set('rti_q', JSON.stringify(Q)); setSync('Saved \u2713');
+    return true;
+  }, function () {
+    flushing = null; Q = batch.concat(Q); LS.set('rti_q', JSON.stringify(Q)); setSync('Not saved yet');
+    return false;
+  });
+  return flushing;
+}
+function mState(id) { if (!S.state.missions[id]) S.state.missions[id] = {}; return S.state.missions[id]; }
+function peek(id) { return S.state.missions[id] || {}; }
+function nbAdd(id) { var nb = S.state.nb; if (nb.indexOf(id) < 0) { nb.push(id); if (nb.length > 40) nb.shift(); } }
+function nbDel(id) { var i = S.state.nb.indexOf(id); if (i >= 0) S.state.nb.splice(i, 1); }
+
+/* ------------------------------------------------------------------ login */
+
+function loginScreen(msg) {
+  var num = el('input', { type: 'tel', id: 'num', inputmode: 'numeric', autocomplete: 'off', maxlength: '3', value: LS.get('rti_num') || '' });
+  var pin = el('input', { type: 'tel', id: 'pin', inputmode: 'numeric', autocomplete: 'off', maxlength: '6', value: '' });
+  var err = el('div', { class: 'err', id: 'loginerr', 'aria-live': 'polite' }, msg || '');
+  var btn = el('button', { class: 'primary', id: 'enter', onclick: go }, 'Enter');
+  function go() {
+    TTS.unlock();
+    if (!num.value.trim() || !pin.value.trim()) { err.textContent = 'Write your number and your PIN.'; return; }
+    btn.disabled = true; err.textContent = '';
+    doLogin(num.value.trim(), pin.value.trim(), false).catch(function (e) { btn.disabled = false; err.textContent = e.message; });
+  }
+  pin.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+  /* outside Google, the page says at once if it reaches the class sheet */
+  var conn = GAS ? null : el('p', { class: 'foot', id: 'conn', 'aria-live': 'polite' }, 'Connecting\u2026');
+  var help = GAS ? null : el('p', { class: 'foot', id: 'connhelp', style: 'display:none' },
+    'Teacher: if this page never connects, the web app of the sheet needs a new version (Deploy > Manage deployments > Edit > New version) with access for "Anyone", and line 4 of this file needs the web app link.');
+  show(
+    el('h1', {}, 'Road to Intermediate'),
+    el('p', { class: 'muted' }, '15 missions. One goal: pass your exam on January 9.'),
+    el('div', { class: 'card' },
+      el('label', { for: 'num' }, 'Your number'), num,
+      el('label', { for: 'pin' }, 'Your PIN'), pin, err, btn),
+    el('p', { class: 'muted' }, 'Your teacher gave you a number and a PIN. Do not share them. On a phone that is not yours, press Sign out when you finish.'),
+    conn, help);
+  if (conn) {
+    call('ping').then(function (r) {
+      conn.textContent = 'Connected \u00b7 page ' + PAGE_VERSION + ' \u00b7 sheet ' + ((r && r.version) || '?');
+    }, function (e) {
+      conn.textContent = 'Not connected. ' + e.message; help.style.display = '';
+    });
+  }
+}
+
+/* The page is outside Google and line 4 of the file has no web app link. */
+function notLinked() {
+  show(
+    el('h1', {}, 'Road to Intermediate'),
+    el('div', { class: 'card', id: 'nolink' },
+      el('p', {}, 'This page is not connected to the class sheet yet.'),
+      el('p', { class: 'muted' }, 'Teacher: open this file where you published it, go to line 4, and put the web app link of your sheet between the two tags. The link ends with /exec.')));
+}
+
+/* The phone has a session, but the sheet did not answer. The session stays; the student tries again. */
+function retryScreen(msg) {
+  show(
+    el('h1', {}, 'Road to Intermediate'),
+    el('div', { class: 'card', id: 'retry' },
+      el('p', { id: 'retrymsg' }, msg),
+      el('p', { class: 'muted' }, 'Answers that were not saved yet stay on this phone.'),
+      el('button', { class: 'primary', id: 'retrybtn', onclick: start }, 'Try again')),
+    el('p', { style: 'text-align:center;margin-top:18px' }, el('button', { class: 'link', id: 'usepin', onclick: function () { loginScreen(''); } }, 'Sign in with my number and PIN')));
+}
+
+function start() {
+  if (!GAS && !API_URL) { notLinked(); return; }
+  var n0 = LS.get('rti_num'), p0 = LS.get('rti_tok');
+  if (!(n0 && p0)) { loginScreen(''); return; }
+  show(el('div', { class: 'card' }, el('p', {}, 'Opening\u2026')));
+  doLogin(n0, p0, false).catch(function (e) {
+    if (e && e.net) { retryScreen(e.message); return; }
+    LS.del('rti_tok'); loginScreen(/Wrong number|not active|Too many/.test(e.message) ? '' : e.message);
+  });
+}
+
+function consentScreen(n, p) {
+  var box = el('input', { type: 'checkbox', id: 'agree' });
+  var err = el('div', { class: 'err', 'aria-live': 'polite' });
+  show(
+    el('h1', {}, 'Before you start'),
+    el('div', { class: 'card' },
+      el('p', {}, 'This page saves your answers and your voice recordings so your teacher can help you prepare for the exam.'),
+      el('p', {}, 'Only your teacher can see them. They are deleted after the exam.'),
+      el('label', { class: 'check', for: 'agree' }, box, el('span', {}, 'I agree.')),
+      err,
+      el('button', { class: 'primary', id: 'agreebtn', onclick: function () {
+        if (!box.checked) { err.textContent = 'Check the box to continue.'; return; }
+        doLogin(n, p, true).catch(function (e) { err.textContent = e.message; });
+      } }, 'Continue')));
+}
+
+function doLogin(n, p, consent) {
+  setSync('');
+  return call('login', n, p, consent).then(function (r) {
+    if (r.needConsent) { consentScreen(n, p); return; }
+    S.num = n; S.pin = r.token || p; S.me = String(r.student); S.missions = r.missions || []; S.config = r.config || {}; S.feedback = r.feedback; S.today = r.today;
+    S.group = r.group || null; GROUP_AT = Date.now(); POOL = null; S.kahoots = r.kahoots || [];
+    S.state = r.state || {};
+    if (!S.state.missions) S.state.missions = {};
+    if (!S.state.nb) S.state.nb = [];
+    trInit();
+    LS.set('rti_num', n); LS.set('rti_tok', S.pin); LS.del('rti_pin');
+    try { var old = JSON.parse(LS.get('rti_q') || '[]'); if (old.length) { Q = old.concat(Q); flush(false); } } catch (e) {}
+    home();
+  });
+}
+
+/* ------------------------------------------------------------------- home */
+
+function niceDate(ymd) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd));
+  if (!m) return String(ymd);
+  return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Number(m[2]) - 1] + ' ' + Number(m[3]);
+}
+function daysToExam() {
+  if (!S.config.examDate || !S.today) return null;
+  var a = new Date(S.today + 'T00:00:00'), b = new Date(S.config.examDate + 'T00:00:00');
+  return Math.round((b - a) / 86400000);
+}
+
+function home() {
+  RUN = null; TTS.stop();
+  var d = daysToExam();
+  var next = null;
+  S.missions.forEach(function (m) { if (!next && m.open && peek(m.id).st !== 'done') next = m; });
+  var parts = [
+    el('h1', {}, 'Hi, Student ' + S.num),
+    el('p', { class: 'muted' }, d === null ? '' : (d > 0 ? 'Your exam is in ' + d + (d === 1 ? ' day.' : ' days.') : (d === 0 ? 'Your exam is today. Good luck!' : 'The exam is over. Keep practicing!')))
+  ];
+  if (S.feedback) {
+    var f = S.feedback, bits = [];
+    if (f.p !== null) bits.push('Pronunciation ' + f.p);
+    if (f.f !== null) bits.push('Fluency ' + f.f);
+    if (f.g !== null) bits.push('Grammar ' + f.g);
+    if (f.c !== null) bits.push('Comprehension ' + f.c);
+    parts.push(el('div', { class: 'card' }, el('span', { class: 'tag' }, 'Feedback on your audio'), el('p', {}, bits.join(' \u00b7 ')), f.comment ? el('p', {}, f.comment) : null));
+  }
+  if (next) {
+    var st = peek(next.id);
+    parts.push(el('div', { class: 'card hero' },
+      el('span', { class: 'tag' }, 'Today \u00b7 Mission ' + next.day),
+      el('h2', {}, next.title),
+      el('p', {}, 'Why: ' + next.why),
+      el('p', { class: 'muted' }, 'Proof: new questions with no hints at the end.'),
+      el('button', { class: 'primary', id: 'startbtn', onclick: function () { TTS.unlock(); runMission(next); } }, st.st === 'started' ? 'Continue' : 'Start')));
+  } else {
+    var soon = S.missions.filter(function (m) { return !m.open; })[0];
+    parts.push(el('div', { class: 'card hero' }, el('h2', {}, soon ? 'Next mission: ' + niceDate(soon.date) : 'All missions are open'),
+      el('p', {}, (soon ? 'Mission ' + soon.day + ' opens on ' + niceDate(soon.date) + '. ' : '') + 'Use the time to train: the training never runs out.')));
+  }
+  parts.push(el('div', { class: 'stack' },
+    el('button', { class: next ? '' : 'primary', id: 'trainbtn', onclick: function () { TTS.unlock(); hub(); } }, 'Training and games'),
+    el('button', { id: 'morebtn', onclick: function () { TTS.unlock(); extra(false); } }, 'Practice mission questions'),
+    el('button', { id: 'nbbtn', onclick: function () { TTS.unlock(); extra(true); } }, 'My mistakes (' + S.state.nb.length + ')')));
+  if (S.kahoots.length) parts.push(kahootCard());
+  parts.push(progressCard());
+  parts.push(el('h2', { style: 'margin-top:20px' }, 'Missions'));
+  parts.push(el('div', { class: 'mlist' }, S.missions.map(function (m) {
+    var st = peek(m.id), done = st.st === 'done';
+    var sub = done ? ('Done' + (st.proof && st.proof[1] ? ' \u00b7 ' + st.proof[0] + '/' + st.proof[1] + ' with no hints' : '')) : (m.open ? m.block : 'Opens ' + niceDate(m.date));
+    return el('button', { class: 'm', disabled: m.open ? false : 'disabled', onclick: function () { TTS.unlock(); runMission(m); } },
+      el('span', { class: 'badge' + (done ? ' done' : (m.open ? '' : ' lock')) }, done ? '\u2713' : String(m.day)),
+      el('span', { class: 'grow' }, el('span', {}, m.title), el('br'), el('span', { class: 'muted' }, sub)));
+  })));
+  if (S.me === '0') parts.push(el('button', { id: 'coachbtn', style: 'margin-top:14px', onclick: coach }, 'Teacher panel'));
+  if (S.me === '0' && S.config.version && S.config.version !== PAGE_VERSION) {
+    parts.push(el('div', { class: 'card', id: 'vermix' }, el('p', {}, 'This page is version ' + PAGE_VERSION + ' and the code of the sheet is version ' + S.config.version + '. Update both to the same version.')));
+  }
+  parts.push(el('p', { style: 'text-align:center;margin-top:18px' }, el('button', { class: 'link', id: 'signout', onclick: function () { flush(true).then(function () { LS.del('rti_tok'); LS.del('rti_pin'); S.pin = ''; loginScreen(''); }); } }, 'Sign out')));
+  parts.push(el('p', { class: 'foot', id: 'foot' }, 'Road to Intermediate \u00b7 version ' + PAGE_VERSION + ' \u00b7 ' + (GAS ? 'Google page' : 'microphone page')));
+  show.apply(null, parts);
+  refreshGroup(false);
+}
+
+/* ------------------------------------------------------- activity frame */
+
+function frame(ctx, body) {
+  show(
+    el('div', { class: 'top' },
+      el('button', { class: 'link', id: 'exitbtn', onclick: ctx.onExit }, '\u2715 Exit'),
+      el('div', { class: 'steplabel' }, ctx.label)),
+    el('div', { class: 'pbar' }, el('div', { class: 'pfill', style: 'width:' + Math.round((ctx.progress || 0) * 100) + '%' })),
+    body);
+}
+function setFb(fb, kind, text) { fb.className = 'fb ' + kind; fb.textContent = text; }
+function continueBtn(resolve, value) { return el('button', { class: 'primary', id: 'contbtn', style: 'margin-top:12px', onclick: function () { resolve(value); } }, 'Continue'); }
+function audioBar(d, other) {
+  if (!d.audio) return null;
+  if (!TTS.ok) return el('p', { class: 'q' }, d.audio);
+  return el('div', { style: 'margin-bottom:12px' }, listenButtons(d.audio, { other: other }));
+}
+
+/* ------------------------------------------------------------ item: mc */
+
+function playMC(item, mode, ctx) {
+  return new Promise(function (resolve) {
+    var d = item.d, t0 = Date.now(), tries = 0, first = null;
+    var opts = shuffle(d.opts.map(function (o, i) { return { t: o, ok: i === 0 }; }));
+    var fb = el('div', { class: 'fb', 'aria-live': 'polite' }), btns = [];
+    var list = el('div', { class: 'opts' }, opts.map(function (o) {
+      var b = el('button', { class: 'opt', onclick: function () { pick(o, b); } }, o.t);
+      b._ok = o.ok; btns.push(b); return b;
+    }));
+    var card = el('div', { class: 'card' }, el('p', { class: 'q' }, d.q), audioBar(d, true), list, fb);
+    frame(ctx, card);
+    if (d.audio) TTS.say(d.audio, { other: true });
+    function lock() { btns.forEach(function (b) { b.disabled = true; }); }
+    function pick(o, b) {
+      tries++;
+      if (first === null) first = o.ok;
+      logAttempt(item, ctx.step, tries, tries > 1, o.ok, o.t, '', secsSince(t0));
+      if (mode === 'silent') { lock(); b.classList.add('chosen'); setTimeout(function () { resolve({ ok: first }); }, 300); return; }
+      if (o.ok) { lock(); b.classList.add('right'); setFb(fb, 'ok', praise()); setTimeout(function () { resolve({ ok: first }); }, 800); return; }
+      b.classList.add('wrong'); b.disabled = true;
+      if (mode === 'strict' || tries >= 2) {
+        lock(); btns.forEach(function (x) { if (x._ok) x.classList.add('right'); });
+        setFb(fb, 'bad', 'The answer is: ' + d.opts[0]);
+        card.appendChild(continueBtn(resolve, { ok: false }));
+        return;
+      }
+      setFb(fb, 'hint', d.hint || 'Not yet. Try again.');
+    }
+  });
+}
+
+/* ---------------------------------------------------------- item: type */
+
+function answerInput(onEnter) {
+  var inp = el('input', { type: 'text', id: 'ans', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', 'aria-label': 'Your answer' });
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') onEnter(); });
+  return inp;
+}
+function dictateBtn(inp) {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR || !MIC_OK) return null;
+  var b = el('button', { class: 'small', 'aria-label': 'Say your answer', onclick: function () {
+    try {
+      var r = new SR(); r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1;
+      b.textContent = 'Listening\u2026';
+      r.onresult = function (e) { inp.value = e.results[0][0].transcript; };
+      r.onerror = function () { b.style.display = 'none'; };
+      r.onend = function () { b.textContent = 'Say it'; };
+      r.start();
+    } catch (e) { b.style.display = 'none'; }
+  } }, 'Say it');
+  return b;
+}
+
+/* Generic typed question. cfg: {q, ans, show, hint, audio, suffix, tag} */
+function typedQuestion(item, mode, ctx, cfg, card) {
+  return new Promise(function (resolve) {
+    var t0 = Date.now(), tries = 0, first = null, done = false;
+    var fb = el('div', { class: 'fb', 'aria-live': 'polite' });
+    var err = el('div', { class: 'err', 'aria-live': 'polite' });
+    var inp = answerInput(check);
+    var btn = el('button', { class: 'primary', id: 'checkbtn', onclick: check }, 'Check');
+    inp.addEventListener('input', function () { err.textContent = ''; });
+    add(card, [cfg.q ? el('p', { class: 'q' }, cfg.q) : null, cfg.audioNode || null, el('div', { class: 'row' }, el('div', { class: 'grow' }, inp), dictateBtn(inp)), err, btn, fb]);
+    function finish(ok) { done = true; inp.disabled = true; btn.style.display = 'none'; card.appendChild(continueBtn(resolve, { ok: first, val: inp.value })); }
+    function check() {
+      if (done) return;
+      var val = inp.value;
+      if (!norm(val)) { err.textContent = 'Write your answer first.'; return; }
+      tries++;
+      var ok = matches(cfg.fixup ? cfg.fixup(norm(val)) : val, cfg.ans);
+      var trap = ok ? null : (cfg.diag ? cfg.diag(val) : trapFor({ d: item.d, tag: cfg.tag || item.tag }, val));
+      var near = (ok || trap) ? null : nearHint(val, cfg.ans, cfg.show, cfg.tag === 'DICTATION');
+      if (first === null) { first = ok; if (cfg.onFirst) cfg.onFirst(ok); }
+      logAttempt(item, ctx.step, tries, tries > 1, ok, val, trap ? trap.tag : (near && cfg.tag !== 'DICTATION' ? near.tag : ''), secsSince(t0), cfg.suffix, cfg.tag);
+      if (mode === 'silent') { done = true; inp.disabled = true; btn.disabled = true; setFb(fb, 'note', 'Saved.'); setTimeout(function () { resolve({ ok: first, val: val }); }, 350); return; }
+      if (ok) { setFb(fb, 'ok', praise() + (cfg.show ? '\n' + cfg.show : '')); finish(true); return; }
+      if (mode === 'strict' || tries >= 2) { setFb(fb, 'bad', 'The answer is:\n' + (cfg.show || '')); finish(false); return; }
+      setFb(fb, 'hint', (trap && trap.hint) || (near && near.hint) || cfg.hint || 'Not yet. Check the verb and the word order, then try again.');
+      inp.focus();
+    }
+  });
+}
+
+function playType(item, mode, ctx) {
+  var d = item.d, card = el('div', { class: 'card' });
+  frame(ctx, card);
+  if (d.audio) TTS.say(d.audio, { other: true });
+  return typedQuestion(item, mode, ctx, { q: d.q, ans: d.ans, show: d.show || (d.ans && d.ans[0].indexOf('re:') !== 0 ? d.ans[0] : ''), hint: d.hint, audioNode: audioBar(d, true) }, card);
+}
+
+/* --------------------------------------------------------- item: order */
+
+function playOrder(item, mode, ctx) {
+  return new Promise(function (resolve) {
+    var d = item.d, t0 = Date.now(), tries = 0, first = null, done = false;
+    var target = d.tokens.join(' ').toLowerCase();
+    var alts = (d.alt || []).map(function (a) { return a.join(' ').toLowerCase(); });
+    var bank, picked = [];
+    do { bank = shuffle(d.tokens.map(function (t, i) { return { t: t, i: i }; })); } while (d.tokens.length > 1 && bank.map(function (x) { return x.t; }).join(' ').toLowerCase() === target);
+    var bankBox = el('div', { class: 'chips', id: 'bank' }), ansBox = el('div', { class: 'chips answer', id: 'built' });
+    var fb = el('div', { class: 'fb', 'aria-live': 'polite' });
+    var btn = el('button', { class: 'primary', id: 'checkbtn', disabled: 'disabled', onclick: check }, 'Check');
+    var card = el('div', { class: 'card' }, el('p', { class: 'q' }, d.q), ansBox, bankBox, btn, fb);
+    frame(ctx, card);
+    draw();
+    function draw() {
+      bankBox.innerHTML = ''; ansBox.innerHTML = '';
+      bank.forEach(function (x) { bankBox.appendChild(el('button', { class: 'chip', onclick: function () { if (done) return; bank.splice(bank.indexOf(x), 1); picked.push(x); draw(); } }, x.t)); });
+      picked.forEach(function (x) { ansBox.appendChild(el('button', { class: 'chip', onclick: function () { if (done) return; picked.splice(picked.indexOf(x), 1); bank.push(x); draw(); } }, x.t)); });
+      btn.disabled = bank.length > 0 || done;
+    }
+    function sentence(tokens) { return cap(tokens.join(' ')) + (d.end || ''); }
+    function check() {
+      if (done || bank.length) return;
+      tries++;
+      var got = picked.map(function (x) { return x.t; }).join(' ');
+      var ok = got.toLowerCase() === target || alts.indexOf(got.toLowerCase()) >= 0;
+      if (first === null) first = ok;
+      logAttempt(item, ctx.step, tries, tries > 1, ok, got, '', secsSince(t0));
+      if (mode === 'silent') { done = true; draw(); setFb(fb, 'note', 'Saved.'); setTimeout(function () { resolve({ ok: first }); }, 350); return; }
+      if (ok) { done = true; draw(); setFb(fb, 'ok', praise() + '\n' + sentence(picked.map(function (x) { return x.t; }))); card.appendChild(continueBtn(resolve, { ok: first })); return; }
+      if (mode === 'strict' || tries >= 2) { done = true; draw(); setFb(fb, 'bad', 'The answer is:\n' + sentence(d.tokens)); card.appendChild(continueBtn(resolve, { ok: false })); return; }
+      setFb(fb, 'hint', d.hint || 'Not yet. Look at the order again.');
+      bank = bank.concat(picked); picked = []; shuffle(bank); draw();
+    }
+  });
+}
+
+/* ------------------------------------------------- item: dialogue, repeat */
+
+function playDialogue(item, ctx) {
+  return new Promise(function (resolve) {
+    var d = item.d, shown = !TTS.ok, playing = 0;
+    var text = el('div', { style: shown ? '' : 'display:none' }, d.lines.map(function (l) { return el('p', {}, el('strong', {}, l[0] + ': '), l[1]); }));
+    function play(slow) {
+      TTS.stop(); var my = ++playing, i = 0;
+      (function next() { if (my !== playing || i >= d.lines.length) return; var l = d.lines[i++]; TTS.say(l[1], { other: l[0] !== 'A', slow: slow, keep: true, done: next }); })();
+    }
+    var card = el('div', { class: 'card' },
+      el('h2', {}, d.title || 'Listen'),
+      TTS.ok ? el('div', { class: 'row' },
+        el('button', { class: 'small', id: 'playdlg', onclick: function () { play(false); } }, '\u25B6 Play'),
+        el('button', { class: 'small', onclick: function () { play(true); } }, '\u25B6 Slow'),
+        el('button', { class: 'small', onclick: function () { text.style.display = text.style.display === 'none' ? '' : 'none'; } }, 'Show text')) : null,
+      text,
+      el('p', { class: 'muted' }, 'Listen two times. Then continue to the questions.'),
+      el('button', { class: 'primary', id: 'contbtn', style: 'margin-top:12px', onclick: function () { playing++; TTS.stop(); resolve({}); } }, 'Continue'));
+    frame(ctx, card);
+  });
+}
+
+function recorderBox(onReady) {
+  /* Local recorder: record, stop, listen. Calls onReady(result) with {blob, secs, mime}. Returns null if the phone cannot record. */
+  if (!Rec.supported || !MIC_OK) return null;
+  var box = el('div', {}), timer = null, limit = null;
+  var status = el('p', { class: 'muted', 'aria-live': 'polite' }, '');
+  var player = el('div', {});
+  var b = el('button', { id: 'recbtn', onclick: toggle }, '\u25CF Record');
+  var on = false;
+  function toggle() {
+    if (!on) {
+      Rec.start().then(function () {
+        on = true; b.textContent = '\u25A0 Stop'; b.classList.add('rec'); player.innerHTML = '';
+        var t0 = Date.now();
+        timer = setInterval(function () { status.textContent = 'Recording\u2026 ' + Math.round((Date.now() - t0) / 1000) + ' s'; }, 500);
+        limit = setTimeout(function () { if (on) toggle(); }, 75000);
+      }).catch(function () {
+        MIC_OK = false; box.innerHTML = '';
+        box.appendChild(el('p', { class: 'muted', id: 'recblocked' }, 'The microphone is blocked on this page. Allow it when your phone asks. If your phone does not ask, allow the microphone for this site in the settings of your browser.'));
+        if (onReady) onReady(null);
+      });
+    } else {
+      on = false; clearInterval(timer); clearTimeout(limit); b.textContent = '\u25CF Record again'; b.classList.remove('rec');
+      Rec.stop().then(function (r) {
+        if (!r) { status.textContent = 'The recording failed. Try again.'; return; }
+        status.textContent = 'Recorded ' + r.secs + ' s. Listen to yourself:';
+        try { player.appendChild(el('audio', { controls: 'controls', src: URL.createObjectURL(r.blob) })); } catch (e) {}
+        if (onReady) onReady(r);
+      });
+    }
+  }
+  add(box, [b, status, player]);
+  return box;
+}
+
+function playRepeat(item, ctx) {
+  return new Promise(function (resolve) {
+    var d = item.d, t0 = Date.now();
+    var card = el('div', { class: 'card' },
+      el('p', { class: 'muted' }, 'Listen and repeat out loud.'),
+      el('p', { class: 'line' }, d.line),
+      listenButtons(d.line),
+      el('div', { style: 'margin-top:10px' }, recorderBox(null)),
+      el('button', { class: 'primary', id: 'saidbtn', style: 'margin-top:12px', onclick: function () {
+        logAttempt(item, ctx.step, 0, false, true, 'said', '', secsSince(t0)); TTS.stop(); resolve({});
+      } }, 'I said it'));
+    frame(ctx, card);
+    TTS.say(d.line);
+  });
+}
+
+/* --------------------------------------------------- item: interaction */
+
+function playInter(item, mode, ctx) {
+  var d = item.d;
+  return new Promise(function (resolve) {
+    var card = el('div', { class: 'card' },
+      el('p', { class: 'muted' }, 'You know this:'),
+      el('p', { class: 'line' }, d.scene),
+      el('p', {}, 'Choose your question:'),
+      el('div', { class: 'opts' }, d.wh.map(function (w, i) { return el('button', { class: 'opt', id: 'wh' + i, onclick: function () { resolve(w); } }, w.w); })));
+    frame(ctx, card);
+  }).then(function (w) {
+    var card = el('div', { class: 'card' }, el('p', { class: 'muted' }, 'You know this:'), el('p', { class: 'line' }, d.scene));
+    frame(ctx, card);
+    return typedQuestion(item, mode, ctx, { q: 'Write your question with ' + w.w + '.', ans: w.q, show: w.qshow, hint: d.hint || 'Question order: question word + is + he or she + going to + verb?', suffix: '-Q' }, card).then(function (r1) {
+      if (!TTS.ok) {
+        return new Promise(function (resolve) {
+          var c2 = el('div', { class: 'card' }, el('p', { class: 'muted' }, 'The answer:'), el('p', { class: 'line' }, w.a));
+          c2.appendChild(continueBtn(resolve, { ok: r1.ok }));
+          frame(ctx, c2);
+        });
+      }
+      var c3 = el('div', { class: 'card' }, el('p', { class: 'muted' }, 'Your question:'), el('p', {}, w.qshow));
+      frame(ctx, c3);
+      TTS.say(w.a, { other: true });
+      var words = w.a.split(' ').slice(0, 4).join(' ');
+      return typedQuestion(item, mode, ctx, { q: 'Listen to the answer and write it.', ans: [w.a].concat(w.aAlt || []), show: w.a, hint: 'Listen again. It starts with: ' + words + ' ...', suffix: '-A', tag: 'DICTATION', audioNode: el('div', { style: 'margin-bottom:12px' }, listenButtons(w.a, { other: true })) }, c3)
+        .then(function () { return { ok: r1.ok }; });
+    });
+  });
+}
+
+/* ---------------------------------------------------------- item: speak */
+
+function playSpeak(item, ctx, mission) {
+  return new Promise(function (resolve) {
+    var d = item.d, take = null, sent = false;
+    var status = el('p', { class: 'muted', 'aria-live': 'polite' }, '');
+    var send = el('button', { class: 'primary', id: 'sendbtn', style: 'display:none;margin-top:10px', onclick: doSend }, 'Send to ' + (S.config.teacher || 'your teacher'));
+    var wa = el('div', { style: 'display:none' },
+      el('p', {}, 'Record a voice note of one minute and send it to ' + (S.config.teacher || 'your teacher') + ' on WhatsApp.'),
+      el('button', { id: 'wabtn', onclick: function () {
+        call('audioByWhatsApp', S.num, S.pin, item.m).then(function () { sent = true; status.textContent = 'Thank you. Your teacher will listen to it.'; }, function (e) { toast(e.message); });
+      } }, 'I sent it on WhatsApp'));
+    var recBox = recorderBox(function (r) {
+      if (!r) { wa.style.display = ''; send.style.display = 'none'; return; }
+      take = r; send.style.display = ''; send.disabled = false;
+    });
+    if (!recBox) wa.style.display = '';
+    function doSend() {
+      if (!take) return;
+      send.disabled = true; status.textContent = 'Sending\u2026';
+      blobToB64(take.blob).then(function (b64) { return call('saveAudio', S.num, S.pin, item.m, b64, take.mime, take.secs); }).then(function () {
+        sent = true; status.textContent = 'Sent \u2713 Your teacher will listen to it.'; send.style.display = 'none';
+      }, function () { status.textContent = 'It was not sent. Try again, or send a voice note on WhatsApp.'; send.disabled = false; wa.style.display = ''; });
+    }
+    var card = el('div', { class: 'card' },
+      el('h2', {}, 'Examiner questions'),
+      el('p', { class: 'muted' }, 'Listen to each question and answer out loud with a complete sentence.'),
+      el('div', { class: 'opts' }, d.qs.map(function (q, i) {
+        var shownQ = el('span', { class: 'muted', style: TTS.ok ? 'display:none' : '' }, ' ' + q);
+        return el('div', { class: 'row' },
+          el('button', { class: 'small', onclick: function () { if (!TTS.say(q, { other: true })) shownQ.style.display = ''; } }, '\u25B6 Question ' + (i + 1)),
+          el('button', { class: 'link', onclick: function () { shownQ.style.display = ''; } }, 'Show'), shownQ);
+      })));
+    var card2 = el('div', { class: 'card' },
+      el('h2', {}, 'Your audio for today'),
+      el('p', {}, d.prompt),
+      recBox, send, wa, status,
+      el('button', { id: 'finishbtn', style: 'margin-top:14px', onclick: function () {
+        logAttempt(item, ctx.step, 0, false, sent, sent ? 'audio sent' : 'no audio', '', 0); TTS.stop(); resolve({});
+      } }, 'Finish mission'));
+    frame(ctx, [card, card2]);
+  });
+}
+
+/* ------------------------------------------------------------- missions */
+
+function play(item, mode, ctx, mission) {
+  window.__rtiItem = item;
+  if (item.type === 'mc') return playMC(item, mode, ctx);
+  if (item.type === 'type') return playType(item, mode, ctx);
+  if (item.type === 'order') return playOrder(item, mode, ctx);
+  if (item.type === 'dialogue') return playDialogue(item, ctx);
+  if (item.type === 'repeat') return playRepeat(item, ctx);
+  if (item.type === 'inter') return playInter(item, mode, ctx);
+  if (item.type === 'speak') return playSpeak(item, ctx, mission);
+  return Promise.resolve({});
+}
+function modeOf(step) { return step === 'diagnostic' ? 'silent' : (step === 'proof' ? 'strict' : 'practice'); }
+function scored(item) { return /^(mc|type|order|inter)$/.test(item.type); }
+function answerOf(item) {
+  var d = item.d;
+  if (item.type === 'mc') return d.opts[0];
+  if (item.type === 'order') return cap(d.tokens.join(' ')) + (d.end || '');
+  if (item.type === 'inter') return d.wh.map(function (w) { return w.qshow; }).join(' / ');
+  return d.show || '';
+}
+
+function stepIntro(run, step, si, total) {
+  return new Promise(function (resolve) {
+    var info = STEP[step.key] || { t: step.key, d: '' };
+    frame({ label: 'Step ' + (si + 1) + ' of ' + total, progress: si / total, onExit: function () { exitRun(run); } },
+      el('div', { class: 'card hero' }, el('span', { class: 'tag' }, 'Mission ' + run.m.day), el('h2', {}, info.t), el('p', {}, info.d),
+        el('button', { class: 'primary', id: 'gobtn', onclick: function () { TTS.unlock(); resolve(); } }, 'Go')));
+  });
+}
+function exitRun(run) { run.cancelled = true; TTS.stop(); flush(true); home(); }
+
+function runMission(m) {
+  show(el('div', { class: 'card' }, el('p', {}, 'Loading mission\u2026')));
+  var run = { m: m, cancelled: false };
+  RUN = run;
+  return call('getMission', S.num, S.pin, m.id).then(function (data) {
+    var items = data.items || [];
+    collectTraps(items);
+    var steps = [];
+    STEP_ORDER.forEach(function (k) { var list = items.filter(function (it) { return it.step === k; }); if (list.length) steps.push({ key: k, items: list }); });
+    if (!steps.length) {
+      show(el('div', { class: 'card' }, el('h2', {}, 'Coming soon'), el('p', {}, 'This mission is not ready yet. Come back later.'), el('button', { class: 'primary', onclick: home }, 'Back')));
+      return;
+    }
+    var st = mState(m.id);
+    var resume = st.st === 'started' && st.si > 0 && st.si < steps.length;
+    run.first = resume && st.first ? st.first.slice() : [0, 0];
+    run.proof = resume && st.proof ? st.proof.slice() : [0, 0];
+    run.ph = resume && st.ph ? JSON.parse(JSON.stringify(st.ph)) : {};
+    run.wrong = resume && st.wrong ? st.wrong.slice() : [];
+    run.t0 = Date.now(); run.sec0 = resume && st.sec ? st.sec : 0;
+    return loop(run, steps, resume ? st.si : 0);
+  }).catch(function (e) { toast(e.message || 'Something went wrong.'); home(); });
+}
+
+function loop(run, steps, si) {
+  if (run.cancelled) return Promise.resolve();
+  if (si >= steps.length) return finishMission(run, steps);
+  var step = steps[si], m = run.m;
+  var st = mState(m.id);
+  st.st = 'started'; st.si = si; st.first = run.first; st.proof = run.proof; st.ph = run.ph; st.wrong = run.wrong; st.sec = run.sec0 + Math.round((Date.now() - run.t0) / 1000);
+  return stepIntro(run, step, si, steps.length).then(function () {
+    var i = 0;
+    function nextItem() {
+      if (run.cancelled) return Promise.resolve();
+      if (i >= step.items.length) return Promise.resolve();
+      var it = step.items[i];
+      var ctx = { step: step.key, label: (STEP[step.key] || {}).t + ' \u00b7 ' + (i + 1) + '/' + step.items.length, progress: (si + i / step.items.length) / steps.length, onExit: function () { exitRun(run); } };
+      i++;
+      return play(it, modeOf(step.key), ctx, m).then(function (r) {
+        if (run.cancelled) return;
+        if (scored(it) && r && typeof r.ok === 'boolean') {
+          run.first[1]++; if (r.ok) run.first[0]++;
+          if (step.key === 'proof' || step.key === 'diagnostic') { run.proof[1]++; if (r.ok) run.proof[0]++; }
+          if (it.d.ph) { if (!run.ph[it.d.ph]) run.ph[it.d.ph] = [0, 0]; run.ph[it.d.ph][1]++; if (r.ok) run.ph[it.d.ph][0]++; }
+          noteBlock(it.d.ph || phaseOfMission(m.id), r.ok);
+          if (!r.ok) { run.wrong.push(it.id); if (it.type !== 'inter') nbAdd(it.id); }
+        }
+        return nextItem();
+      });
+    }
+    return nextItem();
+  }).then(function () {
+    if (run.cancelled) return;
+    return flush(true).then(function () { return loop(run, steps, si + 1); });
+  });
+}
+
+function finishMission(run, steps) {
+  var m = run.m, st = mState(m.id);
+  var sec = run.sec0 + Math.round((Date.now() - run.t0) / 1000);
+  st.st = 'done'; st.si = 0; st.first = run.first; st.proof = run.proof; st.ph = run.ph; st.wrong = run.wrong; st.sec = sec; st.at = S.today;
+  logAttempt({ id: 'DONE', m: m.id, tag: 'DONE' }, 'done', 0, false, true, 'no-hint ' + run.proof[0] + '/' + run.proof[1] + ', first try ' + run.first[0] + '/' + run.first[1], '', sec);
+  flush(true);
+  var all = [];
+  steps.forEach(function (s) { all = all.concat(s.items); });
+  var wrong = all.filter(function (it) { return run.wrong.indexOf(it.id) >= 0; });
+  var pct = run.proof[1] ? Math.round(100 * run.proof[0] / run.proof[1]) : null;
+  var isDiag = steps[0].key === 'diagnostic';
+  var parts = [el('h1', {}, isDiag ? 'Your starting point' : 'Mission complete!')];
+  var card = el('div', { class: 'card hero' });
+  if (pct !== null) {
+    add(card, [el('div', { class: 'big' }, pct + '%'), el('p', {}, run.proof[0] + ' of ' + run.proof[1] + ' correct with no hints.')]);
+    if (isDiag) add(card, el('p', { class: 'muted' }, 'You need ' + (S.config.passMark || 70) + ' to pass the exam. Your missions will train what you need most.'));
+  }
+  if (!isDiag && run.first[1]) add(card, el('p', { class: 'muted' }, 'First try in the whole mission: ' + run.first[0] + ' of ' + run.first[1] + '.'));
+  parts.push(card);
+  if (isDiag) {
+    var names = { 1: 'Phase 1A and 1B', 2: 'Phase 2A and 2B', 3: 'Phase 3', 4: 'Phase 4' }, rows = [];
+    [1, 2, 3, 4].forEach(function (k) { if (run.ph[k]) rows.push(el('tr', {}, el('td', {}, names[k]), el('td', { style: 'text-align:right' }, run.ph[k][0] + ' of ' + run.ph[k][1]))); });
+    if (rows.length) parts.push(el('div', { class: 'card' }, el('h2', {}, 'By phase'), el('table', {}, rows)));
+  }
+  if (wrong.length) {
+    parts.push(el('div', { class: 'card' }, el('h2', {}, 'Review these'), el('table', {}, wrong.map(function (it) {
+      return el('tr', {}, el('td', {}, String(it.d.q || it.d.scene || (it.d.audio ? 'Listening: ' + it.d.audio : '')).replace(/\n/g, ' ')), el('td', { style: 'font-weight:600' }, answerOf(it)));
+    }))));
+  }
+  parts.push(el('div', { class: 'stack' },
+    el('button', { class: 'primary', id: 'homebtn', onclick: home }, 'Back to home'),
+    el('button', { id: 'more2btn', onclick: function () { extra(false); } }, 'Practice more')));
+  show.apply(null, parts);
+  return Promise.resolve();
+}
+
+/* ------------------------------------------------------- extra practice */
+
+function extra(onlyMistakes) {
+  show(el('div', { class: 'card' }, el('p', {}, 'Loading practice\u2026')));
+  var run = { cancelled: false };
+  RUN = run;
+  var ready = POOL ? Promise.resolve(POOL) : call('getPool', S.num, S.pin).then(function (p) { POOL = p || []; collectTraps(POOL); return POOL; });
+  ready.then(function (all) {
+    var pool = all.filter(function (it) {
+      if (it.type === 'meta') return false;
+      if (onlyMistakes) return S.state.nb.indexOf(it.id) >= 0;
+      return it.step !== 'diagnostic' || peek(it.m).st === 'done';
+    });
+    if (!pool.length) {
+      show(el('div', { class: 'card' }, el('h2', {}, onlyMistakes ? 'No mistakes to review' : 'Nothing to practice yet'),
+        el('p', {}, onlyMistakes ? 'Great! When you miss a question, it comes here.' : 'Finish a mission first. You can train now in Training and games.'), el('button', { class: 'primary', onclick: home }, 'Back')));
+      return;
+    }
+    var bag = [], n = 0, good = 0;
+    function next() {
+      if (run.cancelled) return;
+      if (onlyMistakes) { bag = bag.filter(function (it) { return S.state.nb.indexOf(it.id) >= 0; }); }
+      if (!bag.length) {
+        bag = shuffle(pool.filter(function (it) { return !onlyMistakes || S.state.nb.indexOf(it.id) >= 0; }));
+        if (!bag.length) { flush(true); show(el('div', { class: 'card hero' }, el('h2', {}, 'All clear!'), el('p', {}, 'You fixed all your mistakes.'), el('button', { class: 'primary', onclick: home }, 'Back to home'))); return; }
+      }
+      var it = bag.pop();
+      var ctx = { step: 'extra', label: 'Practice \u00b7 ' + good + ' correct of ' + n, progress: 0, onExit: function () { run.cancelled = true; TTS.stop(); flush(true); home(); } };
+      play(it, 'practice', ctx, null).then(function (r) {
+        if (run.cancelled) return;
+        n++;
+        if (r && typeof r.ok === 'boolean') noteBlock(it.d.ph || phaseOfMission(it.m), r.ok);
+        if (r && r.ok) { good++; nbDel(it.id); } else nbAdd(it.id);
+        if (n % 8 === 0) flush(true);
+        next();
+      });
+    }
+    next();
+  }).catch(function (e) { toast(e.message || 'Something went wrong.'); home(); });
+}
+
+/*VOICE-START*/
+/* ------------------------------------------------ pronunciation scoring */
+/* Turns the microphone signal into a small WAV file (16 kHz, mono, 16 bit) for the scoring service.
+   The recording lives only in the memory of the page: it is never written to the phone, the sheet or Drive. */
+
+var VOICE = (function () {
+  var OUT = 16000;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var cap = { ctx: null, stream: null, src: null, proc: null, sink: null, chunks: null, len: 0 };
+
+  /* low-pass filter (windowed sinc, 63 taps, cut at 7 kHz) so that higher sounds do not fold into the 16 kHz file */
+  function taps(rate) {
+    var n = 63, fc = 7000 / rate, mid = (n - 1) / 2, h = [], sum = 0, i;
+    for (i = 0; i < n; i++) {
+      var x = i - mid;
+      var s = x === 0 ? 2 * fc : Math.sin(2 * Math.PI * fc * x) / (Math.PI * x);
+      var w = 0.54 - 0.46 * Math.cos(2 * Math.PI * i / (n - 1));
+      h.push(s * w); sum += s * w;
+    }
+    for (i = 0; i < n; i++) h[i] /= sum;
+    return h;
+  }
+
+  /* any sample rate -> 16 kHz */
+  function resample(x, rate) {
+    if (rate === OUT) return x;
+    var ratio = rate / OUT, n = Math.floor(x.length / ratio), y = new Float32Array(n), i;
+    var h = rate > OUT ? taps(rate) : [1], mid = (h.length - 1) / 2, len = x.length;
+    function at(c) {
+      var s = 0, from = c - mid, k, j;
+      for (k = 0; k < h.length; k++) { j = from + k; if (j >= 0 && j < len) s += x[j] * h[k]; }
+      return s;
+    }
+    for (i = 0; i < n; i++) {
+      var pos = i * ratio, c = Math.floor(pos), f = pos - c;
+      y[i] = f < 1e-6 ? at(c) : at(c) * (1 - f) + at(c + 1) * f;
+    }
+    return y;
+  }
+
+  /* keeps the part with voice and 0.35 s on each side; null when there is only silence */
+  function trim(x, rate) {
+    var win = Math.max(1, Math.round(rate * 0.02)), n = Math.floor(x.length / win), e = [], peak = 0, i, j;
+    for (i = 0; i < n; i++) {
+      var s = 0;
+      for (j = i * win; j < (i + 1) * win; j++) s += x[j] * x[j];
+      s = Math.sqrt(s / win); e.push(s);
+      if (s > peak) peak = s;
+    }
+    if (peak < 0.003) return null;
+    var thr = Math.max(0.002, peak * 0.06), first = 0, last = n - 1;
+    while (first < n && e[first] < thr) first++;
+    while (last > first && e[last] < thr) last--;
+    var pad = Math.round(rate * 0.35);
+    return x.subarray(Math.max(0, first * win - pad), Math.min(x.length, (last + 1) * win + pad));
+  }
+
+  function wav(y) {
+    var n = y.length, v = new DataView(new ArrayBuffer(44 + n * 2)), i;
+    function str(o, t) { for (var k = 0; k < t.length; k++) v.setUint8(o + k, t.charCodeAt(k)); }
+    str(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); str(8, 'WAVE'); str(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, OUT, true); v.setUint32(28, OUT * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    str(36, 'data'); v.setUint32(40, n * 2, true);
+    for (i = 0; i < n; i++) {
+      var s = y[i] < -1 ? -1 : (y[i] > 1 ? 1 : y[i]);
+      v.setInt16(44 + i * 2, Math.round(s < 0 ? s * 32768 : s * 32767), true);
+    }
+    return new Uint8Array(v.buffer);
+  }
+
+  function b64(bytes) {
+    var s = '', i;
+    for (i = 0; i < bytes.length; i += 8190) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8190));
+    return btoa(s);
+  }
+
+  /* microphone samples -> {b64, secs, bytes}; null when there is no voice in them */
+  function encode(x, rate) {
+    var t = trim(x, rate);
+    if (!t || t.length < rate * 0.3) return null;
+    var y = resample(t, rate), i, top = 0;
+    if (y.length > OUT * 28) y = y.subarray(0, OUT * 28);
+    for (i = 0; i < y.length; i++) { var a = y[i] < 0 ? -y[i] : y[i]; if (a > top) top = a; }
+    /* a very quiet recording is made louder, up to eight times */
+    if (top > 0 && top < 0.25) {
+      var g = Math.min(8, 0.5 / top), z = new Float32Array(y.length);
+      for (i = 0; i < y.length; i++) z[i] = y[i] * g;
+      y = z;
+    }
+    var bytes = wav(y);
+    return { b64: b64(bytes), secs: Math.round(y.length / OUT * 10) / 10, bytes: bytes.length };
+  }
+
+  /* Starts the microphone. Call it from a tap. onLevel(loudness, seconds) runs about twelve times a second. */
+  function start(onLevel) {
+    try {
+      if (!cap.ctx) cap.ctx = new AC();
+      if (cap.ctx.state === 'suspended' && cap.ctx.resume) { var woke = cap.ctx.resume(); if (woke && woke.catch) woke.catch(function () {}); }
+      if (!cap.ctx.createScriptProcessor) throw new Error('This phone cannot read the microphone signal.');
+    } catch (e) { return Promise.reject(e); }
+    stop();
+    return navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (stream) {
+      var ctx = cap.ctx;
+      /* some phones pause the sound engine at the moment the microphone opens: wake it again, or the recording is silence */
+      if (ctx.state !== 'running' && ctx.resume) { try { var again = ctx.resume(); if (again && again.catch) again.catch(function () {}); } catch (e) {} }
+      cap.stream = stream; cap.chunks = []; cap.len = 0;
+      cap.src = ctx.createMediaStreamSource(stream);
+      cap.proc = ctx.createScriptProcessor(4096, 1, 1);
+      cap.sink = ctx.createGain(); cap.sink.gain.value = 0;
+      cap.proc.onaudioprocess = function (ev) {
+        if (!cap.chunks) return;
+        var d = ev.inputBuffer.getChannelData(0), copy = new Float32Array(d.length), s = 0, i;
+        copy.set(d);
+        cap.chunks.push(copy); cap.len += copy.length;
+        for (i = 0; i < d.length; i++) s += d[i] * d[i];
+        if (onLevel) onLevel(Math.sqrt(s / d.length), cap.len / ctx.sampleRate);
+      };
+      cap.src.connect(cap.proc); cap.proc.connect(cap.sink); cap.sink.connect(ctx.destination);
+    });
+  }
+
+  /* Stops the microphone and returns {x, rate}, or null when nothing was recorded. */
+  function stop() {
+    var x = null, i, o = 0, rate = cap.ctx ? cap.ctx.sampleRate : 0;
+    try { if (cap.proc) { cap.proc.onaudioprocess = null; cap.src.disconnect(); cap.proc.disconnect(); cap.sink.disconnect(); } } catch (e) {}
+    try { if (cap.stream) cap.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e2) {}
+    if (cap.chunks && cap.len) {
+      x = new Float32Array(cap.len);
+      for (i = 0; i < cap.chunks.length; i++) { x.set(cap.chunks[i], o); o += cap.chunks[i].length; }
+    }
+    cap.stream = cap.src = cap.proc = cap.sink = cap.chunks = null; cap.len = 0;
+    return x ? { x: x, rate: rate } : null;
+  }
+
+  return { can: !!(AC && navigator.mediaDevices && navigator.mediaDevices.getUserMedia), start: start, stop: stop, encode: encode, resample: resample, trim: trim, wav: wav };
+})();
+window.__rtiMic = VOICE;   // for the tests, like window.__rtiG
+/*VOICE-END*/
+
+/*GAMES-START*/
+/* ------------------------------------------------- training: state and score */
+
+var TR = null;            // S.state.tr
+var DAY_GOAL = 20;        // answers that make a day count for the streak
+var GROUP_AT = 0;
+var FORM_NAME = { AFF: 'affirmative', NEG: 'negative', Q: 'questions' };
+var SCOPE_NAME = { P1: 'Phase 1 tenses', P2: 'Phase 2 tenses', ALL: 'All six tenses' };
+var PH_NAME = { 1: 'Phase 1', 2: 'Phase 2', 3: 'Phase 3', 4: 'Phase 4' };
+
+function trInit() {
+  var t = S.state.tr;
+  if (!t || typeof t !== 'object') t = S.state.tr = {};
+  ['days', 'sk', 'bl', 'best'].forEach(function (k) { if (!t[k] || typeof t[k] !== 'object') t[k] = {}; });
+  t.km = Number(t.km) || 0;
+  if (!ENG.SCOPE[t.scope]) t.scope = 'ALL';
+  var keys = Object.keys(t.days).sort();
+  while (keys.length > 40) delete t.days[keys.shift()];
+  TR = t;
+}
+function tally(n, ok) {
+  if (!TR || !(n >= 1)) return;
+  if (S.today) TR.days[S.today] = (TR.days[S.today] || 0) + 1;
+  if (ok) TR.km++;
+}
+function noteBlock(ph, ok) {
+  ph = String(ph || '');
+  if (!TR || !/^[1-4]$/.test(ph)) return;
+  TR.bl[ph] = (String(TR.bl[ph] || '') + (ok ? '1' : '0')).slice(-40);
+}
+function noteSkill(key, ok) {
+  if (!TR || !key) return;
+  var s = TR.sk[key] || [50, 0];
+  TR.sk[key] = [Math.round(s[0] * 0.75 + (ok ? 25 : 0)), s[1] + 1];
+}
+function mastery(key) { return TR.sk[key] ? TR.sk[key][0] : 50; }
+function blockPct(ph) {
+  var s = String(TR.bl[ph] || '');
+  return s.length < 6 ? null : Math.round(100 * s.replace(/0/g, '').length / s.length);
+}
+function practiceScore() {
+  var v = [1, 2, 3, 4].map(blockPct);
+  if (v.some(function (x) { return x === null; })) return null;
+  return Math.round((v[0] + v[1] + v[2] + v[3]) / 4);
+}
+function addDays(ymd, n) { var d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function streak() {
+  var n = 0, d = S.today;
+  if (!d) return 0;
+  if ((TR.days[d] || 0) < DAY_GOAL) d = addDays(d, -1);
+  while ((TR.days[d] || 0) >= DAY_GOAL) { n++; d = addDays(d, -1); }
+  return n;
+}
+function phaseOfMission(id) {
+  var m = S.missions.filter(function (x) { return x.id === id; })[0], b = m ? String(m.block) : '';
+  return /Phase 1/.test(b) ? 1 : (/Phase 2/.test(b) ? 2 : (/Phase 3/.test(b) ? 3 : (/Phase 4/.test(b) ? 4 : 0)));
+}
+function skillName(key) { var a = key.split('_'); return ENG.TN[a[0]] + ' \u00b7 ' + FORM_NAME[a[1]]; }
+function skillKeys(scope) { var k = []; ENG.SCOPE[scope].forEach(function (tn) { ['AFF', 'NEG', 'Q'].forEach(function (f) { k.push(tn + '_' + f); }); }); return k; }
+function weakest(scope, n) { return shuffle(skillKeys(scope)).sort(function (a, b) { return mastery(a) - mastery(b); }).slice(0, n); }
+
+/* ---------------------------------------------------- home: progress card */
+
+function barRow(name, pct, pass) {
+  var cls = pct === null ? '' : (pct >= pass ? '' : (pct >= pass - 15 ? ' mid' : ' low'));
+  return el('div', { class: 'bar' }, el('span', { class: 'nm' }, name),
+    el('span', { class: 'tr' }, el('span', { class: 'fl' + cls, style: 'display:block;width:' + (pct === null ? 0 : pct) + '%' })),
+    el('span', { class: 'pc' }, pct === null ? '\u2014' : pct + '%'));
+}
+function groupBox() {
+  var g = S.group, box = el('div', { id: 'groupbox' });
+  if (!g) return box;
+  var pct = g.goal ? Math.min(100, Math.round(100 * g.km / g.goal)) : 0;
+  add(box, [el('p', { style: 'margin-top:14px' }, el('strong', {}, 'Group road: '), g.km + ' of ' + g.goal + ' km'),
+    el('div', { class: 'pbar' }, el('div', { class: 'pfill', style: 'width:' + pct + '%' })),
+    el('p', { class: 'muted' }, 'Every student adds kilometers. Reach the goal together before the exam.')]);
+  if (g.race) {
+    add(box, el('p', { style: 'margin-top:10px' }, el('strong', {}, 'Road race (optional)')));
+    if (TR.race === true) {
+      add(box, [el('table', {}, g.race.top.map(function (x, i) { return el('tr', {}, el('td', {}, (i + 1) + '. Student ' + x.n), el('td', { style: 'text-align:right' }, x.km + ' km')); })),
+        el('p', { class: 'muted' }, g.race.me ? 'Your place: ' + g.race.me + ' of ' + g.race.size + '.' : 'Your place appears after your next saved answer.'),
+        el('button', { class: 'link', id: 'leaverace', onclick: function () { TR.race = false; flush(true).then(function () { refreshGroup(true); }); } }, 'Leave the race')]);
+    } else {
+      add(box, [el('p', { class: 'muted' }, 'Only students who join appear in the race, by number.'),
+        el('button', { class: 'small', id: 'joinrace', onclick: function () { TR.race = true; flush(true).then(function () { refreshGroup(true); }); } }, 'Join the race')]);
+    }
+  }
+  return box;
+}
+function refreshGroup(force) {
+  if (!force && Date.now() - GROUP_AT < 120000) return;
+  GROUP_AT = Date.now();
+  call('getGroup', S.num, S.pin).then(function (g) {
+    S.group = g;
+    var old = document.getElementById('groupbox');
+    if (old && old.parentNode) old.parentNode.replaceChild(groupBox(), old);
+  }, function () {});
+}
+/* Review kahoots: the page only knows that the student opened the link. Who finished it is in the Kahoot reports. */
+function kahootCard() {
+  var card = el('div', { class: 'card', id: 'kahoots' }, el('span', { class: 'tag' }, 'Review kahoot'),
+    el('p', {}, 'In Kahoot, write this nickname: Student ' + S.me));
+  S.kahoots.forEach(function (k) {
+    add(card, el('a', { class: 'btn', id: 'kahoot' + k.n, href: k.url, target: '_blank', rel: 'noopener', onclick: function () {
+      logAttempt({ id: 'K' + k.n, m: 'KAHOOT', tag: 'KAHOOT' }, 'open', 0, false, true, 'opened', '', 0);
+      flush(false);
+    } }, 'Kahoot ' + k.n + ' \u00b7 ' + k.block + ' \u2197'));
+  });
+  add(card, el('p', { class: 'muted' }, 'It opens in a new tab. Come back here when you finish.'));
+  return card;
+}
+function weakAdvice() {
+  var w = 0;
+  [1, 2, 3, 4].forEach(function (ph) { var x = blockPct(ph); if (x !== null && (!w || x < blockPct(w))) w = ph; });
+  if (!w) return '';
+  var txt = 'Your weakest phase: ' + PH_NAME[w] + ' (' + blockPct(w) + '%). ';
+  if (w <= 2) return txt + 'Train its tenses in Training and games.';
+  var ms = S.missions.filter(function (m) { return phaseOfMission(m.id) === w; });
+  var open = ms.filter(function (m) { return m.open; });
+  if (open.length) return txt + 'Do its missions and practice their questions.';
+  return txt + (ms.length ? 'Its first mission opens on ' + niceDate(ms[0].date) + '.' : '');
+}
+function progressCard() {
+  var sc = practiceScore(), pass = S.config.passMark || 70;
+  var card = el('div', { class: 'card', id: 'progress' }, el('span', { class: 'tag' }, 'Practice score'));
+  if (sc === null) {
+    add(card, el('p', {}, 'Finish the diagnostic to see your practice score for each phase.'));
+  } else {
+    add(card, [el('div', { class: 'score' }, el('div', { class: 'big', id: 'pscore' }, String(sc)), el('div', {}, 'Pass mark: ' + pass)),
+      el('p', {}, sc >= pass ? 'You are above the pass mark in practice. Keep it there.' : 'You need ' + (pass - sc) + ' more points.'),
+      el('p', { id: 'advice' }, weakAdvice()),
+      el('div', { class: 'bars' }, [1, 2, 3, 4].map(function (ph) { return barRow(PH_NAME[ph], blockPct(ph), pass); })),
+      el('p', { class: 'muted' }, 'From your last answers in each phase. It is not your exam grade.')]);
+  }
+  var st = streak(), today = TR.days[S.today] || 0;
+  add(card, [el('div', { class: 'stat' },
+    el('div', {}, el('b', { id: 'km' }, String(TR.km)), el('span', {}, 'km on the road')),
+    el('div', {}, el('b', { id: 'streak' }, String(st)), el('span', {}, st === 1 ? 'day in a row' : 'days in a row')),
+    el('div', {}, el('b', { id: 'today' }, Math.min(today, DAY_GOAL) + '/' + DAY_GOAL), el('span', {}, 'answers today'))),
+    el('p', { class: 'muted' }, '1 correct answer = 1 km. ' + DAY_GOAL + ' answers make the day count.'), groupBox()]);
+  return card;
+}
+
+/* ------------------------------------------------------------ training hub */
+
+var GAMES = [
+  { id: 'ATK', n: 'Speed Attack', d: '90 seconds. Write the verb as fast as you can.' },
+  { id: 'QB', n: 'Question Builder', d: 'Build the question. One word is a trap.' },
+  { id: 'FIX', n: 'Fix It', d: 'One word is wrong. Find it and fix it.' },
+  { id: 'TM', n: 'Time Machine', d: 'Same sentence, another tense.' },
+  { id: 'LC', n: 'Listen and Catch', d: 'Listen and name the tense.' },
+  { id: 'ED', n: 'The -ed Sound', d: 'Walked, played or wanted? Train your ear.' },
+  { id: 'VM', n: 'Verb Match', d: 'Match each verb with its irregular form.' },
+  { id: 'ECHO', n: 'Echo', d: 'Listen, say it, and see what the phone understood.' }
+];
+var MY = { id: 'MY', n: 'My training' };
+
+function hub() {
+  RUN = null; TTS.stop(); VOICE.stop();
+  var scope = TR.scope, weak = weakest(scope, 3);
+  var runs = { ATK: speedAttack, QB: questionBuilder, FIX: fixIt, TM: timeMachine, LC: listenCatch, ED: edSound, VM: verbMatch, ECHO: echo };
+  show(
+    el('div', { class: 'top' },
+      el('button', { class: 'link', id: 'hubhome', onclick: function () { flush(true); home(); } }, '\u2190 Home'),
+      el('div', { class: 'steplabel' }, TR.km + ' km')),
+    el('h1', {}, 'Training'),
+    el('p', { class: 'muted' }, 'Practice as long as you want. The questions never run out.'),
+    el('div', { class: 'seg', role: 'group', 'aria-label': 'Tenses to practice' }, ['P1', 'P2', 'ALL'].map(function (k) {
+      return el('button', { class: k === scope ? 'on' : '', id: 'scope' + k, 'aria-pressed': k === scope ? 'true' : 'false', onclick: function () { TR.scope = k; hub(); } }, SCOPE_NAME[k]);
+    })),
+    el('div', { class: 'card hero' },
+      el('span', { class: 'tag' }, 'Made for you'),
+      el('h2', {}, 'My training'),
+      el('p', {}, 'Why: these are your three weakest points right now.'),
+      el('table', {}, weak.map(function (k) { return el('tr', {}, el('td', {}, skillName(k)), el('td', { style: 'text-align:right' }, TR.sk[k] ? mastery(k) + '%' : 'new')); })),
+      el('button', { class: 'primary', id: 'mytrain', style: 'margin-top:10px', onclick: function () { TTS.unlock(); myTraining(weak); } }, 'Start \u00b7 12 questions')),
+    el('h2', { style: 'margin-top:18px' }, 'Games'),
+    el('div', { class: 'mlist' }, GAMES.map(function (g, i) {
+      var best = TR.best[g.id];
+      return el('button', { class: 'g', id: 'game' + g.id, onclick: function () { TTS.unlock(); runs[g.id](); } },
+        el('span', { class: 'gi' }, String(i + 1)),
+        el('span', { class: 'grow' }, el('span', {}, g.n), el('br'), el('span', { class: 'muted' }, g.d + (best ? ' Best: ' + best + '.' : ''))));
+    })),
+    /* the page inside Google never gets the microphone, so the test is only offered on the other page */
+    MIC_PAGE ? el('p', { class: 'foot' }, el('button', { class: 'link', id: 'miccheck', onclick: micTest }, 'Check my microphone')) : null);
+}
+
+/* --------------------------------------------------------- microphone test */
+/* One tap tells if this page can use the microphone of this phone. The result is saved, so the teacher can see it. */
+function micTest() {
+  RUN = null; TTS.stop(); VOICE.stop();
+  var meter = el('div', { class: 'pfill', id: 'micmeter', style: 'width:0%' });
+  var out = el('div', { id: 'micout' });
+  var b = el('button', { class: 'primary', id: 'micgo', onclick: go }, 'Start the test');
+  var busy = false;
+  show(el('div', { class: 'top' }, el('button', { class: 'link', id: 'micback', onclick: function () { VOICE.stop(); hub(); } }, '\u2190 Training'), el('div', { class: 'steplabel' }, 'Microphone test')),
+    el('h1', {}, 'Microphone test'),
+    el('div', { class: 'card', id: 'miccard' },
+      el('p', {}, 'Tap the button. If your phone asks, allow the microphone. Then count from one to five out loud.'),
+      b, el('div', { class: 'pbar' }, meter), out));
+  function finish(ok, kind, detail, secs) {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var line = (ok ? 'mic ok: ' : 'mic FAIL: ') + detail + ' | recognition ' + (SR ? 'yes' : 'no') + ' | voice ' + (TTS.ok ? 'yes' : 'no') + ' | recorder ' + (Rec.supported ? 'yes' : 'no');
+    logAttempt({ id: 'MIC', m: 'VOICE', tag: 'VOICE', d: {} }, 'mictest', 0, false, ok, line, '', secs || 0);
+    flush(false);
+    if (ok) { MIC_OK = true; AZ_FAIL = 0; }
+    busy = false; b.disabled = false; b.textContent = 'Test again'; meter.style.width = '0%';
+    out.innerHTML = '';
+    var fb = el('div', { class: 'fb', id: 'micresult', 'aria-live': 'polite' });
+    setFb(fb, ok ? 'ok' : (kind === 'quiet' ? 'hint' : 'bad'),
+      ok ? 'Your microphone works on this page.'
+        : (kind === 'quiet' ? 'The page heard nothing. Speak louder, or check that the microphone is not muted, and test again.'
+          : 'This page cannot use the microphone on this phone.\n' + (/^NotFoundError/.test(detail) ? 'No microphone was found.' : 'Allow the microphone when your phone asks, then test again.')));
+    add(out, [fb, el('p', { class: 'muted', id: 'micline' }, line)]);
+  }
+  function go() {
+    if (busy) return;
+    busy = true; b.disabled = true; out.innerHTML = '';
+    var peak = 0, t0 = Date.now();
+    if (!VOICE.can) { finish(false, 'error', 'this browser gives no microphone to the page'); return; }
+    VOICE.start(function (rms) { if (rms > peak) peak = rms; meter.style.width = Math.min(100, Math.round(rms * 500)) + '%'; }).then(function () {
+      b.textContent = 'Listening\u2026 count to five';
+      setTimeout(function () {
+        if (!document.body.contains(out)) { VOICE.stop(); return; }
+        var take = VOICE.stop(), enc = null, secs = Math.round((Date.now() - t0) / 1000);
+        try { enc = take ? VOICE.encode(take.x, take.rate) : null; } catch (e) { enc = null; }
+        if (!take) finish(false, 'error', 'the microphone opened but gave no sound data', secs);
+        else if (!enc) finish(false, 'quiet', 'silence at ' + take.rate + ' Hz, loudest ' + peak.toFixed(3), secs);
+        else finish(true, 'ok', take.rate + ' Hz, ' + enc.secs + ' s with voice, loudest ' + peak.toFixed(2), secs);
+      }, Number(window.__rtiMicMs) || 4000);
+    }, function (e) {
+      finish(false, 'error', (e && e.name ? e.name : 'Error') + (e && e.message ? ': ' + String(e.message).slice(0, 90) : ''), Math.round((Date.now() - t0) / 1000));
+    });
+  }
+}
+
+/* ----------------------------------------------------------- game helpers */
+
+function gItem(it) { return { id: it.id, m: 'TRAIN', tag: it.key, d: {} }; }
+function scoreFirst(it, ok) { noteSkill(it.key, ok); if (it.tn) noteBlock(ENG.PHASE[it.tn], ok); }
+function gctx(run, code, label, progress) {
+  return { step: code, label: label, progress: progress || 0, onExit: function () { run.cancelled = true; clearInterval(run.timer); TTS.stop(); flush(true); hub(); } };
+}
+function gameEnd(g, right, total, lines, again) {
+  var best = TR.best[g.id] || 0;
+  if (right > best) TR.best[g.id] = right;
+  logAttempt({ id: 'END', m: 'TRAIN', tag: g.id }, g.id, 0, false, true, right + (total ? '/' + total : ''), '', 0);
+  flush(true);
+  show(el('h1', {}, g.n),
+    el('div', { class: 'card hero' },
+      el('div', { class: 'big', id: 'gscore' }, right + (total ? ' / ' + total : '')),
+      el('p', {}, right > best && best ? 'New record! Your best was ' + best + '.' : (best ? 'Your best: ' + Math.max(best, right) + '.' : 'First score saved.')),
+      lines || null),
+    el('div', { class: 'stack' },
+      el('button', { class: 'primary', id: 'againbtn', onclick: function () { TTS.unlock(); again(); } }, 'Play again'),
+      el('button', { id: 'hubbtn', onclick: hub }, 'Back to training')));
+}
+function rounds(g, n, make, playOne, again) {
+  var run = { cancelled: false }, i = 0, right = 0;
+  RUN = run;
+  (function step() {
+    if (run.cancelled) return;
+    if (i >= n) { gameEnd(g, right, n, null, again); return; }
+    var it = make(i), ctx = gctx(run, g.id, g.n + ' \u00b7 ' + (i + 1) + '/' + n, i / n);
+    i++;
+    playOne(it, ctx).then(function (r) { if (run.cancelled) return; if (r && r.ok) right++; step(); });
+  })();
+}
+
+/* --------------------------------------------- fill the gap (typed answer) */
+
+function playGap(code, it, mode, ctx) {
+  window.__rtiG = { kind: 'gap', ans: it.ans, full: it.full, key: it.key };
+  var card = el('div', { class: 'card' }, el('span', { class: 'tense' }, ENG.TN[it.tn] + (it.form === 'NEG' ? ' \u00b7 negative' : '')));
+  frame(ctx, card);
+  return typedQuestion(gItem(it), mode, ctx, { q: it.prompt, ans: [it.ans], show: it.full, fixup: ENG.alt,
+    hint: 'Not yet. Check the helper word and the form of the verb.',
+    diag: function (val) { var t = ENG.diagnose(it.c, norm(val)); return t ? { tag: t, hint: ENG.HINT[t] } : null; },
+    onFirst: function (ok) { scoreFirst(it, ok); } }, card);
+}
+
+/* ------------------------------------- build the question (chips + a trap) */
+
+function playQB(code, it, mode, ctx) {
+  return new Promise(function (resolve) {
+    var t0 = Date.now(), tries = 0, first = null, done = false;
+    var target = it.chips.join(' '), need = it.chips.length;
+    var all = it.chips.map(function (t) { return { t: t }; });
+    if (it.extra) all.push({ t: it.extra, x: true });
+    var bank, picked = [], guard = 0;
+    do { bank = shuffle(all.slice()); guard++; } while (guard < 20 && bank.slice(0, need).map(function (x) { return x.t; }).join(' ') === target);
+    window.__rtiG = { kind: 'qb', chips: it.chips, extra: it.extra, full: it.full, key: it.key };
+    var bankBox = el('div', { class: 'chips', id: 'bank' }), ansBox = el('div', { class: 'chips answer', id: 'built' });
+    var fb = el('div', { class: 'fb', 'aria-live': 'polite' });
+    var btn = el('button', { class: 'primary', id: 'checkbtn', disabled: 'disabled', onclick: check }, 'Check');
+    var card = el('div', { class: 'card' },
+      el('span', { class: 'tense' }, ENG.TN[it.tn] + ' \u00b7 question'),
+      el('p', { class: 'q' }, it.extra ? 'Build the question. One word is extra: do not use it.' : 'Build the question.'),
+      ansBox, bankBox, btn, fb);
+    frame(ctx, card);
+    draw();
+    function draw() {
+      bankBox.innerHTML = ''; ansBox.innerHTML = '';
+      bank.forEach(function (x) { bankBox.appendChild(el('button', { class: 'chip', onclick: function () { if (done) return; bank.splice(bank.indexOf(x), 1); picked.push(x); draw(); } }, x.t)); });
+      picked.forEach(function (x) { ansBox.appendChild(el('button', { class: 'chip', onclick: function () { if (done) return; picked.splice(picked.indexOf(x), 1); bank.push(x); draw(); } }, x.t)); });
+      btn.disabled = picked.length !== need || done;
+    }
+    function check() {
+      if (done || picked.length !== need) return;
+      tries++;
+      var got = picked.map(function (x) { return x.t; }).join(' '), ok = got === target;
+      var err = ok ? '' : (picked.some(function (x) { return x.x; }) ? it.extraErr : 'Q_WORD_ORDER');
+      if (first === null) { first = ok; scoreFirst(it, ok); }
+      logAttempt(gItem(it), code, tries, tries > 1, ok, got, err, secsSince(t0));
+      if (ok) { done = true; draw(); setFb(fb, 'ok', praise() + '\n' + it.full); card.appendChild(continueBtn(resolve, { ok: first })); return; }
+      if (mode === 'strict' || tries >= 2) { done = true; draw(); setFb(fb, 'bad', 'The answer is:\n' + it.full); card.appendChild(continueBtn(resolve, { ok: false })); return; }
+      setFb(fb, 'hint', ENG.HINT[err] || 'Not yet. Look at the order again.');
+      bank = bank.concat(picked); picked = []; shuffle(bank); draw();
+    }
+  });
+}
+
+/* ------------------------------------------------------------ my training */
+
+function myTraining(weak) {
+  var run = { cancelled: false }, before = {}, list = [], i = 0, right = 0;
+  RUN = run;
+  weak.forEach(function (k) { before[k] = mastery(k); });
+  for (var r = 0; r < 4; r++) {
+    weak.forEach(function (k) {
+      var a = k.split('_'), c;
+      if (a[1] === 'Q') { c = ENG.context({ scope: TR.scope, tn: a[0], form: r % 2 ? 'WH' : 'YN' }) || ENG.context({ scope: TR.scope, tn: a[0], form: 'YN' }); list.push(ENG.qbItem(c)); }
+      else list.push(ENG.gapItem(ENG.context({ scope: TR.scope, tn: a[0], form: a[1] })));
+    });
+  }
+  (function step() {
+    if (run.cancelled) return;
+    if (i >= list.length) {
+      gameEnd(MY, right, list.length, [el('p', {}, 'Your three weak points, before and after:'),
+        el('table', { id: 'mytable' }, weak.map(function (k) { return el('tr', {}, el('td', {}, skillName(k)), el('td', { style: 'text-align:right;white-space:nowrap' }, before[k] + '% \u2192 ' + mastery(k) + '%')); }))],
+        function () { myTraining(weakest(TR.scope, 3)); });
+      return;
+    }
+    var it = list[i], ctx = gctx(run, 'MY', 'My training \u00b7 ' + (i + 1) + '/' + list.length, i / list.length);
+    i++;
+    (it.kind === 'qb' ? playQB('MY', it, 'practice', ctx) : playGap('MY', it, 'practice', ctx)).then(function (res) { if (run.cancelled) return; if (res && res.ok) right++; step(); });
+  })();
+}
+
+/* ------------------------------------------------------ 1. speed attack */
+
+function speedAttack() {
+  var g = GAMES[0], run = { cancelled: false }, secs = Number(window.__rtiSpeed) || 90, right = 0, total = 0, t0 = Date.now(), it = null, tItem = 0, busy = false;
+  RUN = run;
+  var timerEl = el('span', { class: 'timer', id: 'timer' }, String(secs)), scoreEl = el('span', { id: 'atkscore' }, '0');
+  var tense = el('span', { class: 'tense' }), q = el('p', { class: 'q' }), fb = el('div', { class: 'fb', 'aria-live': 'polite' });
+  var inp = answerInput(check), btn = el('button', { class: 'primary', id: 'checkbtn', onclick: check }, 'Check');
+  frame(gctx(run, 'ATK', 'Speed Attack', 0), el('div', { class: 'card' },
+    el('div', { class: 'top', style: 'margin-bottom:10px' }, el('span', {}, 'Correct: ', scoreEl), el('span', {}, timerEl, ' s')), tense, q, inp, el('div', { style: 'height:10px' }), btn, fb));
+  next();
+  run.timer = setInterval(function () {
+    var left = secs - Math.floor((Date.now() - t0) / 1000);
+    timerEl.textContent = String(Math.max(0, left));
+    if (left <= 0) { clearInterval(run.timer); if (!run.cancelled) { run.cancelled = true; end(); } }
+  }, 250);
+  function next(keepFb) {
+    it = ENG.gapItem(ENG.context({ scope: TR.scope, form: Math.random() < 0.7 ? 'AFF' : 'NEG' }));
+    window.__rtiG = { kind: 'gap', ans: it.ans, full: it.full, key: it.key };
+    tense.textContent = ENG.TN[it.tn] + (it.form === 'NEG' ? ' \u00b7 negative' : '');
+    q.textContent = it.prompt; inp.value = ''; inp.disabled = false; tItem = Date.now(); busy = false;
+    if (!keepFb) fb.className = 'fb';
+    try { inp.focus(); } catch (e) {}
+  }
+  function check() {
+    if (busy || run.cancelled) return;
+    var val = inp.value;
+    if (!norm(val)) return;
+    busy = true; total++;
+    var ok = matches(ENG.alt(norm(val)), [it.ans]);
+    logAttempt(gItem(it), 'ATK', 1, false, ok, val, ok ? '' : ENG.diagnose(it.c, norm(val)), secsSince(tItem));
+    scoreFirst(it, ok);
+    if (ok) {
+      right++; scoreEl.textContent = String(right); setFb(fb, 'ok', praise()); next(true);
+      clearTimeout(run.fbT); run.fbT = setTimeout(function () { if (!busy) fb.className = 'fb'; }, 700);
+    } else { clearTimeout(run.fbT); inp.disabled = true; setFb(fb, 'bad', it.full); setTimeout(function () { if (!run.cancelled) next(); }, 1700); }
+  }
+  function end() { gameEnd(g, right, 0, el('p', { class: 'muted' }, right + ' correct of ' + total + ' in ' + secs + ' seconds.'), speedAttack); }
+}
+
+/* --------------------------------------------------- 2. question builder */
+
+function questionBuilder() {
+  rounds(GAMES[1], 8, function (i) { return ENG.qbItem(ENG.context({ scope: TR.scope, form: i % 2 ? 'WH' : 'YN' })); },
+    function (it, ctx) { return playQB('QB', it, 'practice', ctx); }, questionBuilder);
+}
+
+/* -------------------------------------------------------------- 3. fix it */
+
+function playFix(it, ctx) {
+  return new Promise(function (resolve) {
+    var t0 = Date.now(), tries = 0, taps = 0, hinted = false, found = false, done = false;
+    window.__rtiG = { kind: 'fix', bad: it.bad, fix: it.fix, full: it.full, err: it.err, proof: !!it.proof };
+    var fb = el('div', { class: 'fb', 'aria-live': 'polite' });
+    var row = el('div', { class: 'chips', id: 'fixrow' });
+    var btns = it.tokens.map(function (t, i) { var b = el('button', { class: 'tok', 'data-i': String(i), onclick: function () { tap(i); } }, t); row.appendChild(b); return b; });
+    row.appendChild(el('span', { style: 'align-self:center;font-size:20px' }, it.end));
+    var inp = answerInput(check), err = el('div', { class: 'err', 'aria-live': 'polite' });
+    var btn = el('button', { class: 'primary', id: 'checkbtn', onclick: check }, 'Check');
+    var fixBox = el('div', { id: 'fixbox', style: 'display:none' }, el('label', { for: 'ans' }, 'Write the correct word'), inp, err, btn);
+    var card = el('div', { class: 'card' }, el('span', { class: 'tense' }, ENG.TN[it.tn]),
+      el('p', { class: 'q' }, (it.proof ? 'Now prove it with another verb.\n' : '') + 'One word is wrong. Tap it.'), row, fixBox, fb);
+    frame(ctx, card);
+    function open() { found = true; btns[it.bad].classList.add('sel'); fixBox.style.display = ''; try { inp.focus(); } catch (e) {} }
+    function tap(i) {
+      if (found || done) return;
+      taps++;
+      if (i === it.bad) { fb.className = 'fb'; open(); return; }
+      hinted = true;
+      if (taps >= 2) { setFb(fb, 'hint', 'The wrong word is marked now.\n' + ENG.HINT[it.err]); open(); return; }
+      setFb(fb, 'hint', ENG.HINT[it.err]);
+    }
+    function check() {
+      if (done || !found) return;
+      var val = inp.value;
+      if (!norm(val)) { err.textContent = 'Write the word first.'; return; }
+      err.textContent = '';
+      tries++;
+      var ok = norm(val) === norm(it.fix), clean = ok && !hinted;
+      logAttempt(gItem(it), 'FIX', tries, hinted, ok, val, ok ? '' : it.err, secsSince(t0), '', it.err);
+      if (tries === 1) scoreFirst(it, clean);
+      if (ok) { finish(); setFb(fb, 'ok', praise() + '\n' + it.full); card.appendChild(continueBtn(resolve, { ok: clean })); return; }
+      hinted = true;
+      if (tries >= 2) { finish(); setFb(fb, 'bad', 'The answer is:\n' + it.full); card.appendChild(continueBtn(resolve, { ok: false })); return; }
+      setFb(fb, 'hint', ENG.HINT[it.err]);
+      try { inp.focus(); } catch (e) {}
+    }
+    function finish() { done = true; inp.disabled = true; btn.style.display = 'none'; btns[it.bad].textContent = it.fix; btns[it.bad].className = 'tok fixed'; }
+  });
+}
+function fixIt() {
+  var g = GAMES[2], run = { cancelled: false }, queue = [], n = 0, alone = 0, helped = 0;
+  RUN = run;
+  for (var k = 0; k < 8; k++) queue.push(ENG.fixItem({ scope: TR.scope }));
+  (function step() {
+    if (run.cancelled) return;
+    if (!queue.length) { gameEnd(g, alone, n, el('p', { class: 'muted' }, 'On your own: ' + alone + '. With a hint: ' + helped + '.'), fixIt); return; }
+    var it = queue.shift();
+    n++;
+    playFix(it, gctx(run, 'FIX', 'Fix It \u00b7 ' + n, 0)).then(function (r) {
+      if (run.cancelled) return;
+      if (r && r.ok) alone++;
+      else {
+        helped++;
+        /* the mistake needed help: the next sentence has the same kind of mistake with another verb */
+        if (!it.proof && n < 14) { var p = ENG.fixItem({ scope: TR.scope, type: it.err, not: it.c.v.base }); p.proof = true; queue.unshift(p); }
+      }
+      step();
+    });
+  })();
+}
+
+/* -------------------------------------------------------- 4. time machine */
+
+function tmDiag(it, val) {
+  var n = ENG.alt(norm(val));
+  if (n.indexOf("'") >= 0) return { tag: 'CONTRACTION', hint: ENG.HINT.CONTRACTION };
+  if (ENG.isQ(it.form)) return null;
+  var s = it.c.sj.s.toLowerCase(), c = it.c.comp.t.toLowerCase();
+  if (n.indexOf(s + ' ') !== 0) return null;
+  var mid = n.slice(s.length + 1), k = mid.indexOf(c);
+  if (k > 0) mid = mid.slice(0, k).trim();
+  var t = ENG.diagnose(it.c, mid);
+  return t && t !== 'SPELLING' ? { tag: t, hint: ENG.HINT[t] } : null;
+}
+function playTM(it, ctx) {
+  window.__rtiG = { kind: 'tm', ans: it.ans, full: it.full, key: it.key };
+  var card = el('div', { class: 'card' }, el('p', { class: 'muted' }, ENG.TN[it.from] + ':'), el('p', { class: 'line' }, it.source),
+    el('p', { class: 'muted' }, 'Change it to:'), el('span', { class: 'tense' }, ENG.TN[it.tn]));
+  frame(ctx, card);
+  return typedQuestion(gItem(it), 'practice', ctx, { q: it.time ? 'Write the new sentence. It ends with: ' + it.time : 'Write the new sentence.',
+    ans: [it.ans, it.ans + ' ' + it.time], show: it.full, fixup: ENG.alt,
+    hint: 'Not yet. Keep the same person and the same words. Change only the verb.',
+    diag: function (val) { return tmDiag(it, val); }, onFirst: function (ok) { scoreFirst(it, ok); } }, card);
+}
+function timeMachine() {
+  rounds(GAMES[3], 6, function () { return ENG.tmItem({ scope: TR.scope }); }, playTM, timeMachine);
+}
+
+/* ---------------------------------------------------- 5. listen and catch */
+
+function playLC(it, ctx) {
+  return new Promise(function (resolve) {
+    var t0 = Date.now(), done = false, btns = [];
+    window.__rtiG = { kind: 'lc', tn: it.tn, say: it.say };
+    var fb = el('div', { class: 'fb', 'aria-live': 'polite' });
+    var list = el('div', { class: 'opts' }, it.opts.map(function (tn) { var b = el('button', { class: 'opt', 'data-tn': tn, onclick: function () { pick(tn, b); } }, ENG.TN[tn]); btns.push(b); return b; }));
+    var card = el('div', { class: 'card' }, el('p', { class: 'q' }, TTS.ok ? 'Listen. Which tense is it?' : 'Which tense is it?'),
+      TTS.ok ? el('div', { style: 'margin-bottom:12px' }, listenButtons(it.say)) : el('p', { class: 'line' }, it.say), list, fb);
+    frame(ctx, card);
+    TTS.say(it.say);
+    function pick(tn, b) {
+      if (done) return;
+      done = true;
+      var ok = tn === it.tn;
+      logAttempt(gItem(it), 'LC', 1, false, ok, ENG.TN[tn], ok ? '' : it.key, secsSince(t0));
+      scoreFirst(it, ok);
+      btns.forEach(function (x) { x.disabled = true; if (x.getAttribute('data-tn') === it.tn) x.classList.add('right'); });
+      if (!ok) b.classList.add('wrong');
+      setFb(fb, ok ? 'ok' : 'bad', (ok ? praise() : 'It was ' + ENG.TN[it.tn] + '.') + '\n' + it.say);
+      card.appendChild(continueBtn(resolve, { ok: ok }));
+    }
+  });
+}
+function listenCatch() {
+  rounds(GAMES[4], 10, function () { return ENG.lcItem({ scope: TR.scope }); }, playLC, listenCatch);
+}
+
+/* ------------------------------------------------------- 6. the -ed sound */
+
+var ED_LABEL = { t: 'T \u00b7 like "stopped"', d: 'D \u00b7 like "lived"', id: 'ID \u00b7 one more syllable, like "painted"' };
+var ED_RULE = { t: 'After the sounds K, P, S, SH, CH and F, -ed sounds like T.', d: 'After a vowel sound or L, N, R, V and Z, -ed sounds like D.', id: 'After T or D, -ed is one more syllable: ID.' };
+function playED(it, ctx) {
+  return new Promise(function (resolve) {
+    var t0 = Date.now(), done = false, btns = [];
+    window.__rtiG = { kind: 'ed', sound: it.sound, word: it.word };
+    var fb = el('div', { class: 'fb', 'aria-live': 'polite' });
+    var list = el('div', { class: 'opts' }, ['t', 'd', 'id'].map(function (s) { var b = el('button', { class: 'opt', 'data-s': s, onclick: function () { pick(s, b); } }, ED_LABEL[s]); btns.push(b); return b; }));
+    var card = el('div', { class: 'card' }, el('p', { class: 'q' }, 'How does the ending -ed sound?'), el('p', { class: 'word' }, it.word),
+      TTS.ok ? el('div', { style: 'margin-bottom:12px' }, listenButtons(it.word)) : null, list, fb);
+    frame(ctx, card);
+    TTS.say(it.word);
+    function pick(s, b) {
+      if (done) return;
+      done = true;
+      var ok = s === it.sound;
+      logAttempt(gItem(it), 'ED', 1, false, ok, s, ok ? '' : it.key, secsSince(t0));
+      noteSkill(it.key, ok);
+      btns.forEach(function (x) { x.disabled = true; if (x.getAttribute('data-s') === it.sound) x.classList.add('right'); });
+      if (!ok) b.classList.add('wrong');
+      setFb(fb, ok ? 'ok' : 'bad', (ok ? praise() : 'Not this time.') + '\n' + ED_RULE[it.sound] + '\nSay it out loud: ' + it.word + '.');
+      TTS.say(it.word);
+      card.appendChild(continueBtn(resolve, { ok: ok }));
+    }
+  });
+}
+function edSound() {
+  var last = '';
+  rounds(GAMES[5], 12, function () { var it = ENG.edItem(last); last = it.word; return it; }, playED, edSound);
+}
+
+/* ---------------------------------------------------------- 7. verb match */
+
+function verbMatch() {
+  var g = GAMES[6], run = { cancelled: false }, b = ENG.vmBoard(TR.scope, 6), t0 = Date.now(), left = b.pairs.length, miss = 0, selL = null, selR = null, map = {};
+  RUN = run;
+  b.pairs.forEach(function (p) { map[p[0]] = p[1]; });
+  window.__rtiG = { kind: 'vm', pairs: b.pairs };
+  var info = el('p', { class: 'muted', id: 'vminfo' }, 'Mistakes: 0');
+  function col(list, side) {
+    return el('div', {}, list.map(function (w) { var btn = el('button', { 'data-w': w, 'data-side': side, onclick: function () { tap(side, w, btn); } }, w); return btn; }));
+  }
+  frame(gctx(run, 'VM', 'Verb Match', 0), el('div', { class: 'card' },
+    el('p', { class: 'q' }, 'Tap a base form. Then tap its ' + b.label.toLowerCase() + '.'),
+    el('div', { class: 'cols' }, el('div', {}, el('p', { class: 'muted' }, 'Base form')), el('div', {}, el('p', { class: 'muted' }, b.label))),
+    el('div', { class: 'cols', id: 'vmcols' }, col(shuffle(b.pairs.map(function (p) { return p[0]; })), 'L'), col(shuffle(b.pairs.map(function (p) { return p[1]; })), 'R')), info));
+  function tap(side, w, btn) {
+    if (btn.disabled || run.cancelled) return;
+    if (side === 'L') { if (selL) selL.b.classList.remove('pickd'); selL = { w: w, b: btn }; } else { if (selR) selR.b.classList.remove('pickd'); selR = { w: w, b: btn }; }
+    btn.classList.add('pickd');
+    if (!selL || !selR) return;
+    var a = selL, c = selR, ok = map[a.w] === c.w, it = { id: 'VM|' + a.w, key: b.key, tn: b.col === 'past' ? 'PAST' : 'PPF' };
+    selL = null; selR = null;
+    a.b.classList.remove('pickd'); c.b.classList.remove('pickd');
+    logAttempt(gItem(it), 'VM', 1, false, ok, a.w + ' - ' + c.w, ok ? '' : b.key, secsSince(t0));
+    scoreFirst(it, ok);
+    if (ok) {
+      a.b.disabled = true; c.b.disabled = true; a.b.classList.add('right'); c.b.classList.add('right');
+      left--;
+      if (!left) setTimeout(function () { if (!run.cancelled) gameEnd(g, Math.max(0, b.pairs.length - miss), b.pairs.length, el('p', { class: 'muted' }, 'Time: ' + Math.round((Date.now() - t0) / 1000) + ' s. Mistakes: ' + miss + '.'), verbMatch); }, 500);
+    } else {
+      miss++; info.textContent = 'Mistakes: ' + miss;
+      a.b.classList.add('wrong'); c.b.classList.add('wrong');
+      setTimeout(function () { a.b.classList.remove('wrong'); c.b.classList.remove('wrong'); }, 600);
+    }
+  }
+}
+
+/* ----------------------------------------------------------------- 8. echo */
+
+var SR_OK = true;   // turns false when the phone refuses speech recognition
+var AZ_OK = true;   // turns false when the scoring service cannot be used in this visit
+var AZ_FAIL = 0;    // answers in a row that the scoring service did not give
+function wordScore(expected, heard) {
+  var a = norm(expected).split(' '), b = norm(heard).split(' '), m = [], i, j;
+  for (i = 0; i <= a.length; i++) {
+    m.push([]);
+    for (j = 0; j <= b.length; j++) m[i].push(i && j ? (a[i - 1] === b[j - 1] ? m[i - 1][j - 1] + 1 : Math.max(m[i - 1][j], m[i][j - 1])) : 0);
+  }
+  return { hit: m[a.length][b.length], of: a.length };
+}
+/* The student's answer about sending the voice to the scoring service: 'yes' or 'no'. It is saved at once. */
+function voiceSet(v) {
+  TR.voice = v; TR.voiceAt = S.today || '';
+  logAttempt({ id: 'VOICE', m: 'VOICE', tag: 'VOICE', d: {} }, 'consent', 0, false, v === 'yes', v, '', 0);
+  return flush(true);
+}
+function playEcho(it, ctx) {
+  return new Promise(function (resolve) {
+    var t0 = Date.now(), tries = 0, done = false, first = null;
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    window.__rtiG = { kind: 'echo', say: it.say };
+    var fb = el('div', { class: 'fb', 'aria-live': 'polite' });
+    var zone = el('div', { id: 'echozone', style: 'margin-top:12px' });
+    var scorebox = el('div', { id: 'pronbox' });
+    var card = el('div', { class: 'card' }, el('p', { class: 'q' }, 'Listen. Then say the sentence out loud.'), el('p', { class: 'line' }, it.say), listenButtons(it.say), zone, scorebox, fb);
+    frame(ctx, card);
+    TTS.say(it.say);
+    pick();
+    function service() { return !!(S.config.azure && AZ_OK && MIC_OK && VOICE.can); }
+    function pick() {
+      if (service() && TR.voice === 'yes') withService();
+      else if (service() && TR.voice !== 'no') askVoice();
+      else phone();
+    }
+    function phone() { if (SR && SR_OK && MIC_OK) withSR(); else selfCheck(); }
+    function finish(ok) {
+      if (done) return;
+      done = true; zone.innerHTML = '';
+      card.appendChild(continueBtn(resolve, { ok: ok }));
+    }
+    function log(ok, ans, err) {
+      tries++;
+      if (first === null) { first = ok; noteSkill(it.key, ok); }
+      logAttempt(gItem(it), 'ECHO', tries, tries > 1, ok, ans, err, secsSince(t0));
+    }
+    function askVoice() {
+      zone.innerHTML = ''; fb.className = 'fb'; scorebox.innerHTML = '';
+      add(zone, el('div', { id: 'voiceask' },
+        el('p', {}, el('strong', {}, 'Do you want a score for your pronunciation?')),
+        el('p', {}, 'If you say yes, this page sends the recording of each Echo sentence to Microsoft Azure, a speech service. It gives a score to each word. This page does not save the recording, and Microsoft says that it does not keep it.'),
+        el('p', { class: 'muted' }, 'If you say no, your phone checks the words and there is no score. You can change your answer at any time.'),
+        el('div', { class: 'stack' },
+          el('button', { class: 'primary', id: 'voiceyes', onclick: function () { answer('yes'); } }, 'Yes, score my pronunciation'),
+          el('button', { id: 'voiceno', onclick: function () { answer('no'); } }, 'No, thanks'))));
+      function answer(v) {
+        zone.innerHTML = ''; add(zone, el('p', { class: 'muted' }, 'Saving\u2026'));
+        voiceSet(v).then(function (saved) {
+          if (done) return;
+          if (v === 'yes' && saved === false) { TR.voice = ''; toast('Your answer was not saved. Check your connection.'); phone(); return; }
+          pick();
+        });
+      }
+    }
+    function withService() {
+      var mode = 'idle', peak = 0, voiced = false, lastLoud = 0, busy = 0, empty = 0, clock = null;
+      var b = el('button', { class: 'primary', id: 'speakbtn', onclick: tap }, '\u25CF Speak');
+      var meter = el('div', { class: 'pfill', id: 'miclevel', style: 'width:0%' });
+      var skip = el('button', { class: 'link', id: 'skipbtn', onclick: function () { quit(); log(false, 'skipped', 'SPEAK_SKIP'); setFb(fb, 'note', 'Skipped.'); finish(false); } }, 'Skip');
+      var off = el('button', { class: 'link', id: 'voiceoff', onclick: function () { quit(); voiceSet('no'); fb.className = 'fb'; scorebox.innerHTML = ''; phone(); } }, 'Stop sending my voice');
+      zone.innerHTML = '';
+      add(zone, [b, el('div', { class: 'pbar' }, meter), el('p', { class: 'muted', id: 'aznote', style: 'text-align:center' }, 'Microsoft Azure scores your pronunciation.'), el('p', { style: 'text-align:center' }, skip, ' ', off)]);
+      function quit() { mode = 'off'; clearTimeout(clock); VOICE.stop(); }
+      function idle() { mode = 'idle'; b.disabled = false; b.className = 'primary'; b.textContent = '\u25CF Speak'; meter.style.width = '0%'; }
+      function tap() { if (mode === 'idle') begin(); else if (mode === 'rec') end(); }
+      function begin() {
+        TTS.stop(); mode = 'wait'; b.disabled = true; peak = 0; voiced = false; lastLoud = 0;
+        VOICE.start(level).then(function () {
+          if (done || mode !== 'wait' || !document.body.contains(zone)) { VOICE.stop(); return; }
+          mode = 'rec'; b.disabled = false; b.className = 'rec'; b.textContent = '\u25A0 Stop';
+          setFb(fb, 'note', 'Listening\u2026 Say the sentence. Tap Stop when you finish.');
+          clearTimeout(clock); clock = setTimeout(end, 12000);
+        }, function () {
+          if (done || mode !== 'wait') return;
+          mode = 'off'; MIC_OK = false; fb.className = 'fb'; selfCheck();
+        });
+      }
+      /* the page stops by itself after 1.8 seconds of silence, after 6 seconds with no voice, or after 10 seconds */
+      function level(rms, secs) {
+        if (mode !== 'rec') return;
+        if (!document.body.contains(zone)) { quit(); return; }
+        if (rms > peak) peak = rms;
+        meter.style.width = Math.min(100, Math.round(rms * 500)) + '%';
+        if (rms > Math.max(0.012, peak * 0.15)) { voiced = true; lastLoud = secs; }
+        if (secs > 10 || (voiced && secs > 1.2 && secs - lastLoud > 1.8) || (!voiced && secs > 6)) setTimeout(end, 0);
+      }
+      function end() {
+        if (mode !== 'rec') return;
+        mode = 'send'; clearTimeout(clock); b.className = 'primary'; b.disabled = true; b.textContent = 'Checking\u2026'; meter.style.width = '0%';
+        var take = VOICE.stop(), enc = null;
+        try { enc = take ? VOICE.encode(take.x, take.rate) : null; } catch (e) { enc = null; }
+        if (!enc) {
+          /* two recordings in a row with no signal at all: this phone gives the page no sound, so the phone checker takes over */
+          if (!take && ++empty >= 2) { mode = 'off'; AZ_OK = false; fb.className = 'fb'; toast('The page gets no sound from your microphone. Your phone checks the words now.'); phone(); return; }
+          if (take) empty = 0;
+          idle(); setFb(fb, 'hint', 'I did not hear you. Try again.'); return;
+        }
+        empty = 0;
+        window.__rtiVoice = { secs: enc.secs, bytes: enc.bytes };
+        var settled = false, timer = setTimeout(function () { settle(null); }, 25000);
+        function settle(r) {
+          if (settled) return;
+          settled = true; clearTimeout(timer);
+          if (done || mode !== 'send') return;
+          result(r);
+        }
+        call('assess', S.num, S.pin, enc.b64, it.say).then(settle, function () { settle(null); });
+      }
+      function result(r) {
+        if (r && r.ok) { busy = 0; AZ_FAIL = 0; scored(r); return; }
+        var why = r && r.why ? r.why : 'service';
+        if (why === 'silence' || why === 'audio') { idle(); setFb(fb, 'hint', 'I did not hear you. Try again.'); return; }
+        if (why === 'busy' && ++busy < 3) { idle(); setFb(fb, 'hint', 'The checker is busy. Wait a moment and try again.'); return; }
+        mode = 'off'; fb.className = 'fb'; scorebox.innerHTML = '';
+        if (why === 'consent') { TR.voice = ''; askVoice(); return; }
+        if (why === 'service') { if (++AZ_FAIL >= 2) AZ_OK = false; }
+        else if (why !== 'busy') AZ_OK = false;
+        toast(why === 'day' ? 'You used your pronunciation scores for today. Your phone checks the words now.'
+          : (why === 'quota' ? 'The pronunciation scores of this month are used. Your phone checks the words now.' : 'The pronunciation checker is not available now. Your phone checks the words.'));
+        phone();
+      }
+      function scored(r) {
+        var pass = Number(S.config.pronPass) || 60, list = (r.words || []).filter(function (w) { return w.e !== 'Insertion'; });
+        var pron = r.pron === null ? r.acc : r.pron, comp = r.comp === null ? 100 : r.comp, weak = [];
+        function low(w) { return w.e === 'Omission' || w.e === 'Mispronunciation' || (w.a !== null && w.a < 60); }
+        function n0(x) { return x === null ? '' : x; }
+        list.forEach(function (w) { var k = norm(w.w); if (k && low(w) && weak.indexOf(k) < 0) weak.push(k); });
+        var ok = pron >= pass && comp >= 80;
+        log(ok, 'P' + pron + ' A' + n0(r.acc) + ' F' + n0(r.flu) + ' C' + n0(r.comp) + (weak.length ? ' | weak: ' + weak.slice(0, 6).join(', ') : '') + ' | heard: ' + r.heard, ok ? '' : (comp < 80 ? 'SPEAK_LOW' : 'SPEAK_PRON'));
+        scorebox.innerHTML = '';
+        add(scorebox, [
+          el('p', { id: 'pronscore', style: 'margin-top:12px' }, 'Pronunciation: ', el('strong', {}, String(pron)), ' / 100'),
+          el('p', { class: 'line', id: 'pronwords' }, list.map(function (w, i) {
+            var cls = w.e === 'Omission' ? 'wmiss' : (low(w) ? 'wbad' : (w.a !== null && w.a < 80 ? 'wmid' : ''));
+            return [i ? ' ' : '', el('span', { class: cls }, w.w)];
+          })),
+          list.some(function (w) { return low(w) || (w.a !== null && w.a < 80); }) ? el('p', { class: 'muted', id: 'pronkey' }, 'Red: practice this word. Orange: almost right. Crossed out: the checker did not hear it.') : null,
+          weak.length && TTS.ok ? el('div', { class: 'row', id: 'weakrow', style: 'flex-wrap:wrap' }, weak.slice(0, 3).map(function (w) {
+            return el('button', { class: 'small', onclick: function () { TTS.say(w, { slow: true }); } }, '\u25B6 ' + w);
+          })) : null]);
+        if (ok) { setFb(fb, 'ok', praise() + (weak.length ? '\nNow practice the red words.' : '')); finish(first); return; }
+        var what = comp < 80 ? 'Some words are missing.' : 'The score is under ' + pass + '.';
+        if (tries >= 3) { setFb(fb, 'bad', what + ' Listen again and practice this sentence.'); finish(false); return; }
+        idle();
+        setFb(fb, 'hint', what + (comp < 80 ? ' Listen again and say every word.' : ' Listen to the red words and try again.'));
+      }
+    }
+    function withSR() {
+      var b = el('button', { class: 'primary', id: 'speakbtn', onclick: go }, '\u25CF Speak');
+      var skip = el('button', { class: 'link', id: 'skipbtn', onclick: function () { log(false, 'skipped', 'SPEAK_SKIP'); setFb(fb, 'note', 'Skipped.'); finish(false); } }, 'Skip');
+      /* a student who said no can ask for the pronunciation score later */
+      var on = service() && TR.voice === 'no' ? el('button', { class: 'link', id: 'voiceon', onclick: askVoice }, 'Get a pronunciation score') : null;
+      zone.innerHTML = ''; add(zone, [b, el('p', { style: 'text-align:center' }, skip, on ? ' ' : null, on)]);
+      function go() {
+        var r, got = false, wd = null;
+        TTS.stop();
+        try { r = new SR(); } catch (e) { SR_OK = false; selfCheck(); return; }
+        r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1;
+        b.disabled = true; b.textContent = 'Listening\u2026';
+        /* some phones never answer: after 12 seconds the game stops waiting and offers the recorder */
+        wd = setTimeout(function () { if (!got && !done) { got = true; try { r.abort(); } catch (e) {} SR_OK = false; fb.className = 'fb'; selfCheck(); } }, 12000);
+        r.onresult = function (e) {
+          if (got) return;
+          got = true; clearTimeout(wd);
+          var heard = String(e.results[0][0].transcript || ''), sc = wordScore(it.say, heard), ok = sc.hit / sc.of >= 0.8;
+          log(ok, heard, ok ? '' : 'SPEAK_LOW');
+          if (ok) { setFb(fb, 'ok', praise() + '\nThe phone understood: ' + heard); finish(first); return; }
+          if (tries >= 3) { setFb(fb, 'bad', 'The phone understood: ' + heard + '\nListen again and practice this sentence.'); finish(false); return; }
+          setFb(fb, 'hint', 'The phone understood: ' + heard + '\n' + sc.hit + ' of ' + sc.of + ' words. Listen again, speak slowly and say every word.');
+        };
+        r.onerror = function (e) {
+          var code = e && e.error;
+          if (got) return;
+          clearTimeout(wd);
+          if (code === 'no-speech' || code === 'aborted') { setFb(fb, 'hint', 'I did not hear you. Try again.'); return; }
+          SR_OK = false; got = true; fb.className = 'fb'; selfCheck();
+        };
+        r.onend = function () { clearTimeout(wd); b.disabled = false; b.textContent = '\u25CF Speak'; if (!got && fb.className === 'fb') setFb(fb, 'hint', 'I did not hear you. Try again.'); };
+        try { r.start(); } catch (e2) { SR_OK = false; selfCheck(); }
+      }
+    }
+    function selfCheck() {
+      /* with a recorder the student listens to the own voice; with no microphone at all (the page inside Google) the student says it and decides */
+      var box = recorderBox(null);
+      zone.innerHTML = '';
+      add(zone, [el('p', { class: 'muted', id: 'selfnote' }, box ? 'Your phone cannot check your voice now. Record yourself, listen, and compare.' : 'Say the sentence out loud two times. Then choose.'), box,
+        el('div', { class: 'stack', style: 'margin-top:10px' },
+          el('button', { class: 'primary', id: 'saidok', onclick: function () { log(true, 'said (not checked)', ''); finish(true); } }, 'I said it well'),
+          el('button', { id: 'saidno', onclick: function () { log(false, 'needs practice (not checked)', 'SPEAK_SELF'); finish(false); } }, 'I need to practice it'))]);
+    }
+  });
+}
+function echo() {
+  rounds(GAMES[7], 6, function () {
+    /* pronouns and common words only, and at least five words: speech recognition is unfair with names and very short sentences */
+    var c, say, guard = 0;
+    do {
+      c = ENG.context({ scope: TR.scope, pronouns: true, form: ENG.pick(['AFF', 'AFF', 'NEG', 'YN']), filter: function (v) { return v.base !== 'travel' && v.base !== 'dance'; } });
+      say = ENG.sentence(ENG.parts(c.tn, c.form, c.v, c.sj, c.comp, ''), ENG.isQ(c.form));
+      guard++;
+    } while (guard < 30 && say.split(' ').length < 5);
+    return { id: 'ECHO|' + c.tn + '|' + c.form + '|' + c.v.base, key: 'SPEAK', say: say };
+  }, playEcho, echo);
+}
+
+/* ----------------------------------------------- teacher panel (number 0) */
+
+function coach() {
+  show(el('div', { class: 'card' }, el('p', {}, 'Loading the report\u2026')));
+  call('getCoach', S.num, S.pin).then(function (r) {
+    var parts = [
+      el('div', { class: 'top' }, el('button', { class: 'link', id: 'coachhome', onclick: home }, '\u2190 Home'), el('div', { class: 'steplabel' }, 'Updated ' + r.updated)),
+      el('h1', {}, 'Teacher panel'),
+      el('p', { class: 'muted' }, r.active + ' of ' + r.total + ' students have answers. Students who need help come first.')];
+    if (r.opener) {
+      parts.push(el('div', { class: 'card hero' }, el('span', { class: 'tag' }, 'Suggested 5-minute opener'), el('h2', {}, r.opener.title),
+        el('p', {}, r.opener.evidence), el('p', {}, el('strong', {}, 'Rule: '), r.opener.rule), el('p', {}, r.opener.drill),
+        el('p', { class: 'muted' }, 'A suggestion built on the steps of the method. It is not a rule of the manual.')));
+    }
+    if (r.errors.length) {
+      parts.push(el('div', { class: 'card' }, el('h2', {}, 'Group errors'), el('table', {}, r.errors.map(function (e) {
+        return el('tr', {}, el('td', {}, el('strong', {}, e.name), e.examples.length ? [el('br'), el('span', { class: 'muted' }, e.examples.join(' \u00b7 '))] : null),
+          el('td', { style: 'text-align:right;white-space:nowrap' }, e.students + (e.students === 1 ? ' student' : ' students') + ' \u00b7 ' + e.wrong));
+      }))));
+    }
+    if ((r.azure && r.azure.on) || (r.words && r.words.length)) {
+      parts.push(el('div', { class: 'card', id: 'proncard' }, el('h2', {}, 'Pronunciation'),
+        r.azure && r.azure.on ? el('p', { class: 'muted' }, 'Scoring is on. Used this month: ' + r.azure.used + ' of ' + r.azure.cap + ' hours. Each student: ' + r.azure.dayMinutes + ' minutes of scored audio a day.') : null,
+        r.words && r.words.length ? [el('p', {}, 'Words with low scores:'), el('table', {}, r.words.map(function (w) {
+          return el('tr', {}, el('td', {}, el('strong', {}, w.w)), el('td', { style: 'text-align:right;white-space:nowrap' }, w.students + (w.students === 1 ? ' student' : ' students') + ' \u00b7 ' + w.n));
+        })), el('p', { class: 'muted' }, 'Suggestion: Repetition x3 of each word, then one sentence with each word. It is not a rule of the manual.')] : el('p', {}, 'No scored sentences yet.')));
+    }
+    var tested = r.students.filter(function (s) { return s.mic; }), failed = tested.filter(function (s) { return !s.mic.ok; });
+    if (tested.length) {
+      parts.push(el('div', { class: 'card', id: 'miccardt' }, el('h2', {}, 'Microphone tests'),
+        el('p', {}, (tested.length - failed.length) + ' of ' + tested.length + ' tested phones can use the microphone on the page.'),
+        failed.length ? el('table', {}, failed.map(function (s) {
+          return el('tr', {}, el('td', { style: 'white-space:nowrap' }, el('strong', {}, 'Student ' + s.n), el('br'), el('span', { class: 'muted' }, s.mic.device)), el('td', {}, s.mic.line));
+        })) : null));
+    }
+    var idle = r.students.filter(function (s) { return !s.answers; });
+    if (idle.length) {
+      parts.push(el('div', { class: 'card', id: 'idle' }, el('h2', {}, 'No activity yet (' + idle.length + ')'),
+        el('p', {}, 'Students ' + idle.map(function (s) { return s.n; }).join(', ') + '.'), el('p', { class: 'muted' }, 'Send them a reminder.')));
+    }
+    r.students.filter(function (s) { return s.answers > 0; }).forEach(function (s) {
+      var bits = [];
+      if (s.score !== null) bits.push('Practice score ' + s.score);
+      bits.push(s.answers + (s.answers === 1 ? ' answer' : ' answers'), s.minutes + ' min', s.km + ' km');
+      if (s.toGrade) bits.push(s.toGrade + (s.toGrade === 1 ? ' audio to grade' : ' audios to grade'));
+      if (s.pron !== null && s.pron !== undefined) bits.push('pronunciation ' + s.pron + ' (' + s.pronN + ')');
+      parts.push(el('div', { class: 'card' },
+        el('div', { class: 'top' }, el('h2', {}, 'Student ' + s.n), s.light ? el('span', { class: 'tag light' + s.light }, s.light) : null),
+        el('p', {}, s.focus),
+        s.errors.length > 1 ? el('p', { class: 'muted' }, 'Also: ' + s.errors.slice(1).join(', ') + '.') : null,
+        s.score !== null ? el('div', { class: 'bars' }, [0, 1, 2, 3].map(function (j) { return barRow(PH_NAME[j + 1], s.bl[j], r.pass); })) : null,
+        el('p', { class: 'muted' }, bits.join(' \u00b7 ') + (s.last ? ' \u00b7 last: ' + s.last : ''))));
+    });
+    show.apply(null, parts);
+  }, function (e) { toast(e.message || 'Something went wrong.'); home(); });
+}
+/*GAMES-END*/
+
+/* ------------------------------------------------------------------ start */
+
+/* Saves when the student leaves the page or changes to another app. */
+function leaving() { if (S.num && S.pin && S.state) flush(true, true); }   // nothing to save before sign in or after sign out
+window.addEventListener('pagehide', leaving);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leaving(); });
+start();
+})();
+</script>
+</body>
+</html>
