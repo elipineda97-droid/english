@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" translate="no">
 <head>
-<script type="text/plain" id="rti-api"><script type="text/plain" id="rti-api">https://script.google.com/macros/s/AKfycby2FlLLv4_xzIAnPHbAIvmrwsjoe7Cq0P_kRYP7xgw_4r3fQNvfNT2ytvKU3NytlF5ynA/exec</script>
+<script type="text/plain" id="rti-api">https://script.google.com/macros/s/AKfycby2FlLLv4_xzIAnPHbAIvmrwsjoe7Cq0P_kRYP7xgw_4r3fQNvfNT2ytvKU3NytlF5ynA/exec</script>
 <!-- TEACHER: line 4 is only for the copy of this file that lives outside Google (GitHub Pages).
      Replace the words between the two tags of line 4 with the web app link of your sheet. The link ends with /exec -->
 <base target="_top">
@@ -498,7 +498,7 @@ var RUN = null;      // the activity on screen
 /* The same file runs in two places.
    Inside Google (the page that the web app link opens): it talks to the sheet with google.script.run, and Google gives that page no microphone.
    On any other address (GitHub Pages): it sends its requests to the web app link written in line 4, and it can use the microphone. */
-var PAGE_VERSION = '0.5.0';
+var PAGE_VERSION = '0.5.1';
 var GAS = !!(window.google && window.google.script && window.google.script.run);
 var API_URL = (function () {
   if (typeof window.__rtiApi === 'string') return window.__rtiApi;   // for the tests
@@ -1541,16 +1541,31 @@ var VOICE = (function () {
     return { b64: b64(bytes), secs: Math.round(y.length / OUT * 10) / 10, bytes: bytes.length };
   }
 
-  /* Starts the microphone. Call it from a tap. onLevel(loudness, seconds) runs about twelve times a second. */
+  var last = { state: 'none', rate: 0, frames: 0 };   // what the last recording looked like, for the notes that go to the teacher
+
+  function shut(ctx) {
+    try { if (ctx && ctx.close && ctx.state !== 'closed') { var c = ctx.close(); if (c && c.catch) c.catch(function () {}); } } catch (e) {}
+  }
+
+  /* Starts the microphone. Call it from a tap. onLevel(loudness, seconds) runs about twelve times a second.
+     Every recording gets a new sound engine, made inside the tap: on an iPhone an engine that was used before
+     (or that was paused when the page spoke a sentence) can stay asleep, and then the recording has no sound at all. */
   function start(onLevel) {
-    try {
-      if (!cap.ctx) cap.ctx = new AC();
-      if (cap.ctx.state === 'suspended' && cap.ctx.resume) { var woke = cap.ctx.resume(); if (woke && woke.catch) woke.catch(function () {}); }
-      if (!cap.ctx.createScriptProcessor) throw new Error('This phone cannot read the microphone signal.');
-    } catch (e) { return Promise.reject(e); }
     stop();
+    var ctx;
+    try {
+      ctx = new AC();
+      if (!ctx.createScriptProcessor) { shut(ctx); throw new Error('This phone cannot read the microphone signal.'); }
+      if (ctx.state !== 'running' && ctx.resume) { var woke = ctx.resume(); if (woke && woke.catch) woke.catch(function () {}); }
+    } catch (e) { return Promise.reject(e); }
+    cap.ctx = ctx;
     return navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (stream) {
-      var ctx = cap.ctx;
+      if (cap.ctx !== ctx) {
+        /* the student left, or tapped again, while the phone was asking for the microphone */
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e0) {}
+        shut(ctx);
+        return;   // nothing is recording; the caller sees that its screen is gone
+      }
       /* some phones pause the sound engine at the moment the microphone opens: wake it again, or the recording is silence */
       if (ctx.state !== 'running' && ctx.resume) { try { var again = ctx.resume(); if (again && again.catch) again.catch(function () {}); } catch (e) {} }
       cap.stream = stream; cap.chunks = []; cap.len = 0;
@@ -1558,7 +1573,7 @@ var VOICE = (function () {
       cap.proc = ctx.createScriptProcessor(4096, 1, 1);
       cap.sink = ctx.createGain(); cap.sink.gain.value = 0;
       cap.proc.onaudioprocess = function (ev) {
-        if (!cap.chunks) return;
+        if (!cap.chunks || cap.ctx !== ctx) return;
         var d = ev.inputBuffer.getChannelData(0), copy = new Float32Array(d.length), s = 0, i;
         copy.set(d);
         cap.chunks.push(copy); cap.len += copy.length;
@@ -1566,23 +1581,32 @@ var VOICE = (function () {
         if (onLevel) onLevel(Math.sqrt(s / d.length), cap.len / ctx.sampleRate);
       };
       cap.src.connect(cap.proc); cap.proc.connect(cap.sink); cap.sink.connect(ctx.destination);
+    }, function (e) {
+      if (cap.ctx === ctx) cap.ctx = null;
+      shut(ctx);
+      throw e;
     });
   }
 
   /* Stops the microphone and returns {x, rate}, or null when nothing was recorded. */
   function stop() {
-    var x = null, i, o = 0, rate = cap.ctx ? cap.ctx.sampleRate : 0;
+    var x = null, i, o = 0, ctx = cap.ctx, rate = ctx ? ctx.sampleRate : 0;
     try { if (cap.proc) { cap.proc.onaudioprocess = null; cap.src.disconnect(); cap.proc.disconnect(); cap.sink.disconnect(); } } catch (e) {}
     try { if (cap.stream) cap.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e2) {}
     if (cap.chunks && cap.len) {
       x = new Float32Array(cap.len);
       for (i = 0; i < cap.chunks.length; i++) { x.set(cap.chunks[i], o); o += cap.chunks[i].length; }
     }
-    cap.stream = cap.src = cap.proc = cap.sink = cap.chunks = null; cap.len = 0;
+    if (ctx) last = { state: String(ctx.state), rate: rate, frames: cap.len };
+    cap.stream = cap.src = cap.proc = cap.sink = cap.chunks = null; cap.len = 0; cap.ctx = null;
+    shut(ctx);
     return x ? { x: x, rate: rate } : null;
   }
 
-  return { can: !!(AC && navigator.mediaDevices && navigator.mediaDevices.getUserMedia), start: start, stop: stop, encode: encode, resample: resample, trim: trim, wav: wav };
+  /* a short text about the last recording: engine state, sample rate and how much sound data arrived */
+  function info() { return 'engine ' + last.state + ', ' + last.rate + ' Hz, ' + last.frames + ' samples'; }
+
+  return { can: !!(AC && navigator.mediaDevices && navigator.mediaDevices.getUserMedia), start: start, stop: stop, info: info, encode: encode, resample: resample, trim: trim, wav: wav };
 })();
 window.__rtiMic = VOICE;   // for the tests, like window.__rtiG
 /*VOICE-END*/
@@ -2193,6 +2217,15 @@ function voiceSet(v) {
   logAttempt({ id: 'VOICE', m: 'VOICE', tag: 'VOICE', d: {} }, 'consent', 0, false, v === 'yes', v, '', 0);
   return flush(true);
 }
+/* A note for the teacher about the scoring service: why a recording got no score. It is not an answer (try number 0),
+   so it changes no result. Ten notes at most in one visit. */
+var AZ_NOTES = 0;
+function azNote(text) {
+  if (AZ_NOTES >= 10) return;
+  AZ_NOTES++;
+  logAttempt({ id: 'AZ', m: 'VOICE', tag: 'VOICE', d: {} }, 'service', 0, false, false, String(text).slice(0, 280), '', 0);
+  flush(false);
+}
 function playEcho(it, ctx) {
   return new Promise(function (resolve) {
     var t0 = Date.now(), tries = 0, done = false, first = null;
@@ -2279,24 +2312,31 @@ function playEcho(it, ctx) {
         try { enc = take ? VOICE.encode(take.x, take.rate) : null; } catch (e) { enc = null; }
         if (!enc) {
           /* two recordings in a row with no signal at all: this phone gives the page no sound, so the phone checker takes over */
-          if (!take && ++empty >= 2) { mode = 'off'; AZ_OK = false; fb.className = 'fb'; toast('The page gets no sound from your microphone. Your phone checks the words now.'); phone(); return; }
+          if (!take && ++empty >= 2) {
+            azNote('page: no sound data two times, the phone checker takes over (' + VOICE.info() + ')');
+            mode = 'off'; AZ_OK = false; fb.className = 'fb'; toast('The page gets no sound from your microphone. Your phone checks the words now.'); phone(); return;
+          }
+          azNote(take ? 'page: the recording has no voice (' + VOICE.info() + ', loudest ' + peak.toFixed(3) + ')' : 'page: no sound data (' + VOICE.info() + ')');
           if (take) empty = 0;
           idle(); setFb(fb, 'hint', 'I did not hear you. Try again.'); return;
         }
         empty = 0;
         window.__rtiVoice = { secs: enc.secs, bytes: enc.bytes };
-        var settled = false, timer = setTimeout(function () { settle(null); }, 25000);
-        function settle(r) {
+        var settled = false, timer = setTimeout(function () { settle(null, 'no answer in 25 seconds'); }, 25000);
+        function settle(r, lost) {
           if (settled) return;
           settled = true; clearTimeout(timer);
           if (done || mode !== 'send') return;
-          result(r);
+          result(r, lost);
         }
-        call('assess', S.num, S.pin, enc.b64, it.say).then(settle, function () { settle(null); });
+        call('assess', S.num, S.pin, enc.b64, it.say).then(function (r) { settle(r, ''); }, function (e) { settle(null, 'the request failed: ' + String((e && e.message) || e)); });
       }
-      function result(r) {
+      function result(r, lost) {
         if (r && r.ok) { busy = 0; AZ_FAIL = 0; scored(r); return; }
         var why = r && r.why ? r.why : 'service';
+        /* the sheet writes its own note when it reached the service; the page adds what only the page knows */
+        if (!r) azNote('page: ' + lost + ' (' + (window.__rtiVoice ? window.__rtiVoice.secs + ' s, ' + Math.round(window.__rtiVoice.bytes / 1024) + ' KB' : 'no size') + ')');
+        else if (why !== 'silence' && why !== 'audio' && why !== 'consent') azNote('page: the sheet answered "' + why + '"' + (r.code !== undefined ? ' with code ' + r.code : ''));
         if (why === 'silence' || why === 'audio') { idle(); setFb(fb, 'hint', 'I did not hear you. Try again.'); return; }
         if (why === 'busy' && ++busy < 3) { idle(); setFb(fb, 'hint', 'The checker is busy. Wait a moment and try again.'); return; }
         mode = 'off'; fb.className = 'fb'; scorebox.innerHTML = '';
@@ -2417,6 +2457,14 @@ function coach() {
         r.words && r.words.length ? [el('p', {}, 'Words with low scores:'), el('table', {}, r.words.map(function (w) {
           return el('tr', {}, el('td', {}, el('strong', {}, w.w)), el('td', { style: 'text-align:right;white-space:nowrap' }, w.students + (w.students === 1 ? ' student' : ' students') + ' \u00b7 ' + w.n));
         })), el('p', { class: 'muted' }, 'Suggestion: Repetition x3 of each word, then one sentence with each word. It is not a rule of the manual.')] : el('p', {}, 'No scored sentences yet.')));
+    }
+    var azBad = r.students.filter(function (s) { return s.az; });
+    if (azBad.length) {
+      parts.push(el('div', { class: 'card', id: 'azcard' }, el('h2', {}, 'Scoring problems today'),
+        el('p', { class: 'muted' }, 'A recording that got no score. The student continued with the checker of the phone.'),
+        el('table', {}, azBad.map(function (s) {
+          return el('tr', {}, el('td', { style: 'white-space:nowrap' }, el('strong', {}, 'Student ' + s.n), el('br'), el('span', { class: 'muted' }, s.az.n + (s.az.n === 1 ? ' note' : ' notes'))), el('td', {}, s.az.line));
+        }))));
     }
     var tested = r.students.filter(function (s) { return s.mic; }), failed = tested.filter(function (s) { return !s.mic.ok; });
     if (tested.length) {
