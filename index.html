@@ -486,6 +486,91 @@ html[data-skin="diary"] .bd-msg{border:1.5px solid rgba(42,43,58,.35);border-rad
 html[data-skin="diary"] .gtank{color:var(--c-blu)}
 html[data-skin="diary"] .grec{color:var(--c-red)}
 html[data-skin="diary"] .bonus{display:inline-block;padding:2px 10px;background:rgba(238,182,47,.6);color:var(--ink);font:400 22px/1.2 var(--font-d);transform:rotate(-1.5deg)}
+
+/* --------------------------------------------------------------------------------------------- the sky of the top bar */
+/* The top bar shows the sky of the hour of the phone: dawn, day, dusk or night. Painted bus: the whole bar is the sky.
+   Travel notebook: a small photo of the sky taped next to the title. With no style there is no sky. */
+html[data-sky="dawn"]{--sky-a:#e8755f;--sky-b:#f7b765;--sun:#fff1b8;--halo:rgba(255,241,184,.4);--mt1:#b9607a;--mt2:#8f4d7c}
+html[data-sky="day"]{--sky-a:#1c4fc4;--sky-b:#46a6ea;--sun:#ffe45c;--halo:rgba(255,228,92,.35);--mt1:#2f9a79;--mt2:#1f7a62}
+html[data-sky="dusk"]{--sky-a:#47308c;--sky-b:#e8794f;--sun:#ffd36b;--halo:rgba(255,211,107,.35);--mt1:#6a3580;--mt2:#452565}
+html[data-sky="night"]{--sky-a:#0a1136;--sky-b:#2c2068;--sun:#f4f1dc;--halo:rgba(244,241,220,.18);--mt1:#1a2560;--mt2:#101844}
+.sky{display:none}
+html[data-skin] .sky{display:block;position:absolute;overflow:hidden;background:linear-gradient(var(--sky-a),var(--sky-b))}
+.sky i{position:absolute;display:block}
+.sky .sky-sun{right:118px;top:7px;width:20px;height:20px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 5px var(--halo),0 0 0 11px var(--halo)}
+html[data-sky="night"] .sky .sky-sun{box-shadow:inset -6px -2px 0 0 #c9c6ae,0 0 0 6px var(--halo)}
+.sky .sky-stars{left:0;top:0;right:0;bottom:0;display:none;background-image:radial-gradient(1.2px 1.2px at 12% 22%,#fff 99%,transparent),radial-gradient(1px 1px at 31% 12%,#fff 99%,transparent),radial-gradient(1.4px 1.4px at 47% 34%,#fff 99%,transparent),radial-gradient(1px 1px at 58% 9%,#fff 99%,transparent),radial-gradient(1.2px 1.2px at 83% 40%,#fff 99%,transparent),radial-gradient(1px 1px at 92% 14%,#fff 99%,transparent),radial-gradient(1px 1px at 22% 44%,#fff 99%,transparent)}
+html[data-sky="night"] .sky .sky-stars{display:block;animation:skytwinkle 3.2s ease-in-out infinite alternate}
+@keyframes skytwinkle{from{opacity:.55}to{opacity:1}}
+.sky .cloud{position:absolute;top:21px;left:-70px;width:50px;height:16px;opacity:.85;animation:skydrift 52s linear infinite}
+.sky .cloud.c2{top:8px;width:36px;height:12px;animation-duration:70s;animation-delay:-34s;opacity:.65}
+.sky .cloud path{fill:#fff}
+html[data-sky="night"] .sky .cloud path{fill:#5a5aa0}
+@keyframes skydrift{to{transform:translateX(660px)}}
+.sky-mtn{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:16px;display:block}
+.sky-mtn .m1{fill:var(--mt1)} .sky-mtn .m2{fill:var(--mt2)}
+html[data-skin] #bar{position:relative}
+html[data-skin] #bar>span{position:relative;z-index:1}
+html[data-skin="bus"] .sky{left:0;top:0;right:0;bottom:0;z-index:0}
+html[data-skin="bus"] #bar{background:var(--sky-a)}
+html[data-skin="bus"] #sync{text-shadow:0 1px 2px rgba(0,0,0,.6)}
+html[data-skin="diary"] .sky{right:104px;top:8px;width:48px;height:36px;border:3px solid #fffaf0;box-shadow:0 1px 4px rgba(60,40,10,.35);transform:rotate(4deg);z-index:1}
+html[data-skin="diary"] .sky .cloud{display:none}
+html[data-skin="diary"] .sky .sky-sun{right:auto;left:50%;top:5px;width:12px;height:12px;margin-left:-6px;box-shadow:0 0 0 3px var(--halo)}
+html[data-skin="diary"][data-sky="night"] .sky .sky-sun{box-shadow:inset -4px -1px 0 0 #c9c6ae}
+html[data-skin="diary"] .sky-mtn{height:13px}
+@media (max-width:359px){html[data-skin="diary"] .sky{display:none}}
+@media (prefers-reduced-motion:reduce){.sky .cloud,.sky .sky-stars{animation:none!important}}
+
+/* ------------------------------------------------------------------------------------------------------- My ride */
+.rd-me{position:absolute;left:10px;bottom:10px;z-index:2}
+html[data-skin] .rd-me{width:auto;min-height:34px;padding:4px 12px;font-size:13px}
+.mr-top{text-align:center}
+.mr-ride{width:78%;max-width:300px;margin:30px auto 8px}
+.mr-ride.v-bike{width:50%;margin-top:44px} .mr-ride.v-moto{width:60%} .mr-ride.v-pickup{width:70%}
+.mr-ride svg{display:block;width:100%;height:auto;overflow:visible}
+.mr-note{margin:8px 0 6px;font-size:16px}
+.mr-garage{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;align-items:end;margin-top:14px}
+.mr-tile{text-align:center;min-width:0}
+.mr-tile svg{display:block;width:100%;height:auto;overflow:visible;margin:0 auto 5px}
+.mr-tile.v-bike svg{width:72%} .mr-tile.v-moto svg{width:80%} .mr-tile.v-pickup svg{width:94%}
+.mr-tile b{display:block;font-size:11.5px;line-height:1.2}
+.mr-tile small{display:block;font-size:11px;color:var(--muted)}
+.mr-tile.lock svg{filter:brightness(0) opacity(.22)}
+.mr-tile.lock b{color:var(--muted);font-weight:400}
+.mr-tile.cur small{font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.mr-myst{display:block;height:40px;font:700 30px/40px var(--font-d,inherit);color:var(--muted);opacity:.65}
+.mr-grid{display:grid;gap:12px 8px;margin-top:10px}
+.mr-grid.g4{grid-template-columns:repeat(4,1fr)} .mr-grid.g3{grid-template-columns:repeat(3,1fr)}
+.mr-slot{text-align:center;min-width:0}
+.mr-slot svg{display:block;margin:0 auto;width:44px;height:44px;overflow:visible}
+.mr-slot small{display:block;font-size:11.5px;color:var(--muted)}
+.mr-slot.lock span{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 auto;border-radius:12px;border:2px dashed var(--line);color:var(--muted);font-weight:700;font-size:18px}
+.mr-stamp{text-align:center;min-width:0}
+.mr-stamp svg{display:block;width:76px;height:76px;margin:0 auto 3px;overflow:visible}
+.mr-stamp b{display:block;font-size:12.5px;line-height:1.2}
+.mr-stamp small{display:block;font-size:11px;color:var(--muted);min-height:14px}
+.mr-stamp.lock b{color:var(--muted);font-weight:400}
+.st-bg{fill:var(--c-sky)} .st-ring{fill:none;stroke:var(--c-ink);stroke-width:2.8} .st-ring2{fill:none;stroke:var(--c-ink);stroke-width:1;stroke-dasharray:2.5 3;opacity:.7}
+.stamp.off .st-bg{fill:transparent} .stamp.off .st-ring{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:5 5;opacity:.6} .stamp.off .st-ring2{display:none}
+.st-q{font:700 26px var(--font-b);fill:var(--muted)}
+.mr-sub{margin:14px 0 6px;font-size:12.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.mr-chips{display:flex;flex-wrap:wrap;gap:8px}
+html[data-skin] .mr-chip{width:auto;min-height:38px;padding:5px 12px;font-size:14px}
+html[data-skin] .mr-chip.lock{opacity:.6;border-style:dashed;box-shadow:none;font-weight:400}
+html[data-skin] .mr-chip.rare:not(.lock){background:var(--c-yel)}
+html[data-skin] .mr-chip.legend:not(.lock){background:var(--c-red);color:#fff}
+html[data-skin="diary"] .mr-stamp:nth-child(3n+1) svg{transform:rotate(-5deg)} html[data-skin="diary"] .mr-stamp:nth-child(3n) svg{transform:rotate(4deg)}
+html[data-skin="diary"] .st-ring,html[data-skin="diary"] .st-ring2{stroke:var(--c-red)}
+html[data-skin="diary"] .mr-myst{font-size:40px}
+
+/* the card to share */
+.pc-full{position:fixed;left:0;top:0;right:0;bottom:0;z-index:7;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(20,18,22,.84);padding:18px 14px 30px}
+.pc-in{max-width:420px;margin:0 auto;background:var(--card);color:var(--ink);border:var(--bd,1px) solid var(--card-bd,var(--line));border-radius:var(--radius,14px);padding:14px 16px 16px;text-align:center}
+.pc-pic{margin:8px auto 12px;min-height:60px}
+.pc-pic img{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border-radius:10px;border:2px solid var(--c-ink,#222)}
+.pc-in .stack{margin-bottom:14px;text-align:left}
+.pc-in .stack>*{text-align:center}
 /*SKIN-END*/
 </style>
 <script>(function(){var k=null;try{k=window.localStorage.getItem("rti_skin")}catch(e){}if(k!=="classic")document.documentElement.setAttribute("data-skin",k==="diary"?"diary":"bus")})();</script>
@@ -883,7 +968,7 @@ var RUN = null;      // the activity on screen
 /* The same file runs in two places.
    Inside Google (the page that the web app link opens): it talks to the sheet with google.script.run, and Google gives that page no microphone.
    On any other address (GitHub Pages): it sends its requests to the web app link written in line 4, and it can use the microphone. */
-var PAGE_VERSION = '0.8.0';
+var PAGE_VERSION = '0.9.0';
 var GAS = !!(window.google && window.google.script && window.google.script.run);
 var API_URL = (function () {
   if (typeof window.__rtiApi === 'string') return window.__rtiApi;   // for the tests
@@ -1239,6 +1324,9 @@ function joinState(next, mine, base) {
     Object.keys(m[k] || {}).forEach(function (x) { if (!(Number(n[k][x]) >= Number(m[k][x]))) n[k][x] = m[k][x]; });
   });
   n.kt = Math.max(Number(n.kt) || 0, Number(m.kt) || 0);
+  /* reactions seen on either device */
+  if (Object.prototype.toString.call(n.fx) !== '[object Array]') n.fx = [];
+  (Object.prototype.toString.call(m.fx) === '[object Array]' ? m.fx : []).forEach(function (x) { if (n.fx.indexOf(x) < 0) n.fx.push(x); });
   /* kilometers that each game gave today: the later day stays; on the same day, the bigger number of each game */
   var mg = m.gd && m.gd.g && typeof m.gd.g === 'object' ? m.gd : null, ng = n.gd && n.gd.g && typeof n.gd.g === 'object' ? n.gd : null;
   if (mg && (!ng || String(mg.d) > String(ng.d))) n.gd = mg;
@@ -2079,6 +2167,8 @@ function trInit() {
   t.km = Number(t.km) || 0;
   if (!ENG.SCOPE[t.scope]) t.scope = 'ALL';
   if (!t.gd || typeof t.gd !== 'object' || !t.gd.g || typeof t.gd.g !== 'object') t.gd = { d: '', g: {} };
+  /* the reactions that the student has already seen (the album of "My ride"): short names, at most 40 */
+  t.fx = Object.prototype.toString.call(t.fx) === '[object Array]' ? t.fx.filter(function (x, i, a) { return typeof x === 'string' && /^[a-z][a-z0-9]{1,11}$/.test(x) && a.indexOf(x) === i; }).slice(0, 40) : [];
   ['days', 'kd'].forEach(function (k) {
     var keys = Object.keys(t[k]).sort();
     while (keys.length > 40) delete t[k][keys.shift()];
@@ -3632,6 +3722,7 @@ var FX = (function () {
   function choose(kind, allow) {
     var list = (kind === 'ok' ? OK : NO).filter(function (r) { return !allow || allow(r); }), last = lastOf[kind], pool = list.filter(function (r) { return last.indexOf(r.id) < 0; }), sum = 0, x;
     if (!pool.length) pool = list;
+    if (window.__rtiFxNext) { var want = window.__rtiFxNext, hit = list.filter(function (r) { return r.id === want; })[0]; if (hit) { window.__rtiFxNext = ''; return hit; } }   // the tests ask for one reaction
     pool.forEach(function (r) { sum += r.w; }); x = Math.random() * sum;
     for (var i = 0; i < pool.length; i++) { x -= pool[i].w; if (x <= 0) return pool[i]; }
     return pool[0];
@@ -3644,7 +3735,7 @@ var FX = (function () {
   }
   function right(allow) { return run(choose('ok', allow), 'ok'); }
   function wrong(allow) { return run(choose('no', allow), 'no'); }
-  function play(id) { var r = OK.concat(NO).filter(function (x) { return x.id === id; })[0]; if (r) return run(r, OK.indexOf(r) >= 0 ? 'ok' : 'no'); if (id === 'streak5') streak(5); if (id === 'streak10') streak(10); }
+  function play(id) { var r = OK.concat(NO).filter(function (x) { return x.id === id; })[0]; if (r) return run(r, OK.indexOf(r) >= 0 ? 'ok' : 'no'); if (id === 'streak5') streak(5); if (id === 'streak10') { streak(10); later(5000, function () { fire(false); }); } }
   function streak(n) {
     if (n === 5) { plate('5 IN A ROW!', 'Keep driving', 1700); SND.play('fire'); [0, 250, 500].forEach(function (t, i) { later(t, function () { dots(W() * [0.25, 0.72, 0.5][i], H() * [0.3, 0.24, 0.42][i], 16, 100, true); }); }); }
     if (n === 10) { plate('ON FIRE!', '10 in a row', 1900); SND.play('fanfare'); fire(true); dots(W() / 2, H() * 0.34, 30, 170, true); }
@@ -3682,7 +3773,7 @@ var LOOK = (function () {
   var STAGE_MS = { slap: 0, km: 0, cow: 2700, flat: 2700, bump: 2600, fish: 2700, pinata: 3000, ufo: 5000 };   // 0 = this reaction does not need the stage
   FX.init({ root: root, host: root,
     ctx: function () { return { card: document.querySelector('#app .card'), mac: stage.querySelector('.macaw'), veh: stage.querySelector('.track-veh'), say: say, ground: 60, small: true }; },
-    before: function (id) { var ms = id in STAGE_MS ? STAGE_MS[id] : 2300; if (ms) stageOn(ms); window.__rtiFx = id; } });   // __rtiFx: the last reaction, for the tests
+    before: function (id) { var ms = id in STAGE_MS ? STAGE_MS[id] : 2300; if (ms) stageOn(ms); window.__rtiFx = id; try { RIDE.note(id); } catch (e) {} } });   // __rtiFx: the last reaction, for the tests
   var rideNow = '';
   function ride() {
     var km = (TR && TR.km) || 0, key = ROAD.rideKey(km) + '/' + ROAD.myCrown(), v = stage.querySelector('.track-veh');
@@ -3706,6 +3797,19 @@ var LOOK = (function () {
   box.id = 'lookbtns';
   box.innerHTML = '<button type="button" id="b-snd"></button><button type="button" id="b-skin" aria-label="Change the style">' + IC.brush + '</button>';
   document.getElementById('bar').appendChild(box);
+  /* the sky of the top bar follows the clock of the phone: dawn, day, dusk and night (Honduras: the sun rises about 6 and sets about 5:30) */
+  var sky = document.createElement('div'), cloud = function (c) { return '<svg class="cloud' + c + '" viewBox="0 0 62 20"><path d="M8 20 C0 20 0 10 8 10 C8 2 20 0 24 7 C28 0 44 0 44 9 C54 6 62 12 56 20 Z"/></svg>'; };
+  sky.className = 'sky'; sky.setAttribute('aria-hidden', 'true');
+  sky.innerHTML = '<i class="sky-stars"></i><i class="sky-sun"></i>' + cloud('') + cloud(' c2') +
+    '<svg class="sky-mtn" viewBox="0 0 390 30" preserveAspectRatio="none"><path class="m1" d="M0 30 L0 18 L40 6 L90 20 L140 4 L200 22 L250 8 L310 20 L350 10 L390 18 L390 30 Z"/><path class="m2" d="M0 30 L0 24 L60 14 L120 26 L180 12 L240 26 L300 14 L360 26 L390 20 L390 30 Z"/></svg>';
+  document.getElementById('bar').appendChild(sky);
+  function paintSky() {
+    var h = typeof window.__rtiHour === 'number' ? window.__rtiHour : new Date().getHours();     // __rtiHour: the tests choose the hour
+    html.setAttribute('data-sky', h >= 5 && h < 8 ? 'dawn' : (h >= 8 && h < 17 ? 'day' : (h >= 17 && h < 19 ? 'dusk' : 'night')));
+  }
+  paintSky();
+  setInterval(paintSky, 300000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState !== 'hidden') paintSky(); });
   var bs = document.getElementById('b-snd');
   function paintSnd() { bs.innerHTML = sndOn ? IC.on : IC.off; bs.setAttribute('aria-label', sndOn ? 'Sound is on. Turn it off' : 'Sound is off. Turn it on'); }
   paintSnd();
@@ -3739,8 +3843,8 @@ var LOOK = (function () {
     if (ok) combo++; else { combo = 0; FX.fire(false); }
     if (t - lastAt < (fast ? 1300 : 450)) { if (ok) SND.play('tick'); return; }
     lastAt = t;
-    if (ok && combo === 5) { FX.streak(5); return; }
-    if (ok && combo === 10) { FX.streak(10); clearTimeout(fireT); fireT = setTimeout(function () { FX.fire(false); }, 5000); return; }
+    if (ok && combo === 5) { FX.streak(5); try { RIDE.note('streak5'); } catch (e5) {} return; }
+    if (ok && combo === 10) { FX.streak(10); try { RIDE.note('streak10'); } catch (e10) {} clearTimeout(fireT); fireT = setTimeout(function () { FX.fire(false); }, 5000); return; }
     if (ok) FX.right(function (r) { return (!fast || EDGE[r.id]) && (got > 0 || r.id !== 'km'); }); else FX.wrong();
     (window.__rtiFxLog = window.__rtiFxLog || []).push([step, n, ok, window.__rtiFx]);   // for the tests, like __rtiItem
     if (window.__rtiFxLog.length > 600) window.__rtiFxLog.shift();
@@ -3782,7 +3886,7 @@ var LOOK = (function () {
     try { t = rivalNews(); } catch (e) { t = ''; }
     if (t) ROAD.speak(t, 4200);
   }
-  return { skin: skin, setSkin: setSkin, stage: stage, board: board, news: news };
+  return { skin: skin, setSkin: setSkin, stage: stage, board: board, news: news, sky: paintSky };
 })();
 
 /* ------------------------------------------------------------------------------------------------------------------
@@ -3999,7 +4103,8 @@ var ROAD = (function () {
     if (LOOK.skin() === 'classic' || !app || !document.getElementById('foot') || !(S.missions || []).length) return;
     var win = document.createElement('div'), st = status(), svg, vh, to, from, say;
     win.id = 'roadwin'; win.className = 'rd-win';
-    win.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><div class="rd-say" aria-hidden="true"></div><button type="button" class="small rd-all" id="roadall">See the whole road</button>';
+    win.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><div class="rd-say" aria-hidden="true"></div><button type="button" class="small rd-all" id="roadall">See the whole road</button>' +
+      '<button type="button" class="small rd-me" id="myride">My ride</button>';
     app.insertBefore(win, app.children[2] || null);
     svg = win.firstChild; say = win.querySelector('.rd-say');
     if (!geo) mount(svg, st);                                   // the first time, to measure the road
@@ -4016,6 +4121,7 @@ var ROAD = (function () {
     sayFree = Math.max(sayFree, Date.now() + (first ? 500 : 350) + Math.max(650, Math.min(2800, Math.abs(to - from) * 15)) + 200 + (first ? 3950 : 0));
     last = { pos: st.pos, len: to };
     win.querySelector('#roadall').onclick = function () { SND.play('tap'); full(st); };
+    win.querySelector('#myride').onclick = function () { SND.play('tap'); RIDE.open(); };
     var bubble = sayNow;
     setTimeout(function () {
       if (!svg.parentNode) return;
@@ -4028,7 +4134,7 @@ var ROAD = (function () {
         if (arrived || (won.length > had && !first)) sayFree = Math.max(sayFree, Date.now() + (arrived ? 2600 : 2900));
         if (arrived) {
           var name = PLACES[Math.min(14, Math.floor(st.pos) - 1)].toUpperCase();
-          SND.play('fanfare'); FX.plate(name + '!', 'Stop ' + Math.floor(st.pos) + ' of 15', 2200); FX.dots(window.innerWidth / 2, 150, 34, 170, true);
+          SND.play('fanfare'); FX.plate(name + '!', 'Stop ' + Math.floor(st.pos) + ' of 15 \u00b7 new stamp', 2200); FX.dots(window.innerWidth / 2, 150, 34, 170, true);
         } else if (first) bubble(hello(st), 3600);
       });
     }, first ? 500 : 350);
@@ -4076,7 +4182,9 @@ var ROAD = (function () {
     box.innerHTML = rideSvg(km, undefined, c).replace('<svg ', '<svg x="' + old.getAttribute('x') + '" y="' + old.getAttribute('y') + '" width="' + old.getAttribute('width') + '" height="' + old.getAttribute('height') + '" ');
     crownShown = c;
   }
-  return { home: home, rideSvg: rideSvg, rideOf: rideOf, rideKey: rideKey, layers: layers, stickers: stickers, forget: forget, PLACES: PLACES, myCrown: myCrown, speak: speak, crowned: crowned };
+  function squares() { var n = 0; if (geo) geo.tiles.forEach(function (t) { if (t.q) n++; }); return n || 13; }      // surprise squares of the whole road
+  return { home: home, rideSvg: rideSvg, rideOf: rideOf, rideKey: rideKey, layers: layers, stickers: stickers, forget: forget, PLACES: PLACES, myCrown: myCrown, speak: speak, crowned: crowned,
+    RIDES: RIDES, PAINT_KM: PAINT_KM, DEC_NAME: DEC_NAME, status: status, squares: squares };
 })();
 
 /* the home shows the road; signing out forgets where the vehicle was */
@@ -4085,6 +4193,289 @@ home = function () { homePage(); try { ROAD.home(); LOOK.news(); } catch (e) {} 
 var loginPage = loginScreen;
 loginScreen = function (msg) { ROAD.forget(); var f = document.getElementById('roadfull'); if (f && f.parentNode) f.parentNode.removeChild(f); loginPage(msg); };
 /*LOOK-END*/
+
+/*RIDE-START*/
+/* ------------------------------------------------------------------------------------------------------------------
+   My ride (version 0.9): the garage, the stickers, the passport with a stamp of every stop, the album of reactions
+   and the card to share. Everything is drawn from what the page already knows (kilometers, missions done, the place
+   on the road). One thing is new in the progress of the student: the names of the reactions already seen (TR.fx),
+   so the album is the same on every phone. Nothing else is saved and nothing about classmates is on this screen.
+   ------------------------------------------------------------------------------------------------------------------ */
+var RIDE = (function () {
+  var SC = ART.SC;
+  var FXNAME = { slap: 'Word stamp', feathers: 'Feather party', km: 'Kilometer sign', driveby: 'Bus drive-by', turbo: 'Turbo wheelie', shades: 'Cool shades', baleada: 'Baleada for Echo',
+    fish: 'Fish rain', pinata: 'Pi\u00f1ata', ufo: 'The UFO and the cow', facepalm: 'Echo facepalm', flat: 'Flat tire', bump: 'Speed bump', cow: 'Cow on the road', banana: 'Banana peel',
+    puff: 'Feather scare', streak5: '5 in a row', streak10: 'On fire' };
+  var TIER = { fish: 'rare', pinata: 'rare', ufo: 'legend' };
+  function fxGroups() {
+    var L = FX.list(), id = function (r) { return r.id; };
+    return [['Right answers', L.ok.map(id)], ['Mistakes', L.no.map(id)], ['Streaks', ['streak5', 'streak10']]];
+  }
+  function fxTotal() { var n = 0; fxGroups().forEach(function (g) { n += g[1].length; }); return n; }
+  function seen(id) { return !!(TR && TR.fx && TR.fx.indexOf(id) >= 0); }
+  /* the look calls this each time a reaction plays: the first time, its name goes to the progress of the student */
+  function note(id) {
+    if (!TR || !FXNAME[id] || !TR.fx || TR.fx.indexOf(id) >= 0) return;
+    TR.fx.push(id);
+    if (TIER[id]) setTimeout(function () { toast((TIER[id] === 'legend' ? 'Legendary reaction! ' : 'Rare reaction! ') + '\u201c' + FXNAME[id] + '\u201d is in your album now.'); }, 3400);
+  }
+
+  /* ---- a stamp for each stop: a small drawing of the place inside a round postmark ---- */
+  var WAVES = '<path class="fs" d="M-34 6 C-24 0 -14 12 -4 6 C6 0 16 12 34 4 V36 H-34 Z"/><path class="wave" d="M-20 16 q4 -4 8 0 t8 0 M4 21 q4 -4 8 0 t8 0"/>';
+  var BANANAS = '<path class="fn ol" d="M-13 -17 l9 -4 l3 6 l-8 4 Z"/><path class="fy ol" d="M-12 -12 C-16 4 -6 18 12 18 C2 12 -4 2 -4 -14 Z"/><path class="fy ol" d="M-4 -14 C-4 0 6 12 22 10 C12 4 6 -4 4 -16 Z"/>';
+  var FORT = '<path class="hand" d="M-12 -8 V-25"/><path class="fbl ol" d="M-12 -25 h12 l-3 4 l3 4 h-12 Z"/><path class="fst ol" d="M-25 16 V-8 h8 v6 h8 v-6 h9 v6 h9 v-6 h8 v6 h8 V16 Z"/><path class="fk" d="M-5 16 v-9 c0 -6 10 -6 10 0 v9 Z"/>';
+  var FISHRAIN = '<path class="fw ol" d="M-22 -7 C-29 -7 -29 -17 -21 -17 C-21 -27 -7 -29 -2 -21 C4 -29 20 -25 18 -15 C26 -15 26 -5 18 -5 Z"/><path class="wave" d="M-17 1 l-2 6 M-1 0 l-2 6 M15 2 l-2 6"/>' +
+    '<g transform="translate(-9 13) rotate(75) scale(.72)">' + ART.DECAL.fish + '</g><g transform="translate(10 15) rotate(105) scale(.6)">' + ART.DECAL.fish + '</g>';
+  var PLACE_ART = [
+    function () { return SC.city(-1, 15, 0.8); },                                   // San Pedro Sula: the city
+    function () { return BANANAS; },                                                // El Progreso: bananas
+    function () { return WAVES + SC.palm(-3, 16, 0.66); },                          // Tela: the beach
+    function () { return SC.tree(0, 17, 0.72); },                                   // La Ceiba: the ceiba tree
+    function () { return WAVES + '<g transform="translate(-1 -8) scale(1.55)">' + ART.DECAL.fish + '</g>'; },   // Roatan: the reef
+    function () { return FORT; },                                                   // Trujillo: the old fort
+    function () { return FISHRAIN; },                                               // Yoro: the rain of fish
+    function () { return SC.pine(-17, 1, 0.52) + SC.pine(18, -1, 0.44) + SC.lake(0, 8, 0.6); },   // Lake Yojoa
+    function () { return SC.tower(0, 19, 0.8); },                                   // Comayagua: the old clock
+    function () { return SC.hill(0, 16, 0.64) + SC.city(-1, 16, 0.5); },            // Tegucigalpa: a city among hills
+    function () { return WAVES + SC.island(0, 3, 0.9); },                           // Amapala: an island
+    function () { return SC.pine(-10, 18, 0.82) + SC.pine(12, 18, 0.58); },         // La Esperanza: pines
+    function () { return SC.hill(0, 15, 0.64) + SC.pine(-19, 16, 0.4); },           // Gracias: the mountain
+    function () { return SC.coffee(0, 13, 1.55); },                                 // Santa Rosa de Copan: coffee
+    function () { return SC.pyramid(0, 13, 0.84); }                                 // Copan Ruinas: the pyramid
+  ];
+  function stamp(i, got) {
+    return '<svg class="stamp' + (got ? '' : ' off') + '" viewBox="-36 -36 72 72" aria-hidden="true"><circle class="st-bg" r="33"/>' +
+      (got ? '<g clip-path="url(#stclip)">' + PLACE_ART[i]() + '</g>' : '<text class="st-q" y="10" text-anchor="middle">?</text>') +
+      '<circle class="st-ring" r="33"/><circle class="st-ring2" r="29.5"/></svg>';
+  }
+  /* the round window of every stamp: one shape for all of them, kept in the page */
+  (function () {
+    var d = document.createElement('div');
+    d.setAttribute('aria-hidden', 'true'); d.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    d.innerHTML = '<svg width="0" height="0"><defs><clipPath id="stclip"><circle r="29.5"/></clipPath></defs></svg>';
+    document.body.appendChild(d);
+  })();
+
+  /* ---- the next thing that the kilometers bring ---- */
+  function nextGoal(km) {
+    var R = ROAD.RIDES, P = ROAD.PAINT_KM, i;
+    for (i = 1; i < R.length; i++) if (km < R[i].km) return { km: R[i].km, from: R[i - 1].km, text: (R[i].km - km) + ' km to the ' + R[i].name.toLowerCase() + '.' };
+    for (i = 0; i < P.length; i++) if (km < P[i]) return { km: P[i], from: i ? P[i - 1] : R[R.length - 1].km, text: (P[i] - km) + ' km to ' + (i === P.length - 1 ? 'the last surprise.' : 'the next layer of paint.') };
+    return null;
+  }
+  function reached() {       // the stops that the student already reached: one for each mission done
+    var out = [];
+    (S.missions || []).forEach(function (m, i) { var st = peek(m.id); if (i < 15 && (st.st === 'done' || st.d1 === 1)) out.push(i); });
+    return out;
+  }
+
+  /* ---- the screen ---- */
+  function open() {
+    RUN = null; TTS.stop(); VOICE.stop();
+    var km = (TR && TR.km) || 0, R = ROAD.RIDES, cur = ROAD.rideOf(km), goal = nextGoal(km), st = ROAD.status(), ms = S.missions || [];
+    var hero = el('div', { class: 'mr-ride v-' + cur.id, id: 'myride-veh', 'aria-hidden': 'true' });
+    hero.innerHTML = ROAD.rideSvg(km, undefined, ROAD.myCrown());
+    var pct = goal ? Math.max(4, Math.min(100, Math.round(100 * (km - goal.from) / (goal.km - goal.from)))) : 100;
+    var layers = Math.min(5, ROAD.layers(km));
+    var parts = [
+      el('div', { class: 'top' }, el('button', { class: 'link', id: 'ridehome', onclick: home }, '\u2190 Home'), el('div', { class: 'steplabel' }, km + ' km')),
+      el('h1', { id: 'ridescr' }, 'My ride'),
+      el('p', { class: 'muted' }, 'Every kilometer changes your ride. Collect stickers, stamps and reactions on the way.'),
+      el('div', { class: 'card hero mr-top' }, hero,
+        el('p', { class: 'mr-note', id: 'ridenote' }, el('b', {}, (km >= 500 ? 'Full bus' : cur.name) + ' \u00b7 ' + km + ' km. '), goal ? goal.text : 'Your bus has everything. Keep driving!'),
+        el('div', { class: 'pbar', 'aria-hidden': 'true' }, el('div', { class: 'pfill', style: 'width:' + pct + '%' })),
+        cur.id === 'bus' ? el('p', { class: 'muted', id: 'ridepaint' }, 'Paint: ' + layers + ' of 5 layers.') : null,
+        el('button', { class: 'primary', id: 'sharebtn', style: 'margin-top:10px', onclick: function () { SND.play('tap'); share(); } }, 'Share my road'))];
+
+    /* garage: the four vehicles and a last surprise at 500 km */
+    var tiles = R.map(function (x) {
+      var d = el('div', { class: 'mr-tile v-' + x.id + (x.id === cur.id ? ' cur' : (km < x.km ? ' lock' : '')) });
+      d.innerHTML = ROAD.rideSvg(x.km, [], 0);
+      add(d, [el('b', {}, x.name), el('small', {}, x.id === cur.id ? 'now' : x.km + ' km')]);
+      return d;
+    });
+    var last = el('div', { class: 'mr-tile v-bus' + (km >= 500 ? ' cur' : ' lock') });
+    if (km >= 500) { last.innerHTML = ROAD.rideSvg(500, [], 0); add(last, [el('b', {}, 'Full bus'), el('small', {}, 'now')]); if (tiles.length) { tiles[tiles.length - 1].classList.remove('cur'); tiles[tiles.length - 1].querySelector('small').textContent = '180 km'; } }
+    else add(last, [el('span', { class: 'mr-myst' }, '?'), el('b', {}, 'Surprise'), el('small', {}, '500 km')]);
+    tiles.push(last);
+    parts.push(el('div', { class: 'card', id: 'garage' }, el('h2', {}, 'Garage'), el('div', { class: 'mr-garage' }, tiles)));
+
+    /* stickers: one for each surprise square of the road */
+    var won = ROAD.stickers(st.pos), total = ROAD.squares(), slots = [], k, s;
+    for (k = 0; k < total; k++) {
+      if (k < won.length) { s = el('div', { class: 'mr-slot' }); s.innerHTML = ART.decal(won[k], 40); add(s, el('small', {}, ROAD.DEC_NAME[won[k]])); }
+      else s = el('div', { class: 'mr-slot lock' }, el('span', {}, '?'));
+      slots.push(s);
+    }
+    parts.push(el('div', { class: 'card', id: 'stickers' }, el('h2', {}, 'Stickers \u00b7 ' + won.length + ' of ' + total),
+      el('p', { class: 'muted' }, 'You win one at every ? square of the road. They go on your ride.'), el('div', { class: 'mr-grid g4' }, slots)));
+
+    /* passport: a stamp of every stop that the student reached; the stops after the fog stay secret */
+    var got = reached(), cells = [];
+    for (k = 0; k < 15; k++) {
+      var has = got.indexOf(k) >= 0, m = ms[k], stt = m ? peek(m.id) : {}, known = has || k === st.next;
+      s = el('div', { class: 'mr-stamp' + (has ? '' : ' lock') });
+      s.innerHTML = stamp(k, has);
+      add(s, [el('b', {}, known ? ROAD.PLACES[k] : 'Stop ' + (k + 1)), el('small', {}, has ? (stt.at ? mdShort(stt.at) : 'Done') : (k === st.next ? 'Next stop' : ''))]);
+      cells.push(s);
+    }
+    parts.push(el('div', { class: 'card', id: 'passport' }, el('h2', {}, 'Passport \u00b7 ' + got.length + ' of 15'),
+      el('p', { class: 'muted' }, 'Finish a mission and you get the stamp of that place of Honduras.'), el('div', { class: 'mr-grid g3' }, cells)));
+
+    /* reactions: the ones already seen can be played again */
+    var seenN = 0, groups = fxGroups().map(function (g) {
+      return [el('p', { class: 'mr-sub' }, g[0]), el('div', { class: 'mr-chips' }, g[1].map(function (id) {
+        var ok = seen(id), tier = TIER[id] || '';
+        if (ok) seenN++;
+        return el('button', { class: 'mr-chip' + (ok ? '' : ' lock') + (tier ? ' ' + tier : ''), id: 'fx-' + id, disabled: ok ? false : 'disabled',
+          onclick: function () { SND.unlock(); FX.play(id); } }, ok ? FXNAME[id] : (tier === 'legend' ? 'Legendary ?' : (tier === 'rare' ? 'Rare ?' : '?')));
+      }))];
+    });
+    parts.push(el('div', { class: 'card', id: 'reactions' }, el('h2', { id: 'fxcount' }, 'Reactions \u00b7 ' + seenN + ' of ' + fxTotal()),
+      el('p', { class: 'muted' }, 'Tap one to see it again. Two are rare and one is legendary.'), groups));
+    show.apply(null, parts);
+  }
+
+  /* ---- the card to share: a picture made on this phone ---- */
+  /* A drawing takes its paint from classes of the page. A picture cannot use them, so each shape gets its paint written on it. */
+  function svgImage(markup, w, h, padTop) {
+    return new Promise(function (resolve, reject) {
+      var box = document.createElement('div'), svg, vb, xml, img = new Image();
+      box.style.cssText = 'position:absolute;left:-9999px;top:0;width:' + w + 'px';
+      box.innerHTML = markup;
+      document.body.appendChild(box);
+      svg = box.querySelector('svg');
+      try {
+        Array.prototype.forEach.call(svg.querySelectorAll('*'), function (n) {
+          var cs = window.getComputedStyle(n), tag = n.tagName.toLowerCase();
+          if (cs.display === 'none' || cs.visibility === 'hidden') { n.setAttribute('data-off', '1'); return; }
+          if (tag === 'g' || tag === 'defs' || tag === 'clippath') { if (cs.opacity !== '1') n.setAttribute('style', 'opacity:' + cs.opacity); return; }
+          n.setAttribute('style', 'fill:' + cs.fill + ';stroke:' + cs.stroke + ';stroke-width:' + cs.strokeWidth + ';stroke-linejoin:' + cs.strokeLinejoin + ';stroke-linecap:' + cs.strokeLinecap +
+            ';stroke-dasharray:' + cs.strokeDasharray + ';paint-order:' + cs.paintOrder + ';opacity:' + cs.opacity + (tag === 'text' ? ';font-family:sans-serif;font-weight:700;font-size:' + cs.fontSize : ''));
+        });
+        Array.prototype.forEach.call(svg.querySelectorAll('[data-off]'), function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
+        vb = (svg.getAttribute('viewBox') || '0 0 100 100').split(/[\s,]+/).map(Number);
+        svg.setAttribute('viewBox', vb[0] + ' ' + (vb[1] - padTop) + ' ' + vb[2] + ' ' + (vb[3] + padTop));
+        svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+        svg.setAttribute('width', w); svg.setAttribute('height', Math.round(w * (vb[3] + padTop) / vb[2]));
+        svg.removeAttribute('class'); svg.removeAttribute('style');
+        xml = new XMLSerializer().serializeToString(svg);
+      } catch (e) { document.body.removeChild(box); reject(e); return; }
+      document.body.removeChild(box);
+      img.onload = function () { resolve({ img: img, w: w, h: Math.round(w * (vb[3] + padTop) / vb[2]) }); };
+      img.onerror = function () { reject(new Error('picture')); };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+    });
+  }
+  function cardText() {
+    var n = reached().length, km = (TR && TR.km) || 0;
+    return 'I am on the Road to Intermediate! ' + (n ? 'Stop ' + n + ' of 15, ' + ROAD.PLACES[Math.min(14, n - 1)] + '. ' : '') + km + ' km.';
+  }
+  var CARD_W = { bike: 360, moto: 470, pickup: 570, bus: 620 };     // how wide each vehicle is on the card
+  function makeCard() {
+    var W = 900, H = 1125, km = (TR && TR.km) || 0, n = reached().length, days = streak(), bus = LOOK.skin() === 'bus';
+    var cs = window.getComputedStyle(document.documentElement), v = function (k, d) { var x = cs.getPropertyValue(k); return x && x.trim() ? x.trim() : d; };
+    var fontD = v('--font-d', 'sans-serif'), fontB = v('--font-b', 'sans-serif'), ink = v('--c-ink', '#1b1a1c');
+    var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+    canvas.width = W; canvas.height = H;
+    var fonts = (document.fonts && document.fonts.load) ? Promise.all([document.fonts.load('400 80px ' + fontD), document.fonts.load('700 40px ' + fontB)]).then(function () {}, function () {}) : Promise.resolve();
+    return fonts.then(function () {
+      return Promise.all([svgImage(ROAD.rideSvg(km, undefined, ROAD.myCrown()), CARD_W[ROAD.rideOf(km).id] || 600, 0, 46), svgImage(ART.macaw('idle'), 230, 0, 0)]);
+    }).then(function (pics) {
+      var ride = pics[0], mac = pics[1], night = document.documentElement.getAttribute('data-sky') === 'night', g, i, x, y;
+      /* sky */
+      g = ctx.createLinearGradient(0, 0, 0, 760); g.addColorStop(0, v('--sky-a', '#1c4fc4')); g.addColorStop(1, v('--sky-b', '#3f9be6'));
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      if (night) { ctx.fillStyle = '#fff'; [[90, 300], [360, 470], [330, 270], [470, 380], [600, 300], [800, 470], [110, 560], [700, 560]].forEach(function (p) { ctx.beginPath(); ctx.arc(p[0], p[1], 3.2, 0, 7); ctx.fill(); }); }
+      ctx.fillStyle = v('--halo', 'rgba(255,228,92,.35)'); ctx.beginPath(); ctx.arc(196, 410, 92, 0, 7); ctx.fill();
+      ctx.fillStyle = v('--sun', '#ffe45c'); ctx.beginPath(); ctx.arc(196, 410, 58, 0, 7); ctx.fill();
+      if (night) { ctx.fillStyle = v('--sky-a', '#0a1136'); ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.arc(220, 392, 50, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+      if (!night) {       // two clouds
+        ctx.fillStyle = 'rgba(255,255,255,.86)';
+        [[560, 360, 1], [330, 300, 0.62]].forEach(function (c) {
+          var k = c[2]; ctx.beginPath(); ctx.arc(c[0], c[1], 34 * k, 0, 7); ctx.arc(c[0] + 44 * k, c[1] - 22 * k, 44 * k, 0, 7); ctx.arc(c[0] + 96 * k, c[1] - 6 * k, 38 * k, 0, 7); ctx.arc(c[0] + 136 * k, c[1] + 6 * k, 26 * k, 0, 7);
+          ctx.rect(c[0], c[1], 136 * k, 34 * k); ctx.fill(); rounded(ctx, c[0] - 34 * k, c[1], 196 * k, 34 * k, 17 * k); ctx.fill();
+        });
+      }
+      /* mountains, land and road */
+      function hills(pts, col) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(0, 800); pts.forEach(function (p) { ctx.lineTo(p[0], p[1]); }); ctx.lineTo(W, 800); ctx.closePath(); ctx.fill(); }
+      hills([[0, 660], [95, 590], [210, 670], [325, 575], [465, 690], [580, 600], [715, 670], [810, 610], [900, 660]], v('--mt1', '#2f9a79'));
+      hills([[0, 710], [140, 650], [280, 720], [415, 640], [555, 720], [690, 650], [830, 720], [900, 690]], v('--mt2', '#1f7a62'));
+      ctx.fillStyle = v('--land', '#7fcf7a'); ctx.fillRect(0, 760, W, H - 760);
+      ctx.fillStyle = v('--road', '#3a3a40'); ctx.fillRect(0, 800, W, 92);
+      if (bus) { ctx.fillStyle = ink; ctx.fillRect(0, 794, W, 6); ctx.fillRect(0, 892, W, 6); }
+      ctx.fillStyle = v('--road-line', '#ffd53d'); for (x = 20; x < W; x += 110) ctx.fillRect(x, 842, 62, 8);
+      /* the vehicle on the road, and Echo in the corner */
+      ctx.drawImage(ride.img, Math.round((W - ride.w) / 2) + 40, 884 - ride.h, ride.w, ride.h);
+      ctx.save(); ctx.translate(772, 34); ctx.rotate(0.14); ctx.drawImage(mac.img, -100, 0, 200, Math.round(200 * mac.h / mac.w)); ctx.restore();
+      /* title */
+      ctx.textBaseline = 'alphabetic'; ctx.lineJoin = 'round';
+      function title(t, yy, size) {
+        ctx.font = '400 ' + size + 'px ' + fontD;
+        if (bus) { ctx.lineWidth = 16; ctx.strokeStyle = ink; ctx.strokeText(t, 54, yy); ctx.fillStyle = v('--c-yel', '#ffc61a'); }
+        else { ctx.lineWidth = 12; ctx.strokeStyle = night ? '#0a1136' : 'rgba(42,43,58,.55)'; ctx.strokeText(t, 54, yy); ctx.fillStyle = '#fffaf0'; }
+        ctx.fillText(t, 54, yy);
+      }
+      title('ROAD TO', 128, bus ? 74 : 104); title('INTERMEDIATE', bus ? 208 : 222, bus ? 74 : 104);
+      /* the box with the numbers */
+      x = 50; y = 918;
+      ctx.fillStyle = bus ? ink : 'rgba(60,40,10,.25)'; rounded(ctx, x + (bus ? 8 : 0), y + (bus ? 10 : 6), 800, 172, bus ? 22 : 10); ctx.fill();
+      ctx.fillStyle = v('--card', '#fff9ea'); rounded(ctx, x, y, 800, 172, bus ? 22 : 10); ctx.fill();
+      if (bus) { ctx.lineWidth = 6; ctx.strokeStyle = ink; rounded(ctx, x, y, 800, 172, 22); ctx.stroke(); }
+      ctx.fillStyle = v('--ink', ink);
+      function line(t, yy, font, size) { var s = size; do { ctx.font = font.replace('%', s); s -= 2; } while (ctx.measureText(t).width > 752 && s > 18); ctx.fillText(t, x + 26, yy); }
+      line((S.name ? S.name + ' is ' : 'I am ') + (n ? 'at stop ' + n + ' of 15' : 'starting the road'), y + 56, '700 %px ' + fontB, 44);
+      line(n ? ROAD.PLACES[Math.min(14, n - 1)].toUpperCase() : 'NEXT STOP: ' + ROAD.PLACES[0].toUpperCase(), y + 108, '400 %px ' + fontD, bus ? 38 : 54);
+      line(km + ' km' + (days >= 2 ? ' \u00b7 ' + days + ' days in a row' : '') + (S.config.examDate ? ' \u00b7 exam: ' + mdShort(S.config.examDate) : ''), y + 152, '400 %px ' + fontB, 34);
+      return canvas;
+    });
+  }
+  function rounded(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r); ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  }
+  function share() {
+    var old = document.getElementById('postcard');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var box = document.createElement('div'), text = cardText();
+    box.className = 'pc-full'; box.id = 'postcard';
+    box.innerHTML = '<div class="pc-in"><h2>Share my road</h2><p class="muted" id="pcnote">Making your card\u2026</p><div class="pc-pic" id="pcpic"></div><div class="stack" id="pcbtns"></div>' +
+      '<button type="button" class="small" id="pcclose">\u2715 Close</button></div>';
+    document.body.appendChild(box);
+    function close() { if (box.parentNode) box.parentNode.removeChild(box); }
+    box.querySelector('#pcclose').onclick = close;
+    var note = box.querySelector('#pcnote'), btns = box.querySelector('#pcbtns'), pic = box.querySelector('#pcpic');
+    function wa() { return el('a', { class: 'btn', id: 'pcwa', href: 'https://wa.me/?text=' + encodeURIComponent(text), target: '_blank', rel: 'noopener' }, 'Send the text by WhatsApp \u2197'); }
+    makeCard().then(function (canvas) {
+      var url = canvas.toDataURL('image/png'), img = new Image(), file = null;
+      img.src = url; img.alt = text; img.id = 'pcimg';
+      pic.appendChild(img);
+      window.__rtiCard = { w: canvas.width, h: canvas.height, bytes: Math.round(url.length * 0.75), shared: 0 };   // for the tests
+      function ready() {
+        var can = false;
+        try { can = !!(file && navigator.canShare && navigator.share && navigator.canShare({ files: [file] })); } catch (e) { can = false; }
+        note.textContent = can ? 'Send your card to a friend or to the class group.' : 'Save the picture and send it by WhatsApp. On an iPhone, hold the picture to save it.';
+        if (can) {
+          add(btns, el('button', { class: 'primary', id: 'pcshare', onclick: function () {
+            navigator.share({ files: [file], text: text }).then(function () { window.__rtiCard.shared++; }, function (e) {
+              if (!e || e.name !== 'AbortError') { note.textContent = 'This phone did not open the share menu. Save the picture and send it by WhatsApp.'; }
+            });
+          } }, 'Share the picture'));
+        }
+        add(btns, [el('a', { class: 'btn', id: 'pcsave', href: url, download: 'my-road.png' }, 'Save the picture'), wa()]);
+      }
+      if (canvas.toBlob && typeof File === 'function') canvas.toBlob(function (blob) { try { file = blob ? new File([blob], 'my-road.png', { type: 'image/png' }) : null; } catch (e) { file = null; } ready(); }, 'image/png');
+      else ready();
+    }).catch(function () {
+      /* a phone that cannot make the picture still shares the words */
+      note.textContent = 'This phone could not make the picture. You can still send the text.';
+      window.__rtiCard = { w: 0, h: 0, bytes: 0, shared: 0 };
+      add(btns, wa());
+    });
+  }
+  return { open: open, note: note, share: share, stamp: stamp, FXNAME: FXNAME, total: fxTotal };
+})();
+/*RIDE-END*/
 
 /* ------------------------------------------------------------------ start */
 
