@@ -571,6 +571,253 @@ html[data-skin="diary"] .mr-myst{font-size:40px}
 .pc-pic img{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;border-radius:10px;border:2px solid var(--c-ink,#222)}
 .pc-in .stack{margin-bottom:14px;text-align:left}
 .pc-in .stack>*{text-align:center}
+
+/* ------------------------------------------------------------------------------- the question card (version 1.0) */
+/* The drawings of the page take their colours from the style; with no style (Classic) they use these. */
+:root{--c-red:#e02d2d;--c-yel:#ffc61a;--c-blu:#1c4fc4;--c-grn:#1d9d57;--c-grn2:#55b96a;--c-wht:#fff6df;--c-ink:#1b1a1c;--c-sky:#58c4f0;--c-org:#ff8a1f;--c-brn:#8a5a33;--c-chr:#c7d2dc}
+.mi{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.3em;overflow:visible;flex:none}
+.mi .ol{stroke:var(--c-ink);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;paint-order:normal}
+.mi .fr{fill:var(--c-red)} .mi .fy{fill:var(--c-yel)} .mi .fbl{fill:var(--c-blu)} .mi .fg{fill:var(--c-grn)} .mi .fg2{fill:var(--c-grn2)} .mi .fw{fill:var(--c-wht)} .mi .fk{fill:var(--c-ink)} .mi .fs{fill:var(--c-sky)} .mi .fo{fill:var(--c-org)} .mi .fc{fill:var(--c-chr)}
+.mi-l{fill:none;stroke:var(--c-ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+div.q{white-space:normal}
+.q .ql{margin:0 0 9px;white-space:pre-line}
+.q .ql:last-child{margin-bottom:0}
+.q .ql.ctx,.q .ql.start{font-weight:400;font-size:.86em}
+.q .ql.q,.q .ql.task,.q .ql.main{font-weight:700}
+.lb{display:inline-block;font:700 11px/1 var(--font-b,inherit);letter-spacing:.08em;padding:4px 7px;border-radius:7px;border:1.5px solid var(--c-ink);margin:0 3px 5px 0;vertical-align:.16em;background:#cfe6ff;color:#1b1a1c}
+.lb.q{background:var(--c-yel)} .lb.task{background:#ffb8a8} .lb.start{background:#d9f2e0}
+.wh{display:inline-flex;align-items:center;gap:5px;background:#ffe38a;border:1.5px solid var(--c-ink);border-radius:10px;padding:0 7px 0 5px;white-space:nowrap;line-height:1.22;color:#1b1a1c;vertical-align:baseline}
+.wh .mi{width:1.05em;height:1.05em;vertical-align:0}
+.whopt{display:flex;align-items:center;justify-content:center;gap:8px}
+.whopt .mi{width:26px;height:26px}
+html[data-skin="bus"] .lb{font:400 11.5px/1 var(--font-d);letter-spacing:.07em;padding:5px 8px 4px;border-width:2px}
+html[data-skin="bus"] .wh{border-width:2px}
+html[data-skin="diary"] .lb{font:400 15px/1 var(--font-d);letter-spacing:.03em;padding:3px 9px 3px;border:none;border-radius:3px;background:#cfdff0;transform:rotate(-1.5deg);box-shadow:0 1px 2px rgba(60,40,10,.25)}
+html[data-skin="diary"] .lb.q{background:#f5d76e} html[data-skin="diary"] .lb.task{background:#f2b8a6} html[data-skin="diary"] .lb.start{background:#cfe6c8}
+html[data-skin="diary"] .wh{background:linear-gradient(transparent 12%,#f8e08a 12%,#f8e08a 88%,transparent 88%);border:none;border-radius:2px;padding:0 5px}
+/* help */
+.btns2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:10px;align-items:stretch;margin-top:10px}
+.btns2 button{margin:0!important;width:100%}
+.helpbtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px}
+.helpbtn .mi{width:24px;height:24px}
+.hp-wrap:empty{display:none}
+.hp{border:1.5px solid var(--c-ink);border-radius:12px;padding:8px 11px 10px;margin:0 0 10px;background:#ffe9a8;color:#1b1a1c;font-size:17px;line-height:1.3}
+.hp.e{background:#dff1ff}
+.hp>b{display:block;font:700 11px/1 var(--font-b,inherit);letter-spacing:.08em;margin-bottom:6px}
+.hp-f span{display:inline-block;border:1.5px solid var(--c-ink);border-radius:8px;background:#fff;padding:1px 7px;margin:2px 4px 2px 0;font-weight:700}
+.hp-f span.v{background:var(--c-yel)} .hp-f span.w{background:#ffe38a}
+.hp-note{font-size:13.5px;color:var(--muted);margin:8px 0 0;text-align:center}
+html[data-skin="bus"] .hp{border-width:2.5px} html[data-skin="bus"] .hp>b{font:400 11.5px/1 var(--font-d);letter-spacing:.07em} html[data-skin="bus"] .hp-f span{border-width:2px}
+html[data-skin="diary"] .hp{border:none;border-radius:4px;box-shadow:0 2px 5px rgba(60,40,10,.25);transform:rotate(-.4deg)} html[data-skin="diary"] .hp>b{font:400 15px/1 var(--font-d);letter-spacing:.03em}
+/* what the student wrote, next to the right answer */
+.fb .wrote{margin:8px 0 0;font-weight:400}
+.fb .wrote u{text-decoration:underline wavy;text-decoration-thickness:1.5px;text-underline-offset:3px;font-weight:700}
+
+/* ---- the whole road is visible (decision D-45): thin clouds over what is not reached yet; every stop can be read ---- */
+.rd .fog .f1{fill:#fff;fill-opacity:.4;stroke:rgba(27,26,28,.3);stroke-width:1.6}
+.rd .fog .f2{fill:#dff0fb;fill-opacity:.28;stroke:none;opacity:1}
+.rd .fog .f3{stroke:#fff;stroke-opacity:.8}
+[data-skin="diary"] .rd .fog .f1{fill:#fffaf0;fill-opacity:.48;stroke:rgba(42,43,58,.22);stroke-dasharray:5 6}
+[data-skin="diary"] .rd .fog .f2{fill:#f3e7cd;fill-opacity:.3}
+.rd .stop.lock .lbl{display:block;opacity:.94}
+.rd .stop{cursor:pointer}
+
+/* ---------------------------------------------------------------------------------- the audio step (version 1.0) */
+.tk-h{display:flex;align-items:center;gap:9px;margin:0 0 8px}
+.tk-h h2{margin:0}
+.tk-n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--c-ink);color:var(--c-yel);font:700 17px/32px var(--font-d,inherit);text-align:center}
+.tk-lab{display:inline-flex;align-items:center;gap:5px;font:700 11px/1 var(--font-b,inherit);letter-spacing:.07em;border:1.5px solid var(--c-ink);border-radius:8px;padding:4px 8px 3px;background:#e6e6e6;color:#1b1a1c;margin:0 0 10px}
+.tk-lab .mi{width:16px;height:16px}
+.tk-lab.rec{background:#ffd0c8} .tk-lab.ok{background:#d9f2e0}
+.tk-q{padding:8px 0;border-top:2px dashed var(--line)}
+.tk-q .tk-body{display:none}
+.tk-q.open .tk-body{display:block}
+.tk-q.open{background:rgba(255,255,255,.55);margin:0 -8px;padding:8px;border-radius:12px;border-top-color:transparent}
+.tk-q.open+.tk-q{border-top-color:transparent}
+.tk-t{cursor:pointer}
+.tk-mark .mi{width:18px;height:18px;vertical-align:-3px;margin-left:6px}
+.tk-q:first-child{border-top:0}
+.tk-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;align-items:center;gap:8px}
+.tk-round{width:44px!important;height:44px;min-height:0!important;padding:0!important;border-radius:50%!important;display:flex!important;align-items:center;justify-content:center}
+.tk-round .mi{width:30px;height:30px}
+.tk-t b{display:block;font-size:16px}
+.tk-t small{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--muted);font-weight:400}
+.tk-t small .mi{width:16px;height:16px}
+.tk-sm{width:auto!important;min-height:36px!important;padding:3px 9px!important;font-size:13px!important;display:inline-flex!important;align-items:center;gap:5px}
+.tk-sm .mi{width:18px;height:18px}
+.tk-sm.rec{background:var(--c-red)!important;color:#fff!important}
+.tk-text{margin:8px 0 2px;font-weight:700}
+.tk-start{margin:2px 0 4px;font-size:15px}
+.tk-tools{display:flex;gap:8px;margin:8px 0 0;flex-wrap:wrap}
+.tk-res{margin:6px 0 0;font-size:15px}
+.tk-res:empty{display:none}
+.tk-res b{display:block}
+.tk-res b.ok{color:var(--ok)} .tk-res b.no{color:var(--accent)}
+.tk-player audio{width:100%;margin-top:8px}
+.tk-exam{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;text-align:left;padding:8px 12px!important}
+.tk-exam .mi{flex:none;width:30px;height:30px}
+.tk-exam b{display:block;font-size:16px}
+.tk-exam small{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
+.tk-meter{position:relative;height:16px;margin:12px 0 22px;border:2px solid var(--c-ink);border-radius:9px;background:linear-gradient(90deg,#fff 0 40%,#cfeed8 40% 80%,#fff 80% 100%)}
+.tk-meter i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px;background:var(--c-ink);opacity:.82;transition:width .5s linear}
+.tk-meter.good i{background:var(--c-grn);opacity:1} .tk-meter.long i{background:var(--c-yel);opacity:1}
+.tk-meter em{position:absolute;top:18px;font:700 11px/1 var(--font-b,inherit);font-style:normal;color:var(--muted);transform:translateX(-50%)}
+.tk-meter em.a{left:40%} .tk-meter em.b{left:80%}
+.tk-meter em:before{content:'';position:absolute;left:50%;top:-20px;height:16px;border-left:2px dotted var(--c-ink);opacity:.5}
+.tk-send{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:10px}
+.tk-send .mi{width:26px;height:26px}
+#recagain{display:block;margin:10px auto 0}
+.tk-big{font:700 22px/1.2 var(--font-d,inherit);margin:6px 0 8px}
+.tk-state{font-weight:700;margin:10px 0 8px}
+.tk-clock{height:14px;border:2px solid var(--c-ink);border-radius:8px;background:#fff;overflow:hidden;margin:0 0 12px}
+.tk-clockfill{height:100%;width:100%;background:var(--c-red)}
+.tk-sum{padding:8px 0;border-top:2px dashed var(--line)}
+.tk-p{margin:0 0 6px;line-height:1.35}
+.tk-five{display:flex;gap:8px;margin:10px 0 12px}
+.tk-five button{flex:1;min-height:38px!important;padding:0!important;border-style:dashed!important;box-shadow:none!important;color:var(--muted);font:700 17px/1 var(--font-d,inherit)}
+.tk-five button.on{border-style:solid!important;background:var(--c-grn)!important;color:#fff!important}
+.tk-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:4px 0 12px;text-align:center}
+.tk-steps div{font:700 10.5px/1.1 var(--font-b,inherit);letter-spacing:.05em;color:var(--muted);position:relative}
+.tk-steps .mi{width:32px;height:32px;display:block;margin:0 auto 4px;opacity:.4}
+.tk-steps div.on{color:var(--ink)} .tk-steps div.on .mi,.tk-steps div.done .mi{opacity:1}
+.tk-steps div+div:before{content:'';position:absolute;left:-13px;top:14px;width:22px;border-top:3px dotted var(--c-ink);opacity:.45}
+.tk-rec{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:var(--c-red)!important;color:#fff!important;font:700 19px/1 var(--font-d,inherit)!important;letter-spacing:.05em;min-height:62px!important}
+.tk-rec .mi{width:32px;height:32px} .tk-rec .mi .fr{fill:#fff}
+.tk-rec.rec{background:var(--c-ink)!important}
+.tk-rec.rec .mi{display:none}
+.tk-rec.rec:before{content:'';flex:none;width:22px;height:22px;border-radius:5px;background:#fff}
+.tk-live:before{content:'';display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c-red);margin-right:7px;vertical-align:-1px}
+@media (prefers-reduced-motion:no-preference){.tk-live:before{animation:tkblink 1s steps(2,start) infinite}}
+@keyframes tkblink{to{visibility:hidden}}
+.tk-tip{font-size:13px;color:var(--muted);margin:-6px 0 10px}
+.tk-goal{font-size:13.5px;color:var(--muted);margin:6px 0 10px;text-align:center}
+.tk-finish.dim{opacity:.5}
+.tk-warn{font-size:14.5px;color:var(--accent);margin:10px 0 0}
+.tk-note{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--okbg,#d9f2e0);color:#1b1a1c}
+.tk-note p{margin:0}
+.aud{padding:10px 0;border-top:2px dashed var(--line)}
+.aud p{margin:0 0 6px}
+.aud-quick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.aud-quick button{width:auto}
+html[data-skin="bus"] .tk-n,html[data-skin="bus"] .tk-big{font-weight:400}
+html[data-skin="bus"] .tk-lab{font:400 11px/1 var(--font-d);border-width:2px}
+html[data-skin="bus"] .tk-steps div{font:400 10.5px/1.1 var(--font-d)}
+html[data-skin="diary"] .tk-n{background:var(--c-red);color:#fff;font-weight:400}
+html[data-skin="diary"] .tk-lab{font:400 14px/1 var(--font-d);letter-spacing:.03em;border:none;border-radius:3px;box-shadow:0 1px 2px rgba(60,40,10,.25)}
+html[data-skin="diary"] .tk-steps div{font:400 13px/1.1 var(--font-d);letter-spacing:.02em}
+html[data-skin="diary"] .tk-rec{font-weight:400!important}
+
+/* ------------------------------------------------------------------------- version 1.0: the short home and the bar */
+.hm-hi h1{margin:2px 0 0}
+.hm-hi p{margin:0 0 6px}
+.hstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:6px 0 10px}
+button.hstat{min-height:0;padding:7px 2px 6px;border-radius:12px;text-align:center;line-height:1.1}
+.hstat b{display:block;font-size:20px;font-weight:700;line-height:1}
+.hstat small{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;font-weight:400;white-space:nowrap}
+.hstat.good{background:var(--okbg)}
+.hstat.hot b:after{content:'';display:inline-block;width:9px;height:12px;margin-left:3px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:linear-gradient(#ffd23b,#ff7a1a 60%,#e02d2d);vertical-align:1px}
+html[data-skin] button.hstat{border:var(--bd) solid var(--card-bd);box-shadow:var(--shadow-s);background:#fff}
+html[data-skin] .hstat.good{background:#d9f2e0}
+html[data-skin] .hstat b{font:400 19px/1 var(--font-d)}
+html[data-skin="diary"] button.hstat{background:var(--card)}
+html[data-skin="diary"] .hstat b{font-size:24px}
+.hm-mis{margin:10px 0 0}
+.hm-mis h2{margin:6px 0 8px}
+.hm-why,.hm-proof{display:none}
+.hm-soon{margin:0 0 10px}
+.hm-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+button.hm-all{font-size:14px;min-height:30px;padding:2px 0 2px 6px;white-space:nowrap}
+button.hm-pill{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;margin:10px 0 0;padding:6px 12px;border-radius:12px;background:var(--okbg);color:var(--ink);font-weight:700;font-size:15px;text-align:left}
+.hm-pill .mi{flex:none;width:22px;height:22px}
+.hm-pill span{flex:1}
+.hm-pill b{font-size:20px;line-height:1}
+html[data-skin] button.hm-pill{border:var(--bd) solid var(--card-bd);box-shadow:var(--shadow-s);background:#d9f2e0}
+#app.hm #racecard{display:none}
+#app.hm .rd-win{height:186px;margin-top:0;margin-bottom:0}
+@media (min-height:760px){.hm-why{display:block;font-size:15px;margin:0 0 10px}}
+#app.hm .rd-all{top:auto;bottom:10px}
+
+/* the bar: at the bottom on a phone */
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--card);border-top:1px solid var(--line);padding:5px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+#nav.n3{grid-template-columns:repeat(3,minmax(0,1fr))} #nav.n5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (min-width:600px) and (max-width:959px){#nav{padding-left:calc(50vw - 280px);padding-right:calc(50vw - 280px)}}
+#nav button{position:relative;width:auto;min-height:52px;padding:4px 0 3px;border:2px solid transparent;border-radius:12px;background:none;box-shadow:none;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;line-height:1}
+#nav button .mi{display:block;width:28px;height:28px;margin:0 auto 3px}
+#nav button.on{background:var(--soft);color:var(--ink);border-color:var(--brand)}
+#nav em{position:absolute;left:50%;top:1px;margin-left:8px;min-width:18px;padding:2px 5px;border-radius:9px;background:var(--bad);color:#fff;font:700 10.5px/1.1 var(--font-b,inherit);font-style:normal;letter-spacing:0;text-transform:none}
+#nav em.dot{min-width:0;width:11px;height:11px;padding:0;border-radius:50%}
+html.has-nav #app{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+html.has-nav #toast{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+html[data-skin] #nav{background:var(--c-wht);border-top:3px solid var(--c-ink)}
+html[data-skin] #nav button{font:400 10.5px/1 var(--font-d);color:#6a6258;border-width:2.5px}
+html[data-skin] #nav button.on{background:var(--c-yel);color:#1b1a1c;border-color:var(--c-ink)}
+html[data-skin] #nav em{background:var(--c-red);border:2px solid var(--c-ink);font-family:var(--font-b)}
+html[data-skin="diary"] #nav{border-top:0;box-shadow:0 -2px 8px rgba(90,64,24,.22)}
+html[data-skin="diary"] #nav button{font-size:14px;letter-spacing:.02em;text-transform:none;border-width:0;border-radius:6px;color:var(--muted)}
+html[data-skin="diary"] #nav button.on{background:var(--hintbg);color:var(--ink);box-shadow:var(--shadow-s)}
+html[data-skin="diary"] #nav em{border:0}
+#nav5fix{display:none}
+#nav.n5 button{font-size:9.5px}
+html[data-skin="diary"] #nav.n5 button{font-size:12.5px}
+.top h1{margin:2px 0 4px}
+
+/* one mission, from its stop of the road */
+.sheet{position:fixed;left:0;top:0;right:0;bottom:0;z-index:12;background:rgba(20,18,16,.5);display:flex;align-items:flex-end;justify-content:center}
+.sheet-in{position:relative;width:100%;max-width:560px;max-height:86vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));animation:sheetup .22s ease-out}
+@keyframes sheetup{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet-in{animation:none}}
+.sheet-in h2{margin:8px 34px 6px 0;font-size:21px}
+button.sheet-x{position:absolute;right:8px;top:8px;width:40px;min-height:40px;font-size:18px;color:var(--ink)}
+.sheet-st{display:inline-block;margin:4px 0 12px;padding:4px 10px;border-radius:9px;font-weight:700;font-size:14.5px;background:var(--soft)}
+.sheet-st.done{background:var(--okbg);color:var(--ok)} .sheet-st.lock{background:var(--line);color:var(--muted)}
+html[data-skin] .sheet-in{border:var(--bd) solid var(--card-bd);border-bottom:0}
+html[data-skin="diary"] .sheet-in{border-radius:10px 10px 0 0}
+
+/* Me */
+button.me-ride{display:flex;align-items:center;gap:12px;text-align:left;margin:10px 0 2px;padding:10px 14px}
+.me-veh{flex:none;width:96px}
+.me-veh svg{display:block;width:100%;height:auto;overflow:visible}
+.me-veh.v-bike{width:70px} .me-veh.v-moto{width:82px}
+.me-ride b{display:block;font-size:18px}
+.me-ride small{display:block;font-size:13.5px;color:var(--muted);font-weight:400}
+.me-go{font-size:26px;line-height:1;color:var(--muted)}
+html[data-skin] button.me-ride{border:var(--bd) solid var(--card-bd);box-shadow:var(--shadow);background:var(--card)}
+html[data-skin] .me-ride b{font:400 18px/1.2 var(--font-d)}
+.me-aud{padding:9px 0;border-top:2px dashed var(--line)}
+.tag+.me-aud{border-top:0}
+.me-tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.me-t{font-size:13px;font-weight:700;padding:3px 8px;border-radius:8px;background:var(--soft)}
+.me-t.heard{background:var(--okbg);color:var(--ok)} .me-t.wait{background:var(--hintbg);color:var(--hintink)}
+.me-note{margin:7px 0 0;font-size:16px}
+
+/* ------------------------------------------------------------------------- version 1.0: on a computer */
+@media (min-width:960px){
+  #app{max-width:760px;padding-top:20px}
+  html.has-nav #app{max-width:1000px;padding-left:236px;padding-bottom:48px}
+  html[data-skin].has-nav #app.hm{max-width:1200px;display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:24px;align-items:start;align-content:start}
+  html[data-skin] #app.hm>*{grid-column:2;min-width:0}
+  html[data-skin] #app.hm>.rd-win{grid-column:1;grid-row:1/span 9;height:calc(100vh - 170px);min-height:480px;max-height:760px;margin:0}
+  #app.hm #racecard{display:block}
+  #app.hm .hm-why,#app.hm .hm-proof{display:block;margin:0 0 8px}
+  #app.hm .hstats{margin:12px 0 0}
+  #app.hm .hm-mis{margin:8px 0 0}
+  #nav{left:max(14px,calc(50vw - 600px));right:auto;top:132px;bottom:auto;width:200px;display:block;background:none;border:0;padding:0;box-shadow:none}
+  #nav button{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;margin:0 0 8px;padding:8px 12px;font-size:14px;text-align:left}
+  #nav button .mi{margin:0;width:30px;height:30px;flex:none}
+  #nav em{position:static;margin-left:auto}
+  html[data-skin] #nav{background:none;border:0;box-shadow:none}
+  html[data-skin] #nav button{font-size:14px}
+  html[data-skin="bus"] #nav button.on{box-shadow:var(--shadow-s)}
+  html[data-skin="diary"] #nav button{font-size:17px}
+  html.has-nav #toast{bottom:14px}
+  .mlist{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mlist>*+*{margin-top:0}
+  .sheet{align-items:center}
+  .sheet-in{border-radius:18px;max-width:520px}
+  html[data-skin] .sheet-in{border-bottom:var(--bd) solid var(--card-bd)}
+  html[data-skin="diary"] .sheet-in{border-radius:10px}
+  [data-skin="diary"] #app.hm>.rd-win{margin:0}
+}
 /*SKIN-END*/
 </style>
 <script>(function(){var k=null;try{k=window.localStorage.getItem("rti_skin")}catch(e){}if(k!=="classic")document.documentElement.setAttribute("data-skin",k==="diary"?"diary":"bus")})();</script>
@@ -968,7 +1215,7 @@ var RUN = null;      // the activity on screen
 /* The same file runs in two places.
    Inside Google (the page that the web app link opens): it talks to the sheet with google.script.run, and Google gives that page no microphone.
    On any other address (GitHub Pages): it sends its requests to the web app link written in line 4, and it can use the microphone. */
-var PAGE_VERSION = '0.9.0';
+var PAGE_VERSION = '1.0.0';
 var GAS = !!(window.google && window.google.script && window.google.script.run);
 var API_URL = (function () {
   if (typeof window.__rtiApi === 'string') return window.__rtiApi;   // for the tests
@@ -1015,7 +1262,8 @@ function add(n, c) {
   n.appendChild(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
 }
 function show() {
-  $app.innerHTML = '';
+  $app.innerHTML = ''; $app.className = '';
+  if (NAV) NAV.off();
   for (var i = 0; i < arguments.length; i++) add($app, arguments[i]);
   window.scrollTo(0, 0);
 }
@@ -1105,6 +1353,7 @@ var TTS = {
       if (o.other && TTS.other) { u.voice = TTS.other; u.lang = TTS.other.lang; }
       else { if (TTS.main) u.voice = TTS.main; if (o.other) u.pitch = 0.7; }
       if (o.done) { u.onend = o.done; u.onerror = o.done; }
+      TTS.last = u;                 // some browsers forget a sentence that nothing points to, and then never say that it ended
       window.speechSynthesis.speak(u);
       return true;
     } catch (e) { if (o.done) o.done(); return false; }
@@ -1429,7 +1678,7 @@ function doLogin(n, p, consent) {
   setSync('');
   return call('login', n, p, consent).then(function (r) {
     if (r.needConsent) { consentScreen(n, p, r.board !== false); return; }
-    S.num = n; S.pin = r.token || p; S.me = String(r.student); S.missions = r.missions || []; S.config = r.config || {}; S.feedback = r.feedback; S.today = r.today;
+    S.num = n; S.pin = r.token || p; S.me = String(r.student); S.missions = r.missions || []; S.config = r.config || {}; S.feedback = r.feedback; S.notes = r.notes || {}; S.today = r.today;
     S.name = String(r.name || '').slice(0, 16);
     S.group = r.group || null; GROUP_AT = Date.now(); S.board = null; BOARD_AT = 0; BOARD_KM = -1; BOARD_TAB = ''; POOL = null; S.kahoots = r.kahoots || [];
     S.state = null; S.synced = '';
@@ -1455,62 +1704,25 @@ function daysToExam() {
 
 function home() {
   RUN = null; TTS.stop();
-  var d = daysToExam();
-  var next = null;
-  S.missions.forEach(function (m) { if (!next && m.open && peek(m.id).st !== 'done') next = m; });
   var parts = [
-    el('h1', {}, 'Hi, ' + (S.name || 'Student ' + S.num)),
-    el('p', { class: 'muted' }, d === null ? '' : (d > 0 ? 'Your exam is in ' + d + (d === 1 ? ' day.' : ' days.') : (d === 0 ? 'Your exam is today. Good luck!' : 'The exam is over. Keep practicing!')))
-  ];
-  if (S.feedback) {
-    var f = S.feedback, bits = [];
-    if (f.p !== null) bits.push('Pronunciation ' + f.p);
-    if (f.f !== null) bits.push('Fluency ' + f.f);
-    if (f.g !== null) bits.push('Grammar ' + f.g);
-    if (f.c !== null) bits.push('Comprehension ' + f.c);
-    parts.push(el('div', { class: 'card' }, el('span', { class: 'tag' }, 'Feedback on your audio'), el('p', {}, bits.join(' \u00b7 ')), f.comment ? el('p', {}, f.comment) : null));
-  }
-  if (next) {
-    var st = peek(next.id);
-    parts.push(el('div', { class: 'card hero' },
-      el('span', { class: 'tag' }, 'Today \u00b7 Mission ' + next.day),
-      el('h2', {}, next.title),
-      el('p', {}, 'Why: ' + next.why),
-      el('p', { class: 'muted' }, 'Proof: new questions with no hints at the end.'),
-      el('button', { class: 'primary', id: 'startbtn', onclick: function () { TTS.unlock(); runMission(next); } }, st.st === 'started' ? 'Continue' : 'Start')));
-  } else {
-    var soon = S.missions.filter(function (m) { return !m.open; })[0];
-    parts.push(el('div', { class: 'card hero' }, el('h2', {}, soon ? 'Next mission: ' + niceDate(soon.date) : 'All missions are open'),
-      el('p', {}, (soon ? 'Mission ' + soon.day + ' opens on ' + niceDate(soon.date) + '. ' : '') + 'Use the time to train: the training never runs out.')));
-  }
-  parts.push(el('div', { class: 'stack' },
-    el('button', { class: next ? '' : 'primary', id: 'trainbtn', onclick: function () { TTS.unlock(); hub(); } }, 'Training and games'),
-    el('button', { id: 'morebtn', onclick: function () { TTS.unlock(); extra(false); } }, 'Practice mission questions'),
-    el('button', { id: 'nbbtn', onclick: function () { TTS.unlock(); extra(true); } }, 'My mistakes (' + S.state.nb.length + ')')));
-  if (S.kahoots.length) parts.push(kahootCard());
-  if (S.config.board !== false) parts.push(raceCard());
-  parts.push(progressCard());
-  parts.push(el('h2', { style: 'margin-top:20px' }, 'Missions'));
-  parts.push(el('div', { class: 'mlist' }, S.missions.map(function (m) {
-    var st = peek(m.id), done = st.st === 'done';
-    var sub = done ? ('Done' + (st.proof && st.proof[1] ? ' \u00b7 ' + st.proof[0] + '/' + st.proof[1] + ' with no hints' : '')) : (m.open ? m.block : 'Opens ' + niceDate(m.date));
-    return el('button', { class: 'm', disabled: m.open ? false : 'disabled', onclick: function () { TTS.unlock(); runMission(m); } },
-      el('span', { class: 'badge' + (done ? ' done' : (m.open ? '' : ' lock')) }, done ? '\u2713' : String(m.day)),
-      el('span', { class: 'grow' }, el('span', {}, m.title), el('br'), el('span', { class: 'muted' }, sub)));
-  })));
-  if (S.me === '0') parts.push(el('button', { id: 'coachbtn', style: 'margin-top:14px', onclick: coach }, 'Teacher panel'));
+    el('div', { class: 'hm-hi', id: 'homescr' }, el('h1', {}, 'Hi, ' + (S.name || 'Student ' + S.num)), el('p', { class: 'muted' }, examLine())),
+    statRow(),
+    heardPill(),
+    missionCard(nextMission())];
   if (S.me === '0' && S.config.version && S.config.version !== PAGE_VERSION) {
     parts.push(el('div', { class: 'card', id: 'vermix' }, el('p', {}, 'This page is version ' + PAGE_VERSION + ' and the code of the sheet is version ' + S.config.version + '. Update both to the same version.')));
   }
-  parts.push(el('p', { style: 'text-align:center;margin-top:18px' }, el('button', { class: 'link', id: 'signout', onclick: function () { flush(true).then(function () { LS.del('rti_tok'); LS.del('rti_pin'); S.pin = ''; loginScreen(''); }); } }, 'Sign out')));
-  parts.push(el('p', { class: 'foot', id: 'foot' }, 'Road to Intermediate \u00b7 version ' + PAGE_VERSION + ' \u00b7 ' + (GAS ? 'Google page' : 'microphone page')));
+  if (S.config.board !== false) parts.push(raceCard());         // on a computer; on a phone the race is in Standings
   show.apply(null, parts);
+  $app.className = 'hm';
+  NAV.on('home');
   refreshGroup(false);
 }
 
 /* ------------------------------------------------------- activity frame */
 
 function frame(ctx, body) {
+  HELPED = false;
   show(
     el('div', { class: 'top' },
       el('button', { class: 'link', id: 'exitbtn', onclick: ctx.onExit }, '\u2715 Exit'),
@@ -1537,8 +1749,10 @@ function playMC(item, mode, ctx) {
       var b = el('button', { class: 'opt', onclick: function () { pick(o, b); } }, o.t);
       b._ok = o.ok; btns.push(b); return b;
     }));
-    var card = el('div', { class: 'card' }, el('p', { class: 'q' }, d.q), audioBar(d, true), list, fb);
+    var card = el('div', { class: 'card' }, ASK.q(d.q), audioBar(d, true), list, fb);
     frame(ctx, card);
+    var hu = helpOf(item, mode, ctx, { q: d.q, show: d.opts[0] }, t0);
+    if (hu) { card.insertBefore(hu.box, list); card.insertBefore(hu.btn, fb); card.insertBefore(hu.note, fb); }
     if (d.audio) TTS.say(d.audio, { other: true });
     function lock() { btns.forEach(function (b) { b.disabled = true; }); }
     function pick(o, b) {
@@ -1583,29 +1797,65 @@ function dictateBtn(inp) {
 }
 
 /* Generic typed question. cfg: {q, ans, show, hint, audio, suffix, tag} */
+/* The help of a question, or null: only in practice, in missions of phases 1 and 2 and in games without a clock (ASK.helpOk). */
+function helpFor(item, mode, ctx, cfg) {
+  var tag = cfg.tag || item.tag, t = cfg.tn ? { tn: cfg.tn, form: cfg.form === 'YN' || cfg.form === 'WH' ? 'Q' : (cfg.form || 'AFF') } : ASK.tense(tag);
+  if (!t || cfg.noHelp || !ASK.helpOk(mode, ctx.step, item.m === 'TRAIN' ? '' : (item.m || ''), tag)) return null;
+  return ASK.help({ tn: t.tn, form: t.form, sentence: cfg.sentence || ASK.full(cfg.q || '', cfg.show || '') });
+}
+/* The Help button of a question: each tap is written down, and the question then gives no kilometer (decision D-35). */
+function helpOf(item, mode, ctx, cfg, t0) {
+  var h = helpFor(item, mode, ctx, cfg);
+  return h ? ASK.helpUI(h, function (n) { HELPED = true; logAttempt(item, ctx.step, 0, true, false, 'help ' + n, '', secsSince(t0), cfg.suffix, cfg.tag); }) : null;
+}
 function typedQuestion(item, mode, ctx, cfg, card) {
   return new Promise(function (resolve) {
-    var t0 = Date.now(), tries = 0, first = null, done = false;
+    var t0 = Date.now(), tries = 0, first = null, done = false, pron = '', ptries = 0;
     var fb = el('div', { class: 'fb', 'aria-live': 'polite' });
     var err = el('div', { class: 'err', 'aria-live': 'polite' });
     var inp = answerInput(check);
     var btn = el('button', { class: 'primary', id: 'checkbtn', onclick: check }, 'Check');
+    var hu = helpOf(item, mode, ctx, cfg, t0);
     inp.addEventListener('input', function () { err.textContent = ''; });
-    add(card, [cfg.q ? el('p', { class: 'q' }, cfg.q) : null, cfg.audioNode || null, el('div', { class: 'row' }, el('div', { class: 'grow' }, inp), dictateBtn(inp)), err, btn, fb]);
-    function finish(ok) { done = true; inp.disabled = true; btn.style.display = 'none'; card.appendChild(continueBtn(resolve, { ok: first, val: inp.value })); }
+    add(card, [cfg.q ? ASK.q(cfg.q) : null, hu ? hu.box : null, cfg.audioNode || null, el('div', { class: 'row' }, el('div', { class: 'grow' }, inp), dictateBtn(inp)), err,
+      hu ? el('div', { class: 'btns2' }, hu.btn, btn) : btn, hu ? hu.note : null, fb]);
+    function finish(ok) { done = true; inp.disabled = true; btn.style.display = 'none'; if (hu) hu.btn.style.display = 'none'; card.appendChild(continueBtn(resolve, { ok: first, val: inp.value })); }
     function check() {
       if (done) return;
       var val = inp.value;
       if (!norm(val)) { err.textContent = 'Write your answer first.'; return; }
+      var nf = ASK.fixNames(val, cfg.q || ''), v2 = nf.val;       // a typo in a name of the question is not a grammar mistake
+      if (pron) {            /* the answer was right with a name: now the same answer with the pronoun (decision D-37) */
+        var good = matches(v2, cfg.ans) && norm(v2).split(' ')[0] === pron.toLowerCase();
+        ptries++;
+        if (good || ptries >= 2) {
+          logAttempt(item, ctx.step, 0, false, good, good ? 'pronoun ok' : 'pronoun no', '', 0, cfg.suffix, cfg.tag);
+          setFb(fb, good ? 'ok' : 'note', (good ? 'Great! ' : 'With the pronoun: ') + cfg.show); finish(true);
+        } else { setFb(fb, 'hint', 'Almost. Start with ' + pron + '.'); inp.focus(); }
+        return;
+      }
       tries++;
-      var ok = matches(cfg.fixup ? cfg.fixup(norm(val)) : val, cfg.ans);
-      var trap = ok ? null : (cfg.diag ? cfg.diag(val) : trapFor({ d: item.d, tag: cfg.tag || item.tag }, val));
-      var near = (ok || trap) ? null : nearHint(val, cfg.ans, cfg.show, cfg.tag === 'DICTATION');
+      var ok = matches(cfg.fixup ? cfg.fixup(norm(v2)) : v2, cfg.ans);
+      var trap = ok ? null : (cfg.diag ? cfg.diag(v2) : trapFor({ d: item.d, tag: cfg.tag || item.tag }, v2));
+      var near = (ok || trap) ? null : nearHint(v2, cfg.ans, cfg.show, cfg.tag === 'DICTATION');
       if (first === null) { first = ok; if (cfg.onFirst) cfg.onFirst(ok); }
       logAttempt(item, ctx.step, tries, tries > 1, ok, val, trap ? trap.tag : (near && cfg.tag !== 'DICTATION' ? near.tag : ''), secsSince(t0), cfg.suffix, cfg.tag);
       if (mode === 'silent') { done = true; inp.disabled = true; btn.disabled = true; setFb(fb, 'note', 'Saved.'); setTimeout(function () { resolve({ ok: first, val: val }); }, 350); return; }
-      if (ok) { setFb(fb, 'ok', praise() + (cfg.show ? '\n' + cfg.show : '')); finish(true); return; }
-      if (mode === 'strict' || tries >= 2) { setFb(fb, 'bad', 'The answer is:\n' + (cfg.show || '')); finish(false); return; }
+      if (ok) {
+        var name = nf.fixed.length ? '\nName: ' + nf.fixed.join(', ') : '', who = (cfg.show && cfg.tag !== 'DICTATION') ? ASK.pronoun(v2, cfg.show, cfg.q || '') : '';
+        if (who && mode === 'practice') {
+          pron = who; setFb(fb, 'ok', praise() + name + '\nNow say it with the pronoun: ' + who + ' \u2026');
+          inp.value = ''; inp.setAttribute('placeholder', who + ' \u2026'); if (hu) hu.btn.style.display = 'none';
+          try { inp.focus(); } catch (e) {}
+          return;
+        }
+        setFb(fb, 'ok', praise() + (cfg.show ? '\n' + cfg.show : '') + name + (who ? '\nTip: answer with the pronoun: ' + who + '.' : '')); finish(true); return;
+      }
+      if (mode === 'strict' || tries >= 2) {
+        setFb(fb, 'bad', 'The answer is:\n' + (cfg.show || ''));
+        if (cfg.show && cfg.tag !== 'DICTATION') fb.appendChild(ASK.wrote(val, cfg.show));      // the words that were different, underlined
+        finish(false); return;
+      }
       setFb(fb, 'hint', (trap && trap.hint) || (near && near.hint) || cfg.hint || 'Not yet. Check the verb and the word order, then try again.');
       inp.focus();
     }
@@ -1631,8 +1881,10 @@ function playOrder(item, mode, ctx) {
     var bankBox = el('div', { class: 'chips', id: 'bank' }), ansBox = el('div', { class: 'chips answer', id: 'built' });
     var fb = el('div', { class: 'fb', 'aria-live': 'polite' });
     var btn = el('button', { class: 'primary', id: 'checkbtn', disabled: 'disabled', onclick: check }, 'Check');
-    var card = el('div', { class: 'card' }, el('p', { class: 'q' }, d.q), ansBox, bankBox, btn, fb);
+    var card = el('div', { class: 'card' }, ASK.q(d.q), ansBox, bankBox, btn, fb);
     frame(ctx, card);
+    var hu = helpOf(item, mode, ctx, { q: d.q, sentence: cap(d.tokens.join(' ')) + (d.end || '') }, t0);
+    if (hu) { card.insertBefore(hu.box, ansBox); card.insertBefore(el('div', { class: 'btns2' }, hu.btn, btn), fb); card.insertBefore(hu.note, fb); }
     draw();
     function draw() {
       bankBox.innerHTML = ''; ansBox.innerHTML = '';
@@ -1739,7 +1991,12 @@ function playInter(item, mode, ctx) {
       el('p', { class: 'muted' }, 'You know this:'),
       el('p', { class: 'line' }, d.scene),
       el('p', {}, 'Choose your question:'),
-      el('div', { class: 'opts' }, d.wh.map(function (w, i) { return el('button', { class: 'opt', id: 'wh' + i, onclick: function () { resolve(w); } }, w.w); })));
+      el('div', { class: 'opts' }, d.wh.map(function (w, i) {
+        var b = el('button', { class: 'opt whopt', id: 'wh' + i, onclick: function () { resolve(w); } }), k = ASK.noIcons() ? '' : ASK.whKey(w.w);
+        if (k) b.appendChild(ASK.iconEl(k));
+        b.appendChild(document.createTextNode(w.w));
+        return b;
+      })));
     frame(ctx, card);
   }).then(function (w) {
     var card = el('div', { class: 'card' }, el('p', { class: 'muted' }, 'You know this:'), el('p', { class: 'line' }, d.scene));
@@ -1764,47 +2021,7 @@ function playInter(item, mode, ctx) {
 
 /* ---------------------------------------------------------- item: speak */
 
-function playSpeak(item, ctx, mission) {
-  return new Promise(function (resolve) {
-    var d = item.d, take = null, sent = false;
-    var status = el('p', { class: 'muted', 'aria-live': 'polite' }, '');
-    var send = el('button', { class: 'primary', id: 'sendbtn', style: 'display:none;margin-top:10px', onclick: doSend }, 'Send to ' + (S.config.teacher || 'your teacher'));
-    var wa = el('div', { style: 'display:none' },
-      el('p', {}, 'Record a voice note of one minute and send it to ' + (S.config.teacher || 'your teacher') + ' on WhatsApp.'),
-      el('button', { id: 'wabtn', onclick: function () {
-        call('audioByWhatsApp', S.num, S.pin, item.m).then(function () { sent = true; status.textContent = 'Thank you. Your teacher will listen to it.'; }, function (e) { toast(e.message); });
-      } }, 'I sent it on WhatsApp'));
-    var recBox = recorderBox(function (r) {
-      if (!r) { wa.style.display = ''; send.style.display = 'none'; return; }
-      take = r; send.style.display = ''; send.disabled = false;
-    });
-    if (!recBox) wa.style.display = '';
-    function doSend() {
-      if (!take) return;
-      send.disabled = true; status.textContent = 'Sending\u2026';
-      blobToB64(take.blob).then(function (b64) { return call('saveAudio', S.num, S.pin, item.m, b64, take.mime, take.secs); }).then(function () {
-        sent = true; status.textContent = 'Sent \u2713 Your teacher will listen to it.'; send.style.display = 'none';
-      }, function () { status.textContent = 'It was not sent. Try again, or send a voice note on WhatsApp.'; send.disabled = false; wa.style.display = ''; });
-    }
-    var card = el('div', { class: 'card' },
-      el('h2', {}, 'Examiner questions'),
-      el('p', { class: 'muted' }, 'Listen to each question and answer out loud with a complete sentence.'),
-      el('div', { class: 'opts' }, d.qs.map(function (q, i) {
-        var shownQ = el('span', { class: 'muted', style: TTS.ok ? 'display:none' : '' }, ' ' + q);
-        return el('div', { class: 'row' },
-          el('button', { class: 'small', onclick: function () { if (!TTS.say(q, { other: true })) shownQ.style.display = ''; } }, '\u25B6 Question ' + (i + 1)),
-          el('button', { class: 'link', onclick: function () { shownQ.style.display = ''; } }, 'Show'), shownQ);
-      })));
-    var card2 = el('div', { class: 'card' },
-      el('h2', {}, 'Your audio for today'),
-      el('p', {}, d.prompt),
-      recBox, send, wa, status,
-      el('button', { id: 'finishbtn', style: 'margin-top:14px', onclick: function () {
-        logAttempt(item, ctx.step, 0, false, sent, sent ? 'audio sent' : 'no audio', '', 0); TTS.stop(); resolve({});
-      } }, 'Finish mission'));
-    frame(ctx, [card, card2]);
-  });
-}
+function playSpeak(item, ctx, mission) { return TALK.play(item, ctx, mission); }       // the audio step lives in src/talk.js
 
 /* ------------------------------------------------------------- missions */
 
@@ -1834,6 +2051,7 @@ function stepIntro(run, step, si, total) {
     var info = STEP[step.key] || { t: step.key, d: '' };
     frame({ label: 'Step ' + (si + 1) + ' of ' + total, progress: si / total, onExit: function () { exitRun(run); } },
       el('div', { class: 'card hero' }, el('span', { class: 'tag' }, 'Mission ' + run.m.day), el('h2', {}, info.t), el('p', {}, info.d),
+        si === 0 && run.m.why ? el('p', { class: 'muted', id: 'whyline' }, 'Why this mission: ' + run.m.why) : null,
         el('button', { class: 'primary', id: 'gobtn', onclick: function () { TTS.unlock(); resolve(); } }, 'Go')));
   });
 }
@@ -2192,6 +2410,7 @@ function addKm(k) {
   if (S.today) TR.kd[S.today] = (TR.kd[S.today] || 0) + k;
   TR.kt = Date.now();
 }
+var HELPED = false;        // the student asked for help in the question on the screen: that question gives no kilometer
 function tally(n, ok, step) {
   KM_LAST = 0;
   if (!TR) return;
@@ -2199,6 +2418,7 @@ function tally(n, ok, step) {
   if (!(n >= 1)) return;
   if (S.today) TR.days[S.today] = (TR.days[S.today] || 0) + 1;
   if (!ok) return;
+  if (HELPED) { HELPED = false; return; }
   if (RUN && RUN.replay && step !== 'extra' && STEP[step]) return;      // a mission that was already finished: practice, no kilometers
   var key = capKeyOf(step), limit = gameCap();
   if (key && limit > 0) {
@@ -2302,7 +2522,8 @@ function boardArrived() {
   if (old && old.parentNode) old.parentNode.replaceChild(groupBox(), old);
   var card = document.getElementById('racecard');
   if (card) fillRace(card);
-  if (document.getElementById('hubhome') && document.getElementById('gameATK')) hubRecords();
+  if (document.getElementById('gameATK')) hubRecords();
+  try { NAV.badge(); } catch (e) {}
   try { LOOK.board(); } catch (e) {}
 }
 function boardOn() { return !!(S.board && S.board.on && S.board.tabs); }
@@ -2413,7 +2634,7 @@ function fillRace(card) {
     line = S.me === '0' ? list.length + (list.length === 1 ? ' student is' : ' students are') + ' on the road.' : (me ? rivalLine(list, key) : (b.closed ? '' : 'Answer one question and you are in the race.'));
     if (line) add(card, el('p', { class: 'muted', id: 'raceline' }, line));
   }
-  add(card, el('button', { class: 'small', id: 'boardbtn', onclick: function () { TTS.unlock(); standings(); } }, 'See the standings'));
+  add(card, el('button', { class: 'small', id: 'racebtn', onclick: function () { TTS.unlock(); standings(); } }, 'See the standings'));
 }
 
 /* the screen with the three tables */
@@ -2421,6 +2642,7 @@ function standings(tab) {
   RUN = null; TTS.stop(); VOICE.stop();
   if (!S.board) {
     show(el('div', { class: 'card' }, el('p', {}, 'Loading the standings\u2026')));
+    NAV.on('rank');
     flush(true).then(function () { return refreshBoard(true); }).then(function () { if (boardOn()) standings(tab); else { toast('The standings did not open. Try again.'); home(); } });
     return;
   }
@@ -2450,8 +2672,7 @@ function standings(tab) {
   var mine = S.me === '0' ? '' : rivalLine(list, tab), meIn = list.some(function (r) { return r.me; });
   if (S.me !== '0' && !meIn && !b.closed && list.length) mine = tab === 'd' ? 'You have no kilometers today yet. Answer one question and you are in.' : 'Answer one question and you are in the race.';
   parts = [
-    el('div', { class: 'top' }, el('button', { class: 'link', id: 'boardhome', onclick: home }, '\u2190 Home'), el('div', { class: 'steplabel' }, (TR.km || 0) + ' km')),
-    el('h1', { id: 'boardscr' }, b.closed ? 'Final standings' : 'Standings'),
+    el('div', { class: 'top' }, el('h1', { id: 'boardscr' }, b.closed ? 'Final standings' : 'Standings'), el('div', { class: 'steplabel' }, (TR.km || 0) + ' km')),
     el('div', { class: 'seg', role: 'group', 'aria-label': 'Table' }, tabs.map(function (x) {
       return el('button', { class: x[0] === tab ? 'on' : '', id: 'tab' + x[0], 'aria-pressed': x[0] === tab ? 'true' : 'false', onclick: function () { standings(x[0]); } }, x[1]);
     })),
@@ -2483,7 +2704,9 @@ function standings(tab) {
     el('li', {}, 'A mission that you already finished gives no more km.'),
     el('li', {}, 'Every table closes at 11:59 pm. The last day is ' + dayName(b.end) + ', ' + niceDate(b.end) + '.'),
     el('li', {}, 'Your classmates see your first name and your kilometers. Only your teacher sees your answers.'))));
+  if (S.group) parts.push(el('div', { class: 'card', id: 'groupcard' }, el('span', { class: 'tag' }, 'Group road'), groupBox()));
   show.apply(null, parts);
+  NAV.on('rank');
   /* ask the sheet again, at most once every 20 seconds, and draw again if this screen is still open */
   if (Date.now() - BOARD_AT > BOARD_OPEN_MS) {
     flush(true).then(function () { return refreshBoard(true); }).then(function () { if (document.getElementById('boardscr') && boardOn()) standings(BOARD_TAB); });
@@ -2534,12 +2757,7 @@ function progressCard() {
       el('div', { class: 'bars' }, [1, 2, 3, 4].map(function (ph) { return barRow(PH_NAME[ph], blockPct(ph), pass); })),
       el('p', { class: 'muted' }, 'From your last answers in each phase. It is not your exam grade.')]);
   }
-  var st = streak(), today = TR.days[S.today] || 0;
-  add(card, [el('div', { class: 'stat' },
-    el('div', {}, el('b', { id: 'km' }, String(TR.km)), el('span', {}, 'km on the road')),
-    el('div', {}, el('b', { id: 'streak' }, String(st)), el('span', {}, st === 1 ? 'day in a row' : 'days in a row')),
-    el('div', {}, el('b', { id: 'today' }, Math.min(today, DAY_GOAL) + '/' + DAY_GOAL), el('span', {}, 'answers today'))),
-    el('p', { class: 'muted' }, '1 correct answer = 1 km. ' + DAY_GOAL + ' answers make the day count.'), groupBox()]);
+  add(card, el('p', { class: 'muted' }, '1 correct answer = 1 km. ' + DAY_GOAL + ' answers make the day count.'));
   return card;
 }
 
@@ -2562,10 +2780,7 @@ function hub() {
   var scope = TR.scope, weak = weakest(scope, 3);
   var runs = { ATK: speedAttack, QB: questionBuilder, FIX: fixIt, TM: timeMachine, LC: listenCatch, ED: edSound, VM: verbMatch, ECHO: echo };
   show(
-    el('div', { class: 'top' },
-      el('button', { class: 'link', id: 'hubhome', onclick: function () { flush(true); home(); } }, '\u2190 Home'),
-      el('div', { class: 'steplabel' }, TR.km + ' km')),
-    el('h1', {}, 'Training'),
+    el('div', { class: 'top' }, el('h1', { id: 'hubscr' }, 'Training'), el('div', { class: 'steplabel' }, TR.km + ' km')),
     el('p', { class: 'muted' }, 'Practice as long as you want. The questions never run out.'),
     el('div', { class: 'seg', role: 'group', 'aria-label': 'Tenses to practice' }, ['P1', 'P2', 'ALL'].map(function (k) {
       return el('button', { class: k === scope ? 'on' : '', id: 'scope' + k, 'aria-pressed': k === scope ? 'true' : 'false', onclick: function () { TR.scope = k; hub(); } }, SCOPE_NAME[k]);
@@ -2586,8 +2801,14 @@ function hub() {
           tk ? [el('br'), el('span', { class: 'gtank' + (tank(g.id) >= gameCap() ? ' full' : ''), id: 'tank' + g.id }, tk)] : null,
           el('span', { class: 'grec', id: 'rec' + g.id, style: rec ? '' : 'display:none' }, rec)));
     })),
+    el('h2', { style: 'margin-top:18px' }, 'More practice'),
+    el('div', { class: 'stack' },
+      el('button', { id: 'morebtn', onclick: function () { TTS.unlock(); extra(false); } }, 'Practice mission questions'),
+      el('button', { id: 'nbbtn', onclick: function () { TTS.unlock(); extra(true); } }, 'My mistakes (' + S.state.nb.length + ')')),
+    S.kahoots.length ? kahootCard() : null,
     /* the page inside Google never gets the microphone, so the test is only offered on the other page */
     MIC_PAGE ? el('p', { class: 'foot' }, el('button', { class: 'link', id: 'miccheck', onclick: micTest }, 'Check my microphone')) : null);
+  NAV.on('train');
 }
 
 /* --------------------------------------------------------- microphone test */
@@ -2603,6 +2824,7 @@ function micTest() {
     el('div', { class: 'card', id: 'miccard' },
       el('p', {}, 'Tap the button. If your phone asks, allow the microphone. Then count from one to five out loud.'),
       b, el('div', { class: 'pbar' }, meter), out));
+  NAV.on('train');
   function finish(ok, kind, detail, secs) {
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     var line = (ok ? 'mic ok: ' : 'mic FAIL: ') + detail + ' | recognition ' + (SR ? 'yes' : 'no') + ' | voice ' + (TTS.ok ? 'yes' : 'no') + ' | recorder ' + (Rec.supported ? 'yes' : 'no');
@@ -2679,7 +2901,7 @@ function playGap(code, it, mode, ctx) {
   window.__rtiG = { kind: 'gap', ans: it.ans, full: it.full, key: it.key };
   var card = el('div', { class: 'card' }, el('span', { class: 'tense' }, ENG.TN[it.tn] + (it.form === 'NEG' ? ' \u00b7 negative' : '')));
   frame(ctx, card);
-  return typedQuestion(gItem(it), mode, ctx, { q: it.prompt, ans: [it.ans], show: it.full, fixup: ENG.alt,
+  return typedQuestion(gItem(it), mode, ctx, { q: it.prompt, ans: [it.ans], show: it.full, fixup: ENG.alt, sentence: it.full, tn: it.tn, form: it.form,
     hint: 'Not yet. Check the helper word and the form of the verb.',
     diag: function (val) { var t = ENG.diagnose(it.c, norm(val)); return t ? { tag: t, hint: ENG.HINT[t] } : null; },
     onFirst: function (ok) { scoreFirst(it, ok); } }, card);
@@ -2704,6 +2926,8 @@ function playQB(code, it, mode, ctx) {
       el('p', { class: 'q' }, it.extra ? 'Build the question. One word is extra: do not use it.' : 'Build the question.'),
       ansBox, bankBox, btn, fb);
     frame(ctx, card);
+    var hu = helpOf(gItem(it), 'practice', ctx, { sentence: it.full, tn: it.tn, form: 'Q' }, t0);
+    if (hu) { card.insertBefore(hu.box, ansBox); card.insertBefore(el('div', { class: 'btns2' }, hu.btn, btn), fb); card.insertBefore(hu.note, fb); }
     draw();
     function draw() {
       bankBox.innerHTML = ''; ansBox.innerHTML = '';
@@ -2816,6 +3040,8 @@ function playFix(it, ctx) {
     var card = el('div', { class: 'card' }, el('span', { class: 'tense' }, ENG.TN[it.tn]),
       el('p', { class: 'q' }, (it.proof ? 'Now prove it with another verb.\n' : '') + 'One word is wrong. Tap it.'), row, fixBox, fb);
     frame(ctx, card);
+    var hu = it.proof ? null : helpOf(gItem(it), 'practice', ctx, { sentence: it.full, tn: it.tn, form: it.form }, t0);
+    if (hu) { card.insertBefore(hu.box, row); card.insertBefore(hu.btn, fb); card.insertBefore(hu.note, fb); }
     function open() { found = true; btns[it.bad].classList.add('sel'); fixBox.style.display = ''; try { inp.focus(); } catch (e) {} }
     function tap(i) {
       if (found || done) return;
@@ -2883,7 +3109,7 @@ function playTM(it, ctx) {
   var card = el('div', { class: 'card' }, el('p', { class: 'muted' }, ENG.TN[it.from] + ':'), el('p', { class: 'line' }, it.source),
     el('p', { class: 'muted' }, 'Change it to:'), el('span', { class: 'tense' }, ENG.TN[it.tn]));
   frame(ctx, card);
-  return typedQuestion(gItem(it), 'practice', ctx, { q: it.time ? 'Write the new sentence. It ends with: ' + it.time : 'Write the new sentence.',
+  return typedQuestion(gItem(it), 'practice', ctx, { sentence: it.full, tn: it.tn, form: it.form, q: it.time ? 'Write the new sentence. It ends with: ' + it.time : 'Write the new sentence.',
     ans: [it.ans, it.ans + ' ' + it.time], show: it.full, fixup: ENG.alt,
     hint: 'Not yet. Keep the same person and the same words. Change only the verb.',
     diag: function (val) { return tmDiag(it, val); }, onFirst: function (ok) { scoreFirst(it, ok); } }, card);
@@ -3250,10 +3476,10 @@ function who(s) { return s.name ? s.name + ' (' + s.n + ')' : 'Student ' + s.n; 
 
 function coach() {
   show(el('div', { class: 'card' }, el('p', {}, 'Loading the report\u2026')));
+  NAV.on('panel');
   call('getCoach', S.num, S.pin).then(function (r) {
     var parts = [
-      el('div', { class: 'top' }, el('button', { class: 'link', id: 'coachhome', onclick: home }, '\u2190 Home'), el('div', { class: 'steplabel' }, 'Updated ' + r.updated)),
-      el('h1', {}, 'Teacher panel'),
+      el('div', { class: 'top' }, el('h1', { id: 'coachscr' }, 'Teacher panel'), el('div', { class: 'steplabel' }, 'Updated ' + r.updated)),
       el('p', { class: 'muted' }, r.active + ' of ' + r.total + ' students have answers. Students who need help come first.')];
     if (r.opener) {
       parts.push(el('div', { class: 'card hero' }, el('span', { class: 'tag' }, 'Suggested 5-minute opener'), el('h2', {}, r.opener.title),
@@ -3310,12 +3536,37 @@ function coach() {
       parts.push(el('div', { class: 'card', id: 'idle' }, el('h2', {}, 'No activity yet (' + idle.length + ')'),
         el('p', {}, idle.some(function (s) { return s.name; }) ? idle.map(who).join(', ') + '.' : 'Students ' + idle.map(function (s) { return s.n; }).join(', ') + '.'), el('p', { class: 'muted' }, 'Send them a reminder.')));
     }
+    if (r.audios && r.audios.length) {
+      var QUICK = ['Great job!', 'Good. Watch the verb.', 'Record it again, please.'];
+      var audioHead = el('h2', { id: 'audiohead' }, '');
+      var audioCount = function () { audioHead.textContent = 'Audios (' + r.audios.filter(function (a) { return !a.heard; }).length + ' to listen)'; };
+      audioCount();
+      parts.push(el('div', { class: 'card', id: 'audiocard' }, audioHead,
+        el('p', { class: 'muted' }, 'Listen, then send a short note. The student sees “Your teacher listened” and your note.'),
+        r.audios.slice(0, 12).map(function (a, i) {
+          var box = el('div', { class: 'aud', id: 'aud' + i }), state = el('p', { class: 'muted aud-state' }, a.heard ? ('Listened ✓' + (a.note ? ' · ' + a.note : '')) : 'Not listened yet');
+          function save(note) {
+            state.textContent = 'Saving…';
+            call('audioNote', S.num, S.pin, a.row, note).then(function () { a.heard = true; a.note = note; state.textContent = 'Listened ✓' + (note ? ' · ' + note : ''); tools.style.display = 'none'; audioCount(); },
+              function (e) { state.textContent = 'It was not saved. Try again.'; });
+          }
+          var inp = el('input', { type: 'text', maxlength: '120', placeholder: 'Your note (optional)', 'aria-label': 'Note for the student' });
+          var tools = el('div', { class: 'aud-tools', style: a.heard ? 'display:none' : '' },
+            el('div', { class: 'aud-quick' }, QUICK.map(function (t, k) { return el('button', { class: 'small', id: 'aq' + i + '_' + k, onclick: function () { save(t); } }, t); })),
+            el('div', { class: 'row' }, el('div', { class: 'grow' }, inp), el('button', { class: 'small', id: 'asave' + i, onclick: function () { save(inp.value.trim()); } }, 'Save')));
+          add(box, [el('p', {}, el('b', {}, (a.name || 'Student ' + a.n) + ' · ' + a.m), ' · ' + (a.via === 'whatsapp' ? 'sent by WhatsApp' : a.secs + ' s') + (a.at ? ' · ' + a.at : '')),
+            a.url ? el('a', { class: 'btn small', href: a.url, target: '_blank', rel: 'noopener' }, 'Listen ↗') : null, state, tools]);
+          return box;
+        })));
+    }
     r.students.filter(function (s) { return s.answers > 0; }).forEach(function (s) {
       var bits = [];
       if (s.score !== null) bits.push('Practice score ' + s.score);
       bits.push(s.answers + (s.answers === 1 ? ' answer' : ' answers'), s.minutes + ' min', s.km + ' km');
       if (s.toGrade) bits.push(s.toGrade + (s.toGrade === 1 ? ' audio to grade' : ' audios to grade'));
       if (s.pron !== null && s.pron !== undefined) bits.push('pronunciation ' + s.pron + ' (' + s.pronN + ')');
+      if (s.help) bits.push('help asked ' + s.help + (s.help === 1 ? ' time' : ' times'));
+      if (s.names) bits.push('name for pronoun ' + s.names + (s.names === 1 ? ' time' : ' times'));
       parts.push(el('div', { class: 'card' },
         el('div', { class: 'top' }, el('h2', {}, who(s)), s.light ? el('span', { class: 'tag light' + s.light }, s.light) : null),
         el('p', {}, s.focus),
@@ -3324,6 +3575,7 @@ function coach() {
         el('p', { class: 'muted' }, bits.join(' \u00b7 ') + (s.last ? ' \u00b7 last: ' + s.last : ''))));
     });
     show.apply(null, parts);
+    NAV.on('panel');
   }, function (e) { toast(e.message || 'Something went wrong.'); home(); });
 }
 /*GAMES-END*/
@@ -3616,7 +3868,8 @@ var FX = (function () {
   function gy() { return ctxOf().ground || (H() - 34); }
   function small() { return !!ctxOf().small; }
   function macPos() { var m = ctxOf().mac; if (!m) return { x: 70, y: H() - 90 }; var a = m.getBoundingClientRect(), b = root.getBoundingClientRect(); return { x: a.left - b.left + a.width * 0.55, y: a.top - b.top + a.height * 0.3 }; }
-  function bubble(t, ms) { var c = ctxOf(); if (c.say) c.say(t, ms); }
+  var canRetry = true;
+  function bubble(t, ms) { var c = ctxOf(); if (!canRetry) t = String(t).replace(/ ?(Try again[.!]?|One more time\.|You can do it\.)$/, ' Keep going.'); if (c.say) c.say(t, ms); }
 
   /* ---- right answers ---- */
   var WORDS = ['BOOM!', 'YES!', 'NAILED IT!', 'PERFECT!', 'CORRECT!', 'THAT IS IT!', 'WOW!', 'EXACTLY!'];
@@ -3746,7 +3999,7 @@ var FX = (function () {
   }
   function list() { return { ok: OK, no: NO }; }
   function seenCount() { var n = 0; for (var k in seen) n++; return n; }
-  return { init: init, right: right, wrong: wrong, play: play, streak: streak, fire: fire, list: list, word: word, plate: plate, dots: dots, feathers: feathers, say: say, seenCount: seenCount, total: OK.length + NO.length, el: el, anim: anim, gone: gone, later: later };
+  return { retry: function (b) { canRetry = !!b; }, init: init, right: right, wrong: wrong, play: play, streak: streak, fire: fire, list: list, word: word, plate: plate, dots: dots, feathers: feathers, say: say, seenCount: seenCount, total: OK.length + NO.length, el: el, anim: anim, gone: gone, later: later };
 })();
 
 /* How the look joins the page. Nothing here changes what the page asks, scores or saves.
@@ -3825,6 +4078,7 @@ var LOOK = (function () {
   document.addEventListener('pointerdown', function () { SND.unlock(); }, true);   // browsers allow sound only after a first touch
 
   /* a reaction for every scored answer */
+  var RETRY = { warmup: 1, listen: 1, attack: 1, interaction: 1, extra: 1, MY: 1, QB: 1, FIX: 1, TM: 1 };
   var FAST = { ATK: 1, LC: 1, ED: 1, VM: 1 }, EDGE = { feathers: 1, km: 1, driveby: 1, turbo: 1, shades: 1, baleada: 1 };
   function buzz(p) { if (navigator.vibrate) { try { navigator.vibrate(p); } catch (e) {} } }   // Android only; iPhone has no vibration for pages
   function answered(item, step, n, ok) {
@@ -3845,6 +4099,7 @@ var LOOK = (function () {
     lastAt = t;
     if (ok && combo === 5) { FX.streak(5); try { RIDE.note('streak5'); } catch (e5) {} return; }
     if (ok && combo === 10) { FX.streak(10); try { RIDE.note('streak10'); } catch (e10) {} clearTimeout(fireT); fireT = setTimeout(function () { FX.fire(false); }, 5000); return; }
+    FX.retry(n === 1 && !!RETRY[step]);         // "Try again" only where the question really gives a second try
     if (ok) FX.right(function (r) { return (!fast || EDGE[r.id]) && (got > 0 || r.id !== 'km'); }); else FX.wrong();
     (window.__rtiFxLog = window.__rtiFxLog || []).push([step, n, ok, window.__rtiFx]);   // for the tests, like __rtiItem
     if (window.__rtiFxLog.length > 600) window.__rtiFxLog.shift();
@@ -3985,13 +4240,14 @@ var ROAD = (function () {
     })(i);
     g += ART.SC.tree(60, H - 60, 0.8) + ART.SC.palm(330, H - 40, 0.8) + ART.SC.kmpost(150, H - 44, 1.25, '0') + '</g>';
     g += '<path class="road-edge" d="' + d + '"/><path class="road rd-path" d="' + d + '"/><path class="road-line" d="' + d + '"/><path class="road-done rd-done" d="' + d + '"/>';
-    g += '<g class="rd-tiles"></g><g class="rd-stops"></g><g class="rd-puffs"></g>';
+    g += '<g class="rd-tiles"></g><g class="rd-puffs"></g>';
     g += '<g class="start-sign" transform="translate(238 ' + (H - 74) + ')"><rect x="-30" y="-11" width="60" height="22" rx="4"/><text y="4">START</text></g>';
-    g += '<g class="rd-veh"><g class="flip"><g class="bob rd-vehin"></g></g></g>';
     fh = '<g class="fog rd-fog"><g class="fog-in"><path class="f2" d="' + scallop(15, 17, 24) + '"/><path class="f1" d="' + scallop(0, 0, 31) + '"/>';
     for (i = 0; i < 44; i++) { var fx0 = -10 + fr() * 330, fy0 = -30 - i * 44 - fr() * 26, fw = 16 + fr() * 12; fh += '<path class="f3" d="M' + fx0.toFixed(0) + ' ' + fy0.toFixed(0) + ' a' + fw.toFixed(0) + ' ' + (fw * 0.8).toFixed(0) + ' 0 0 0 ' + (fw * 2).toFixed(0) + ' 0 a' + (fw + 5).toFixed(0) + ' ' + (fw * 0.9).toFixed(0) + ' 0 0 0 ' + (fw * 2 + 10).toFixed(0) + ' 0"/>'; }
-    for (i = 0; i < 18; i++) { var qx = 40 + fr() * 310, qy = -52 - i * 104 - fr() * 50; fh += '<text class="fq" transform="translate(' + qx.toFixed(0) + ' ' + qy.toFixed(0) + ') rotate(' + (fr() * 36 - 18).toFixed(0) + ')">?</text>'; }
+    for (i = 0; i < 18; i++) { fr(); fr(); fr(); }      // the question marks of the old fog are gone; the numbers keep the same clouds as before
     g += fh + '</g></g>';
+    /* the stops and the vehicle go over the thin clouds: every stop of the road can be read from the first day (decision D-45) */
+    g += '<g class="rd-stops"></g><g class="rd-veh"><g class="flip"><g class="bob rd-vehin"></g></g></g>';
     g += '<g class="arch" transform="translate(195 96)"><rect class="post" x="-62" y="-52" width="9" height="70" rx="2"/><rect class="post" x="53" y="-52" width="9" height="70" rx="2"/><rect class="ban" x="-70" y="-78" width="140" height="32" rx="5"/>';
     for (k = 0; k < 14; k++) g += '<rect class="chk" x="' + (-70 + k * 10) + '" y="' + (k % 2 ? -46 : -41) + '" width="10" height="5"/>';
     return g + '<text y="-56">EXAM DAY</text><text class="when" y="-24">Saturday, Jan 9</text></g>';
@@ -4096,16 +4352,39 @@ var ROAD = (function () {
     if (st.pos === st.next) return hi + ' Next stop: ' + PLACES[st.next] + '.';
     return hi + ' ' + st.left + (st.left === 1 ? ' step' : ' steps') + ' to ' + PLACES[st.next] + '.';
   }
+  /* On a phone the home is one screen: the window of the road takes the room that the other pieces leave, between 120 and 330 px.
+     On a computer the window is the left column and its height comes from the styles. */
+  function room(app) {          // the pixels between the last piece of the home and the bar; null where the question does not apply
+    var nav = document.getElementById('nav'), kids = app.children, bottom = 0, i, r;
+    if (window.innerWidth >= 960 || !nav || nav.style.display === 'none') return null;
+    for (i = 0; i < kids.length; i++) { r = kids[i].getBoundingClientRect(); if (r.height > 0) bottom = Math.max(bottom, r.bottom); }
+    return nav.getBoundingClientRect().top - 10 - bottom;
+  }
+  function fit(win, app) {
+    try {
+      var free = room(app);
+      if (free !== null) win.style.height = Math.max(120, Math.min(330, Math.round(win.clientHeight + free))) + 'px';
+    } catch (e) {}
+  }
+  /* true when the home of a phone no longer fits its screen and another height of the window would fix it */
+  function misfit() {
+    try {
+      var win = document.getElementById('roadwin'), app = document.getElementById('app'), free = win && app ? room(app) : null;
+      if (free === null) return false;
+      return (free < -2 && win.clientHeight > 120) || (free > 24 && win.clientHeight < 330);
+    } catch (e) { return false; }
+  }
   /* called after the page draws its home: puts the window at the top and moves the vehicle from where it was */
   function home() {
     var app = document.getElementById('app'), old = document.getElementById('roadwin');
     if (old && old.parentNode) old.parentNode.removeChild(old);
-    if (LOOK.skin() === 'classic' || !app || !document.getElementById('foot') || !(S.missions || []).length) return;
+    if (LOOK.skin() === 'classic' || !app || !document.getElementById('homescr') || !(S.missions || []).length) return;
     var win = document.createElement('div'), st = status(), svg, vh, to, from, say;
     win.id = 'roadwin'; win.className = 'rd-win';
     win.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true"></svg><div class="rd-say" aria-hidden="true"></div><button type="button" class="small rd-all" id="roadall">See the whole road</button>' +
       '<button type="button" class="small rd-me" id="myride">My ride</button>';
     app.insertBefore(win, app.children[2] || null);
+    fit(win, app);
     svg = win.firstChild; say = win.querySelector('.rd-say');
     if (!geo) mount(svg, st);                                   // the first time, to measure the road
     vh = Math.max(200, win.clientHeight / Math.max(0.5, win.clientWidth / W));
@@ -4121,6 +4400,11 @@ var ROAD = (function () {
     sayFree = Math.max(sayFree, Date.now() + (first ? 500 : 350) + Math.max(650, Math.min(2800, Math.abs(to - from) * 15)) + 200 + (first ? 3950 : 0));
     last = { pos: st.pos, len: to };
     win.querySelector('#roadall').onclick = function () { SND.play('tap'); full(st); };
+    win.addEventListener('click', function (e) {            // a tap on a stop opens its mission
+      var t = e.target;
+      while (t && t !== win && !(t.getAttribute && /(^| )stop( |$)/.test(t.getAttribute('class') || ''))) t = t.parentNode;
+      if (t && t !== win) { SND.play('tap'); missionSheet(Number(t.getAttribute('data-i'))); }
+    });
     win.querySelector('#myride').onclick = function () { SND.play('tap'); RIDE.open(); };
     var bubble = sayNow;
     setTimeout(function () {
@@ -4149,11 +4433,7 @@ var ROAD = (function () {
     p = place(svg, lenOf(st.pos)); paintAt(svg, st, lenOf(st.pos), false);
     box.scrollTop = Math.max(0, p.y * (box.clientWidth / W) - box.clientHeight * 0.6);
     Array.prototype.forEach.call(svg.querySelectorAll('.stop'), function (s) {
-      s.addEventListener('click', function () {
-        var i = Number(s.getAttribute('data-i')), m = (S.missions || [])[i]; if (!m) return;
-        var done = peek(m.id).st === 'done';
-        toast('Stop ' + (i + 1) + ' of 15 \u00b7 ' + PLACES[i] + ' \u00b7 ' + m.title + ' \u00b7 ' + (done ? 'Done' : (m.open ? 'Open' : 'Opens ' + niceDate(m.date))));
-      });
+      s.addEventListener('click', function () { SND.play('tap'); missionSheet(Number(s.getAttribute('data-i'))); });
     });
     box.querySelector('#roadclose').onclick = function () { if (box.parentNode) box.parentNode.removeChild(box); };
   }
@@ -4184,12 +4464,23 @@ var ROAD = (function () {
   }
   function squares() { var n = 0; if (geo) geo.tiles.forEach(function (t) { if (t.q) n++; }); return n || 13; }      // surprise squares of the whole road
   return { home: home, rideSvg: rideSvg, rideOf: rideOf, rideKey: rideKey, layers: layers, stickers: stickers, forget: forget, PLACES: PLACES, myCrown: myCrown, speak: speak, crowned: crowned,
-    RIDES: RIDES, PAINT_KM: PAINT_KM, DEC_NAME: DEC_NAME, status: status, squares: squares };
+    RIDES: RIDES, PAINT_KM: PAINT_KM, DEC_NAME: DEC_NAME, status: status, squares: squares, misfit: misfit };
 })();
 
 /* the home shows the road; signing out forgets where the vehicle was */
-var homePage = home;
-home = function () { homePage(); try { ROAD.home(); LOOK.news(); } catch (e) {} };
+var homePage = home, FONT_FIT = false;
+home = function () {
+  homePage(); try { ROAD.home(); LOOK.news(); } catch (e) {}
+  /* the first home of a visit can be drawn before the letters of the style arrive; when they do, the heights change, so the home is fitted once more */
+  try {
+    if (!FONT_FIT && document.fonts && document.fonts.ready && document.fonts.status === 'loading') {
+      FONT_FIT = true;
+      document.fonts.ready.then(function () {
+        if (document.getElementById('homescr') && !document.getElementById('msheet') && !document.getElementById('roadfull') && ROAD.misfit()) home();
+      });
+    }
+  } catch (e) {}
+};
 var loginPage = loginScreen;
 loginScreen = function (msg) { ROAD.forget(); var f = document.getElementById('roadfull'); if (f && f.parentNode) f.parentNode.removeChild(f); loginPage(msg); };
 /*LOOK-END*/
@@ -4313,10 +4604,10 @@ var RIDE = (function () {
     /* passport: a stamp of every stop that the student reached; the stops after the fog stay secret */
     var got = reached(), cells = [];
     for (k = 0; k < 15; k++) {
-      var has = got.indexOf(k) >= 0, m = ms[k], stt = m ? peek(m.id) : {}, known = has || k === st.next;
+      var has = got.indexOf(k) >= 0, m = ms[k], stt = m ? peek(m.id) : {};
       s = el('div', { class: 'mr-stamp' + (has ? '' : ' lock') });
       s.innerHTML = stamp(k, has);
-      add(s, [el('b', {}, known ? ROAD.PLACES[k] : 'Stop ' + (k + 1)), el('small', {}, has ? (stt.at ? mdShort(stt.at) : 'Done') : (k === st.next ? 'Next stop' : ''))]);
+      add(s, [el('b', {}, ROAD.PLACES[k]), el('small', {}, has ? (stt.at ? mdShort(stt.at) : 'Done') : (k === st.next ? 'Next stop' : (m && m.date ? mdShort(m.date) : '')))]);
       cells.push(s);
     }
     parts.push(el('div', { class: 'card', id: 'passport' }, el('h2', {}, 'Passport \u00b7 ' + got.length + ' of 15'),
@@ -4334,6 +4625,7 @@ var RIDE = (function () {
     parts.push(el('div', { class: 'card', id: 'reactions' }, el('h2', { id: 'fxcount' }, 'Reactions \u00b7 ' + seenN + ' of ' + fxTotal()),
       el('p', { class: 'muted' }, 'Tap one to see it again. Two are rare and one is legendary.'), groups));
     show.apply(null, parts);
+    NAV.on('me');
   }
 
   /* ---- the card to share: a picture made on this phone ---- */
@@ -4477,6 +4769,751 @@ var RIDE = (function () {
 })();
 /*RIDE-END*/
 
+/*ASK-START*/
+/* ------------------------------------------------------------------------------------------------------------------
+   The question card (version 1.0): the parts of a question each get their own look, every WH question has its icon,
+   a typo in a name is forgiven, the student can ask for help, and a right answer with a name is repeated with the pronoun.
+   Decisions D-35 to D-40 of the teacher. Nothing here is saved, except the events that the page already logs.
+   ------------------------------------------------------------------------------------------------------------------ */
+var ASK = (function () {
+  /* ---- icons: one drawing for each WH question, and the small icons of the page ---- */
+  function svg(body) { return '<svg class="mi" viewBox="0 0 48 48" aria-hidden="true">' + body + '</svg>'; }
+  var GEAR = (function () {
+    var p = [], i, a0, a1, r;
+    for (i = 0; i < 16; i++) { a0 = (i - 0.25) * Math.PI / 8; a1 = (i + 0.25) * Math.PI / 8; r = i % 2 ? 13 : 18; p.push((24 + r * Math.cos(a0)).toFixed(1) + ' ' + (24 + r * Math.sin(a0)).toFixed(1)); p.push((24 + r * Math.cos(a1)).toFixed(1) + ' ' + (24 + r * Math.sin(a1)).toFixed(1)); }
+    return 'M' + p.join(' L') + ' Z';
+  })();
+  var IC = {
+    'WHAT': '<rect class="fy ol" x="7" y="10" width="34" height="30" rx="6"/><path class="mi-l" d="M18 21c0-6 12-6 12 0c0 5-6 4-6 9"/><circle class="fk" cx="24" cy="35" r="2.2"/>',
+    'WHERE': '<path class="fr ol" d="M24 44C14 31 10 25 10 19a14 14 0 0 1 28 0c0 6-4 12-14 25Z"/><circle class="fw ol" cx="24" cy="19" r="5.5"/>',
+    'WHO': '<path class="fbl ol" d="M7 43c0-11 8-16 17-16s17 5 17 16Z"/><circle class="fy ol" cx="24" cy="15" r="9"/>',
+    'WHEN': '<rect class="fw ol" x="7" y="10" width="34" height="32" rx="5"/><path class="fr ol" d="M7 15a5 5 0 0 1 5-5h24a5 5 0 0 1 5 5v6H7Z"/><path class="mi-l" d="M16 5v9M32 5v9"/><rect class="fk" x="13" y="26" width="6" height="5" rx="1"/><rect class="fk" x="21" y="26" width="6" height="5" rx="1"/><rect class="fr" x="29" y="26" width="6" height="5" rx="1"/><rect class="fk" x="13" y="34" width="6" height="5" rx="1"/><rect class="fk" x="21" y="34" width="6" height="5" rx="1"/>',
+    'WHAT TIME': '<path class="mi-l" d="M12 7l-6 5M36 7l6 5"/><circle class="fs ol" cx="24" cy="26" r="17"/><circle class="fw" cx="24" cy="26" r="12"/><path class="mi-l" d="M24 17v9l7 5"/>',
+    'WHY': '<path class="mi-l" style="stroke-width:2.6" d="M4 8l5 3M44 8l-5 3M2 21h5M46 21h-5"/><path class="fy ol" d="M24 5a14 14 0 0 0-9 25c2 2 3 4 3 6h12c0-2 1-4 3-6a14 14 0 0 0-9-25Z"/><rect class="fc ol" x="18" y="36" width="12" height="8" rx="2.5"/><path class="mi-l" style="stroke-width:2.4" d="M20 30v-7l4 4 4-4v7"/>',
+    'HOW': '<path class="fo ol" d="' + GEAR + '"/><circle class="fw ol" cx="24" cy="24" r="6"/>',
+    'HOW MANY': '<rect class="fbl ol" x="4" y="24" width="12" height="18" rx="3"/><rect class="fy ol" x="18" y="15" width="12" height="27" rx="3"/><rect class="fr ol" x="32" y="6" width="12" height="36" rx="3"/>',
+    'HOW MUCH': '<path class="fg ol" d="M5 23L22 6h16a5 5 0 0 1 5 5v16L26 44a3 3 0 0 1-4 0L5 27a3 3 0 0 1 0-4Z"/><circle class="fw ol" cx="35" cy="14" r="3.5"/><path class="mi-l" style="stroke:#fff;stroke-width:3.6" d="M16 20v12h9"/>',
+    'HOW OFTEN': '<path class="mi-l" style="stroke-width:5;stroke:var(--c-blu)" d="M39 21A15.5 15.5 0 0 0 11 15"/><path class="fbl ol" d="M5 7l2 13 12-5Z"/><path class="mi-l" style="stroke-width:5;stroke:var(--c-red)" d="M9 27a15.5 15.5 0 0 0 28 6"/><path class="fr ol" d="M43 41l-2-13-12 5Z"/>',
+    'HOW LONG': '<path class="fw ol" d="M12 6h24v7c0 6-8 8-8 11s8 5 8 11v7H12v-7c0-6 8-8 8-11s-8-5-8-11Z"/><path class="fy" d="M16 39c2-5 5-6 8-6s6 1 8 6Z"/><path class="fy" d="M17 13h14c-1 4-5 5-7 7c-2-2-6-3-7-7Z"/><path class="mi-l" d="M9 6h30M9 42h30"/>',
+    'WHICH': '<rect class="fw ol" x="4" y="10" width="18" height="28" rx="5"/><rect class="fg ol" x="26" y="10" width="18" height="28" rx="5"/><path class="mi-l" style="stroke:#fff;stroke-width:4" d="M30 25l4 4 6-9"/><path class="mi-l" d="M9 20h8M9 27h8"/>',
+    'WHOSE': '<rect class="fy ol" x="5" y="12" width="38" height="26" rx="6"/><circle class="fw ol" cx="16" cy="22" r="4.5"/><path class="fw ol" d="M9 35c0-5 3-7 7-7s7 2 7 7Z"/><path class="mi-l" d="M28 21h10M28 28h10"/>',
+    mic: '<rect class="fr ol" x="17" y="4" width="14" height="24" rx="7"/><path class="mi-l" d="M10 22a14 14 0 0 0 28 0M24 36v7M16 44h16"/>',
+    speaker: '<path class="fy ol" d="M6 18h9l11-9v30l-11-9H6Z"/><path class="mi-l" d="M32 17a9 9 0 0 1 0 14M37 11a17 17 0 0 1 0 26"/>',
+    play: '<circle class="fbl ol" cx="24" cy="24" r="19"/><path class="fw" d="M19 14l16 10-16 10Z"/>',
+    stop: '<rect class="fk" x="11" y="11" width="26" height="26" rx="5"/>',
+    ear: '<path class="fy ol" d="M12 20a13 13 0 0 1 26 0c0 8-7 9-8 15c-1 5-4 8-8 8c-4 0-7-3-7-7"/><path class="mi-l" d="M19 22a6 6 0 0 1 12 0c0 4-5 4-5 9"/>',
+    send: '<path class="fs ol" d="M4 22L44 5l-9 38-12-13Z"/><path class="mi-l" d="M44 5L23 30v11l6-7"/>',
+    help: '<circle class="fr ol" cx="24" cy="24" r="19"/><circle class="fw ol" cx="24" cy="24" r="8"/><path class="mi-l" style="stroke:#fff;stroke-width:6;stroke-linecap:butt" d="M24 5v11M24 32v11M5 24h11M32 24h11"/>',
+    turtle: '<ellipse class="fg ol" cx="22" cy="26" rx="15" ry="11"/><circle class="fg2 ol" cx="39" cy="22" r="6"/><circle class="fk" cx="41" cy="21" r="1.4"/><path class="mi-l" d="M12 35v6M30 35v6M8 28l-5 3"/><path class="mi-l" style="stroke-width:2" d="M14 22l8-5 8 5M14 30l8 4 8-4"/>',
+    home: '<path class="fy ol" d="M6 23L24 7l18 16v18a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2Z"/><rect class="fr ol" x="19" y="28" width="10" height="15" rx="1.5"/>',
+    train: '<rect class="fk" x="14" y="21" width="20" height="6" rx="2"/><rect class="fr ol" x="6" y="12" width="9" height="24" rx="3"/><rect class="fr ol" x="33" y="12" width="9" height="24" rx="3"/><rect class="fk" x="1" y="18" width="5" height="12" rx="2"/><rect class="fk" x="42" y="18" width="5" height="12" rx="2"/>',
+    trophy: '<path class="mi-l" d="M13 12H5c0 9 4 13 10 14M35 12h8c0 9-4 13-10 14"/><path class="fy ol" d="M12 6h24v12c0 9-5 14-12 14S12 27 12 18Z"/><path class="fy ol" d="M20 32h8v6h5v5H15v-5h5Z"/>',
+    me: '<path class="fbl ol" d="M7 43c0-11 8-16 17-16s17 5 17 16Z"/><circle class="fy ol" cx="24" cy="15" r="9"/>',
+    notebook: '<rect class="fw ol" x="9" y="5" width="30" height="38" rx="4"/><path class="mi-l" d="M16 15h16M16 23h16M16 31h9"/><path class="fr ol" d="M9 9h5v30H9Z"/>',
+    chart: '<rect class="fw ol" x="5" y="6" width="38" height="36" rx="5"/><rect class="fbl" x="12" y="24" width="6" height="12"/><rect class="fy" x="21" y="17" width="6" height="19"/><rect class="fr" x="30" y="11" width="6" height="25"/>',
+    star: '<path class="fy ol" d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2Z"/>',
+    check: '<circle class="fg ol" cx="24" cy="24" r="19"/><path class="mi-l" style="stroke:#fff;stroke-width:5" d="M14 25l7 7 13-15"/>',
+    clock: '<circle class="fw ol" cx="24" cy="24" r="18"/><path class="mi-l" d="M24 13v11l8 5"/>'
+  };
+  function icon(name, cls) { return IC[name] ? svg(IC[name]).replace('class="mi"', 'class="mi' + (cls ? ' ' + cls : '') + '"') : ''; }
+  function iconEl(name, cls) { var s = document.createElement('span'); s.className = 'mi-w'; s.innerHTML = icon(name, cls); return s.firstChild || s; }
+
+  /* ---- the parts of a question ---- */
+  var TASK = /^(Ask|Answer|Complete|Change|Choose|Put|Write|Say|Make|Use|Correct|Fix|Tell|Listen|Build|Now|Tap)\b/;
+  var WHRE = /^(What time|What kind of|How often|How many|How much|How long|How old|What|Where|When|Whose|Who|Which|Why|How)\b/i;
+  function whKey(s) {
+    var m = WHRE.exec(String(s || '').trim()); if (!m) return '';
+    var k = m[1].toUpperCase(); return IC[k] ? k : (k === 'WHAT KIND OF' ? 'WHAT' : (k === 'HOW OLD' ? 'HOW' : ''));
+  }
+  function parse(text) {
+    var lines = String(text || '').split('\n').filter(function (l) { return l.trim() !== ''; }), out = [], i, m, a;
+    if (lines.length < 2) return [{ k: 'main', t: lines[0] || '' }];
+    lines.forEach(function (l) {
+      if ((m = /^Q:\s*(.+)$/.exec(l))) {
+        a = /^(.*?\?)\s*Answer:\s*(.+)$/.exec(m[1]);
+        out.push({ k: 'q', chip: 'QUESTION', t: a ? a[1] : m[1] });
+        if (a) out.push({ k: 'start', chip: 'START WITH', t: a[2] });
+      } else if (TASK.test(l)) {
+        if (out.length && out[out.length - 1].k === 'task') out[out.length - 1].t += '\n' + l; else out.push({ k: 'task', chip: 'YOUR TASK', t: l });
+      } else if ((m = /^([A-Z][A-Za-z' ]{0,24}):\s+(.+)$/.exec(l))) out.push({ k: 'ctx', chip: m[1].toUpperCase(), t: m[2] });
+      else out.push({ k: 'main', t: l });
+    });
+    /* a plain line before the question or the task is what the student already knows */
+    for (i = 0; i < out.length - 1; i++) if (out[i].k === 'main' && out.slice(i + 1).some(function (x) { return x.k === 'q' || x.k === 'task'; })) { out[i].k = 'ctx'; out[i].chip = 'YOU KNOW'; }
+    return out;
+  }
+  function pill(text, o) {            // a key word in its own shape, with the icon of its WH question
+    var k = whKey(text), s = el('span', { class: 'wh' });
+    if (k && !(o && o.noicon)) s.appendChild(iconEl(k));
+    s.appendChild(document.createTextNode(text));
+    return s;
+  }
+  function rich(node, text, kind, o) {
+    var m, rest = text, re, last = 0;
+    if ((kind === 'q' || kind === 'main') && /\?\s*$/.test(text) && (m = WHRE.exec(text)) && whKey(text)) { node.appendChild(pill(m[1], o)); rest = text.slice(m[1].length); node.appendChild(document.createTextNode(rest)); return; }
+    if (kind === 'task' || (kind === 'main' && TASK.test(text))) {
+      re = /\b[A-Z]{2,}(?:(?: \.\.\.)? [A-Z]{2,})*\b/g;
+      while ((m = re.exec(text))) { node.appendChild(document.createTextNode(text.slice(last, m.index))); node.appendChild(pill(m[0], o)); last = m.index + m[0].length; }
+      node.appendChild(document.createTextNode(text.slice(last))); return;
+    }
+    node.appendChild(document.createTextNode(text));
+  }
+  /* The node of a prompt. o: { noicon } */
+  function q(text, o) {
+    var box = el('div', { class: 'q' });
+    o = o || { noicon: noIcons() };
+    parse(text).forEach(function (p) {
+      var line = el('p', { class: 'ql ' + p.k });
+      if (p.chip) { line.appendChild(el('span', { class: 'lb ' + p.k }, p.chip)); line.appendChild((p.k === 'q' || p.k === 'task') ? document.createElement('br') : document.createTextNode(' ')); }
+      rich(line, p.t, p.k, o);
+      box.appendChild(line);
+    });
+    return box;
+  }
+  function noIcons() { return !!(RUN && RUN.m && RUN.m.id === 'M15'); }       // the mock exam looks like the real exam: no icons
+
+  /* ---- names: a typo in a name is not a grammar mistake ---- */
+  var NAMES = ['marta', 'luis', 'ana', 'carlos', 'sofia', 'maria', 'jose', 'pedro', 'juan', 'rosa', 'elena', 'diego', 'laura', 'david', 'daniel', 'karla', 'mario', 'lucia', 'andrea', 'miguel', 'carmen', 'oscar', 'sara', 'pablo'];
+  var ALT = { martha: 'marta', marthe: 'marta', louis: 'luis', luiz: 'luis', lewis: 'luis', anna: 'ana', hanna: 'ana', hana: 'ana', karlos: 'carlos', charles: 'carlos', sophia: 'sofia', mary: 'maria', joseph: 'jose', peter: 'pedro', john: 'juan', rose: 'rosa', helena: 'elena', sarah: 'sara', carla: 'karla', oskar: 'oscar' };
+  function namesIn(text) {
+    var found = {};
+    (String(text || '').match(/[A-Z][a-z\u00e0-\u00ff]{2,}/g) || []).forEach(function (w) { var l = w.toLowerCase(); if (NAMES.indexOf(l) >= 0) found[l] = w; });
+    return found;
+  }
+  function variants(n) {
+    var v = {}, i;
+    for (i = 0; i < n.length; i++) v[n.slice(0, i + 1) + n.charAt(i) + n.slice(i + 1)] = 1;                           // a doubled letter
+    for (i = 0; i < n.length - 1; i++) v[n.slice(0, i) + n.charAt(i + 1) + n.charAt(i) + n.slice(i + 2)] = 1;          // two letters swapped
+    for (i = 0; i < n.length; i++) if (/[tc]/.test(n.charAt(i))) v[n.slice(0, i + 1) + 'h' + n.slice(i + 1)] = 1;      // an extra h
+    delete v[n];
+    return v;
+  }
+  function fixNames(val, promptText) {
+    var names = namesIn(promptText), keys = Object.keys(names), fixed = [];
+    if (!keys.length) return { val: val, fixed: fixed };
+    var out = String(val).replace(/[A-Za-z\u00e0-\u00ff]+/g, function (w) {
+      var l = w.toLowerCase(), hit = '';
+      if (names[l]) return w;
+      keys.forEach(function (n) { if (!hit && (ALT[l] === n || variants(n)[l])) hit = n; });
+      if (!hit) return w;
+      if (fixed.indexOf(names[hit]) < 0) fixed.push(names[hit]);
+      return names[hit];
+    });
+    return { val: out, fixed: fixed };
+  }
+
+  /* ---- what the student wrote, with the words that are different from the answer underlined ---- */
+  function wrote(val, show) {
+    var a = String(val).trim().split(/\s+/), b = norm(show).split(' '), an = a.map(function (w) { return norm(w); }), n = a.length, m = b.length, L = [], i, j, keep = {};
+    for (i = 0; i <= n; i++) { L.push([]); for (j = 0; j <= m; j++) L[i].push(0); }
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) L[i][j] = an[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    i = 0; j = 0;
+    while (i < n && j < m) { if (an[i] === b[j]) { keep[i] = 1; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+    var p = el('p', { class: 'wrote' }, 'You wrote: ');
+    a.forEach(function (w, k) { if (k) p.appendChild(document.createTextNode(' ')); p.appendChild(keep[k] ? document.createTextNode(w) : el('u', {}, w)); });
+    return p;
+  }
+
+  /* ---- the pronoun: "Marta is going to..." is right, and the practice is to say "She" ---- */
+  var PRON = { he: 1, she: 1, it: 1, they: 1, we: 1 };
+  function pronoun(val, show, promptText) {
+    var a = norm(val).split(' ')[0], b = norm(show).split(' ')[0];
+    if (!PRON[b] || a === b) return '';
+    return (namesIn(promptText)[a] || NAMES.indexOf(a) >= 0) ? b.charAt(0).toUpperCase() + b.slice(1) : '';
+  }
+
+  /* ---- help: the formula of the sentence, then an example with another verb ---- */
+  function tense(tag) {
+    var m = /^(FUT|PRP|PAST|PRS|PPF|PAP)(_|$)/.exec(String(tag || ''));
+    return m ? { tn: m[1], form: /_Q$/.test(tag) ? 'Q' : (/_NEG$/.test(tag) ? 'NEG' : 'AFF') } : null;
+  }
+  /* the whole right sentence of a question: the prompt with its gaps filled, or the model answer */
+  function full(prompt, show) {
+    var lines = String(prompt || '').split('\n'), gap = '', s = String(show || '');
+    lines.forEach(function (l) { if (l.indexOf('___') >= 0) gap = l; });
+    if (!gap) { var one = /^(.*?[.?!])(\s|$)/.exec(s); return one ? one[1] : s; }
+    gap = gap.replace(/^[A-Z][A-Za-z' ]{0,24}:\s+/, '').replace(/\s*\([^)]*\)/g, '');
+    var w = s.replace(/[.?!]+$/, '').split(/\s+/), n = (gap.match(/___/g) || []).length, i = 0;
+    if (n === w.length) return gap.replace(/___/g, function () { return w[i++]; });
+    return gap.replace('___', w.join(' ')).replace(/\s*___/g, '');
+  }
+  var AUX = { am: 1, is: 1, are: 1, was: 1, were: 1, 'do': 1, does: 1, did: 1, have: 1, has: 1 };
+  var ONE = { i: 1, you: 1, he: 1, she: 1, it: 1, we: 1, they: 1 }, TWO = { the: 1, my: 1, your: 1, his: 1, her: 1, our: 1, their: 1, a: 1, an: 1 };
+  function formula(tn, sentence) {
+    var isQ = /\?\s*$/.test(sentence), w = String(sentence).replace(/[.?!]+$/, '').split(/\s+/), out = [], i = 0, m, n, helper = '', subj = '';
+    function low(k) { return String(w[k] || '').toLowerCase().replace(/,$/, ''); }
+    function subject() { n = TWO[low(i)] ? 2 : 1; subj = w.slice(i, i + n).join(' '); out.push({ t: subj }); i += n; }
+    if (/^(yes|no)$/.test(low(0))) { out.push({ t: w[0] }); i = 1; }
+    if (isQ) {
+      m = WHRE.exec(w.slice(i).join(' '));
+      if (m) { n = m[1].split(' ').length; out.push({ t: w.slice(i, i + n).join(' '), k: 'wh' }); i += n; while (i < w.length && !AUX[low(i)]) { out.push({ t: w[i] }); i++; } }
+      if (AUX[low(i)]) { helper = low(i); out.push({ t: w[i] }); i++; }
+      if (i < w.length) subject();
+    } else {
+      if (i < w.length) subject();
+      while (i < w.length && (AUX[low(i)] || low(i) === 'not')) { if (AUX[low(i)]) helper = low(i); out.push({ t: w[i] }); i++; }
+    }
+    if (tn === 'FUT' && low(i) === 'going' && low(i + 1) === 'to') { out.push({ t: 'going to' }); i += 2; }
+    if (i < w.length) {
+      var third = !ONE[subj.toLowerCase()] || /^(he|she|it)$/i.test(subj);
+      out.push({ k: 'v', t: tn === 'FUT' ? 'verb' : ((tn === 'PRP' || tn === 'PAP') ? 'verb + ing' : (tn === 'PPF' ? 'past participle' : (tn === 'PAST' ? (helper === 'did' ? 'verb' : 'verb in past') : ((helper === 'do' || helper === 'does') ? 'verb' : (third ? 'verb + s' : 'verb'))))) });
+      i++;
+    }
+    if (i < w.length) out.push({ t: '\u2026' });
+    if (isQ) out.push({ t: '?' });
+    return out;
+  }
+  /* an example with another verb: what somebody asks and the answer, or a sentence and its question */
+  function example(tn, form, sentence) {
+    var low = ' ' + norm(sentence) + ' ', first = /^(yes |no )?(i|you|we)\b/.test(norm(sentence)) || / (you|your) /.test(low), c = null, k, S = ENG.SUBJ;
+    function by(name) { return S.filter(function (x) { return x.s === name; })[0]; }
+    function used(v) { return [v.base, v.s3, v.past, v.pp, v.ing].some(function (x) { return low.indexOf(' ' + x + ' ') >= 0; }); }
+    for (k = 0; k < 12 && !c; k++) c = ENG.context({ tn: tn, form: 'WH', filter: function (v) { return !used(v); } });
+    if (!c) c = ENG.context({ tn: tn, form: 'WH' });
+    if (!c) return null;
+    var who = first ? by('I') : by(Math.random() < 0.5 ? 'He' : 'She'), ask = first ? by('You') : who;
+    function say(f, sj) { return ENG.sentence(ENG.parts(tn, f, c.v, sj, c.comp, c.time), f === 'WH' || f === 'YN'); }
+    if (form === 'NEG') { var neg = say('NEG', who); return { a: say('YN', ask), b: 'No, ' + (who.s === 'I' ? neg : neg.charAt(0).toLowerCase() + neg.slice(1)) }; }
+    if (form === 'Q') return { a: say('AFF', who), b: say('WH', ask), ask: true };
+    return { a: say('WH', ask), b: say('AFF', who) };
+  }
+  /* The help of one question. o: { tn, form, sentence }. Returns null when there is nothing useful to show. */
+  function help(o) {
+    if (!o || !o.tn || !o.sentence) return null;
+    var f = formula(o.tn, o.sentence);
+    if (!f.some(function (x) { return x.k === 'v'; })) return null;
+    return { formula: f, example: example(o.tn, o.form || 'AFF', o.sentence) };
+  }
+  /* The button and the two boxes. onUse(n) is called at each tap (1, then 2). */
+  function helpUI(h, onUse) {
+    var n = 0, box = el('div', { class: 'hp-wrap' }), note = el('p', { class: 'hp-note', style: 'display:none' }, 'With help, this question gives 0 km.');
+    var btn = el('button', { class: 'helpbtn', id: 'helpbtn', type: 'button', onclick: function () {
+      if (btn.disabled) return;
+      n++;
+      if (n === 1) {
+        var row = el('div', { class: 'hp-f' });
+        h.formula.forEach(function (x) { row.appendChild(el('span', { class: x.k === 'v' ? 'v' : (x.k === 'wh' ? 'w' : '') }, x.t)); });
+        box.appendChild(el('div', { class: 'hp', id: 'help1' }, el('b', {}, 'HELP 1 \u00b7 FORMULA'), row));
+      } else {
+        box.appendChild(el('div', { class: 'hp e', id: 'help2' }, el('b', {}, 'HELP 2 \u00b7 EXAMPLE'), el('span', {}, h.example.a), el('br'), el('strong', {}, h.example.b)));
+      }
+      var over = n >= 2 || !h.example;
+      if (over) btn.disabled = true;
+      label.textContent = over ? ('Help ' + n + '/' + n) : 'Help 1/2';
+      note.style.display = '';
+      if (onUse) onUse(n);
+    } });
+    var label = el('span', {}, 'Help');
+    btn.appendChild(iconEl('help')); btn.appendChild(label);
+    return { btn: btn, box: box, note: note, used: function () { return n; } };
+  }
+  /* May this question offer help? Only practice, only missions of phases 1 and 2 and games without a clock. */
+  var HELP_STEPS = { warmup: 1, attack: 1, interaction: 1, extra: 1, MY: 1, QB: 1, FIX: 1, TM: 1 };
+  function helpOk(mode, step, missionId, tag) {
+    if (mode !== 'practice' || !HELP_STEPS[step] || /^LISTEN_/.test(String(tag || ''))) return false;
+    if (missionId) { var ph = phaseOfMission(missionId); return ph === 1 || ph === 2; }
+    return true;
+  }
+  return { icon: icon, iconEl: iconEl, q: q, pill: pill, whKey: whKey, parse: parse, noIcons: noIcons, fixNames: fixNames, wrote: wrote, pronoun: pronoun,
+    tense: tense, full: full, formula: formula, example: example, help: help, helpUI: helpUI, helpOk: helpOk, NAMES: NAMES };
+})();
+/*ASK-END*/
+
+/*TALK-START*/
+/* ------------------------------------------------------------------------------------------------------------------
+   The audio step of a mission (version 1.0, decisions D-42 and D-43).
+   1 Listen and answer: the examiner questions, out loud. Nothing of this part is recorded or sent:
+     "Answer" uses the speech recognition of the browser (the same as "Say it") to show what it heard and to check the
+     structure of the tense; "Hear myself" records on the phone and plays it back; "Exam mode" asks the five in a row.
+   2 Record your audio: the only recording that goes to the teacher. Sending it gives 5 km, once for each mission.
+   ------------------------------------------------------------------------------------------------------------------ */
+var TALK = (function () {
+  function SRC() { return window.SpeechRecognition || window.webkitSpeechRecognition; }
+  function canHear() { return !!SRC() && MIC_OK; }
+  function canRec() { return !!(Rec.supported && MIC_OK); }
+  var AUDIO_KM = 5;
+
+  /* ---- from a question: how the answer starts, and the structure that the answer needs ---- */
+  var PERSON = /(friend|mother|father|mom|dad|brother|sister|teacher|boss|wife|husband|son|daughter|neighbor|classmate|partner|doctor)$/;
+  var HE_SHE = { s: 'He / She', be: 'is', was: 'was', hv: 'has', t: 1 }, THEY = { s: 'They', be: 'are', was: 'were', hv: 'have', t: 0 };
+  function who(s) {
+    var l = String(s).toLowerCase(), m;
+    if (l === 'you') return { s: 'I', be: 'am', was: 'was', hv: 'have', t: 0 };
+    if (l === 'we') return { s: 'We', be: 'are', was: 'were', hv: 'have', t: 0 };
+    if (l === 'they') return THEY;
+    if (l === 'he' || l === 'she' || l === 'it') return { s: l.charAt(0).toUpperCase() + l.slice(1), be: 'is', was: 'was', hv: 'has', t: 1 };
+    if ((m = /^your (.+)$/.exec(l))) {            // your family -> My family; your friends -> My friends; your best friend -> He / She
+      if (/s$/.test(m[1]) && !/(boss|class)$/.test(m[1])) return { s: 'My ' + m[1], be: 'are', was: 'were', hv: 'have', t: 0 };
+      return PERSON.test(m[1]) ? HE_SHE : { s: 'My ' + m[1], be: 'is', was: 'was', hv: 'has', t: 1 };
+    }
+    if (/ and /.test(l) || /^the .*s$/.test(l)) return THEY;
+    return HE_SHE;
+  }
+  var PAST = null;
+  function pastRe() {
+    if (!PAST) PAST = new RegExp('\\b(' + ENG.VERBS.map(function (v) { return v.past; }).join('|') + "|was|were|did not \\w+|didn't \\w+|\\w+ed)\\b");
+    return PAST;
+  }
+  var SUBJ = "(you|he|she|it|we|they|your (?:(?:best|new|old|little|big|older|younger) )?[a-z]+|the [a-z]+|[A-Z][a-z]+(?: and [A-Z][a-z]+)?)";
+  function plan(q) {
+    var t = String(q).replace(/[?.!]/g, '').trim().replace(/^(Am|Is|Are|Was|Were|Have|Has|Did|Do|Does)\b/, function (x) { return x.toLowerCase(); }), m, w;
+    if ((m = new RegExp('\\b(?:am|is|are) ' + SUBJ + ' going to\\b').exec(t))) { w = who(m[1]); return { start: w.s + ' ' + w.be + ' going to \u2026', re: /\b(am|is|are|'m|'s|'re) (not )?(going to|gonna) \w+/, need: 'am / is / are + going to + verb' }; }
+    if ((m = new RegExp('\\b(?:am|is|are) ' + SUBJ + ' (?:\\w+ )?\\w+ing\\b').exec(t))) { w = who(m[1]); return { start: w.s + ' ' + w.be + ' \u2026ing', re: /\b(am|is|are|'m|'s|'re) (not )?\w+ing\b/, need: 'am / is / are + verb + ing' }; }
+    if ((m = new RegExp('\\b(?:was|were) ' + SUBJ + ' (?:\\w+ )?\\w+ing\\b').exec(t))) { w = who(m[1]); return { start: w.s + ' ' + w.was + ' \u2026ing', re: /\b(was|were) (not )?\w+ing\b/, need: 'was / were + verb + ing' }; }
+    if ((m = new RegExp('\\b(?:have|has) ' + SUBJ + '( ever)?\\b').exec(t))) {
+      w = who(m[1]);
+      var sj = w.s === 'I' ? 'I' : (w.s === 'He / She' ? 'he / she' : w.s.charAt(0).toLowerCase() + w.s.slice(1));
+      return { start: m[2] ? ('Yes, ' + sj + ' ' + w.hv + '. / No, ' + sj + ' ' + w.hv + ' not.') : (w.s + ' ' + w.hv + ' \u2026 (past participle)'),
+        re: /\b(have|has|'ve|haven't|hasn't)\b/, need: 'have / has + past participle' };
+    }
+    if ((m = new RegExp('\\bdid ' + SUBJ + '\\b').exec(t))) { w = who(m[1]); return { start: w.s + ' \u2026 (verb in past)', re: pastRe(), need: 'a verb in past' }; }
+    if ((m = new RegExp('\\b(?:do|does) ' + SUBJ + '\\b').exec(t))) { w = who(m[1]); return { start: w.s + ' \u2026' + (w.t ? ' (verb + s)' : ''), re: null, need: '' }; }
+    return { start: '', re: null, need: '' };
+  }
+  /* true or false when the page can judge the structure; null when it cannot */
+  function structure(q, heard) { var p = plan(q); return p.re && heard ? p.re.test(' ' + String(heard).toLowerCase() + ' ') : null; }
+
+  /* ---- listening with the recognition of the browser ---- */
+  function listen(ms, onDone) {
+    var R = SRC(), r = null, over = false, timer = null;
+    function end(t) { if (over) return; over = true; clearTimeout(timer); try { r.onresult = r.onerror = r.onend = null; r.stop(); } catch (e) {} onDone(t || ''); }
+    try {
+      r = new R(); r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1;
+      r.onresult = function (e) { end(e.results[0][0].transcript); };
+      r.onerror = function () { end(''); };
+      r.onend = function () { setTimeout(function () { end(''); }, 250); };
+      r.start(); timer = setTimeout(function () { end(''); }, ms);
+    } catch (e) { end(''); }
+    return { stop: function () { end(''); } };
+  }
+  function lab(icon, text, cls) { var s = el('span', { class: 'tk-lab' + (cls ? ' ' + cls : '') }); s.appendChild(ASK.iconEl(icon)); s.appendChild(document.createTextNode(text)); return s; }
+  function ibtn(icon, text, props) { var b = el('button', props); b.appendChild(ASK.iconEl(icon)); if (text) b.appendChild(el('span', {}, text)); return b; }
+  function verdict(node, q, heard) {
+    var ok = structure(q, heard), p = plan(q);
+    node.innerHTML = '';
+    if (!heard) { node.appendChild(document.createTextNode('I did not hear an answer. Try again, closer to the phone.')); node.className = 'tk-res'; return null; }
+    node.appendChild(el('span', {}, 'I heard: \u201c' + heard + '\u201d'));
+    if (ok !== null) node.appendChild(el('b', { class: ok ? 'ok' : 'no' }, ok ? ' \u2713 The structure is right.' : ' Check: ' + p.need + '.'));
+    node.className = 'tk-res ' + (ok === null ? '' : (ok ? 'ok' : 'no'));
+    return ok;
+  }
+
+  function play(item, ctx, mission) {
+    return new Promise(function (resolve) {
+      var d = item.d, qs = d.qs || [], take = null, sent = false, busy = null, noIcon = ASK.noIcons(), asked = false, t0 = Date.now();
+      function stopAll() { TTS.stop(); if (busy) { try { busy(); } catch (e) {} busy = null; } }
+
+      /* ---------- 1. listen and answer: the five rows, one open at a time ---------- */
+      var list = el('div', { class: 'tk-list' }), rows = [];
+      function openRow(n) {
+        if (rows[n] && !rows[n].classList.contains('open')) stopAll();
+        rows.forEach(function (r, j) { if (j === n) r.classList.add('open'); else if (TTS.ok) r.classList.remove('open'); });
+      }
+      qs.forEach(function (q, i) {
+        var k = noIcon ? '' : ASK.whKey(q), p = plan(q);
+        var text = el('p', { class: 'tk-text', style: TTS.ok ? 'display:none' : '' }, q);
+        var start = p.start ? el('p', { class: 'tk-start', style: TTS.ok ? 'display:none' : '' }, 'Start with: ', el('b', {}, p.start)) : null;
+        var res = el('div', { class: 'tk-res', 'aria-live': 'polite' }), player = el('div', { class: 'tk-player' }), mark = el('span', { class: 'tk-mark' });
+        function say(slow) { stopAll(); openRow(i); if (!TTS.say(q, { other: true, slow: slow })) reveal(); }
+        function reveal() { openRow(i); text.style.display = ''; if (start) start.style.display = ''; }
+        var sub = el('small', {}); if (k) sub.appendChild(ASK.iconEl(k)); sub.appendChild(document.createTextNode(k || 'YES or NO'));
+        var tools = el('div', { class: 'tk-tools' });
+        if (canHear()) {
+          var ab = ibtn('mic', 'Answer', { class: 'tk-sm', id: 'tans' + i, type: 'button', onclick: function () {
+            stopAll(); ab.disabled = true; res.className = 'tk-res'; res.textContent = 'Listening\u2026 answer now.';
+            var h = listen(9000, function (heard) {
+              busy = null; ab.disabled = false;
+              if (verdict(res, q, heard) !== false && heard && !mark.firstChild) mark.appendChild(ASK.iconEl('check'));      // only on this screen: nothing is saved
+            });
+            busy = h.stop;
+          } });
+          tools.appendChild(ab);
+        }
+        if (canRec()) {
+          var on = false, hb = ibtn('ear', 'Hear myself', { class: 'tk-sm', id: 'thear' + i, type: 'button', onclick: function () {
+            if (!on) {
+              stopAll(); player.innerHTML = '';
+              Rec.start().then(function () {
+                on = true; hb.lastChild.textContent = 'Stop'; hb.classList.add('rec');
+                busy = function () { if (on) { on = false; hb.lastChild.textContent = 'Hear myself'; hb.classList.remove('rec'); Rec.stop(); } };
+                setTimeout(function () { if (on) hb.click(); }, 20000);
+              }).catch(function () { MIC_OK = false; tools.style.display = 'none'; });
+            } else {
+              on = false; busy = null; hb.lastChild.textContent = 'Hear myself'; hb.classList.remove('rec');
+              Rec.stop().then(function (r) { if (!r) return; try { player.appendChild(el('audio', { controls: 'controls', src: URL.createObjectURL(r.blob) })); } catch (e) {} });
+            }
+          } });
+          tools.appendChild(hb);
+        }
+        var row = el('div', { class: 'tk-q' + (i === 0 || !TTS.ok ? ' open' : ''), id: 'tq' + i },
+          el('div', { class: 'tk-row' },
+            ibtn('play', '', { class: 'tk-round', id: 'tplay' + i, type: 'button', 'aria-label': 'Play question ' + (i + 1), onclick: function () { say(false); } }),
+            el('div', { class: 'tk-t', onclick: function () { openRow(i); } }, el('b', {}, 'Question ' + (i + 1), mark), sub),
+            TTS.ok ? ibtn('turtle', 'Slow', { class: 'tk-sm', id: 'tslow' + i, type: 'button', onclick: function () { say(true); } }) : null,
+            el('button', { class: 'link', id: 'tshow' + i, type: 'button', onclick: reveal }, 'Show')),
+          el('div', { class: 'tk-body' }, text, start, tools.childNodes.length ? tools : null, res, player));
+        rows.push(row); list.appendChild(row);
+      });
+      var examBox = el('div', { id: 'exambox', style: 'display:none' });
+      var examBtn = el('button', { class: 'tk-exam', id: 'exammode', type: 'button', onclick: exam });
+      examBtn.appendChild(ASK.iconEl('clock'));
+      examBtn.appendChild(el('span', {}, el('b', {}, 'Exam mode'), el('small', {}, qs.length + ' questions in a row \u00b7 10 seconds each')));
+      var card = el('div', { class: 'card tk' },
+        el('div', { class: 'tk-h' }, el('span', { class: 'tk-n' }, '1'), el('h2', {}, 'Listen and answer')),
+        lab('speaker', 'OUT LOUD \u00b7 NOT RECORDED'),
+        el('p', { class: 'muted' }, 'Listen to each question and answer out loud with a complete sentence.'),
+        list, qs.length > 1 ? examBtn : null, examBox);
+
+      /* exam mode: the questions one after another, with a clock, like the oral exam */
+      function exam() {
+        var i = 0, out = [], SECS = 10, live = true, tick = null;
+        stopAll(); list.style.display = 'none'; examBtn.style.display = 'none'; examBox.style.display = ''; asked = true;
+        busy = function () { live = false; clearInterval(tick); };
+        function quit() { stopAll(); live = false; clearInterval(tick); examBox.style.display = 'none'; examBox.innerHTML = ''; list.style.display = ''; examBtn.style.display = ''; }
+        function next() {
+          if (!live) return;
+          if (i >= qs.length) { summary(); return; }
+          var q = qs[i], k = noIcon ? '' : ASK.whKey(q), bar = el('div', { class: 'tk-clockfill' }), state = el('p', { class: 'tk-state', id: 'examstate' }, 'Listen\u2026');
+          examBox.innerHTML = '';
+          add(examBox, [el('p', { class: 'tk-big', id: 'examq' }, 'Question ' + (i + 1) + ' of ' + qs.length), k ? ASK.pill(k) : null, TTS.ok ? null : el('p', { class: 'tk-text' }, q), state,
+            el('div', { class: 'tk-clock' }, bar), el('button', { class: 'link', id: 'examquit', type: 'button', onclick: quit }, 'Stop the exam mode')]);
+          function answer() {
+            if (!live) return;
+            var left = SECS, heard = '', h = null, done = false;
+            state.textContent = 'Your turn: answer now.'; bar.style.transition = 'width ' + SECS + 's linear'; void bar.offsetWidth; bar.style.width = '0%';
+            function close() { if (done) return; done = true; clearInterval(tick); if (h) h.stop(); out.push({ q: q, heard: heard }); i++; setTimeout(next, 700); }
+            if (canHear()) h = listen(SECS * 1000, function (t) { heard = t; if (t) { state.textContent = 'Got it.'; close(); } });
+            tick = setInterval(function () { left--; if (left <= 0) close(); }, 1000);
+            busy = function () { live = false; clearInterval(tick); if (h) h.stop(); };
+          }
+          /* the answer time starts when the phone finishes the question; a phone that never says that it finished gets the same start a little later */
+          var started = false;
+          function go() { if (started || !live) return; started = true; setTimeout(answer, 250); }
+          if (!TTS.ok) setTimeout(go, 2500);
+          else { TTS.say(q, { other: true, done: go }); setTimeout(go, 3000 + q.length * 90); }
+        }
+        function summary() {
+          var good = 0, heardN = 0, hear = canHear(), judge;
+          out.forEach(function (o) { if (o.heard) heardN++; });
+          judge = hear && heardN > 0;           // a phone that did not let the page listen gets no "I did not hear" under every question
+          examBox.innerHTML = '';
+          add(examBox, el('p', { class: 'tk-big', id: 'examdone' }, 'Exam mode: done'));
+          out.forEach(function (o, n) {
+            var r = el('div', { class: 'tk-res' }), ok = judge ? verdict(r, o.q, o.heard) : null, p = plan(o.q);
+            if (ok) good++;
+            add(examBox, el('div', { class: 'tk-sum' }, el('b', {}, (n + 1) + '. ' + o.q), p.start ? el('p', { class: 'tk-start' }, 'Start with: ', el('b', {}, p.start)) : null, judge ? r : null));
+          });
+          if (judge) add(examBox, el('p', { class: 'tk-state', id: 'examscore' }, 'The page heard ' + heardN + ' of ' + out.length + ' answers.'));
+          else if (hear) add(examBox, el('p', { class: 'tk-state', id: 'examdeaf' }, 'The page could not hear you this time. Tap Answer on a question to check your structure.'));
+          add(examBox, el('div', { class: 'stack' }, el('button', { id: 'examagain', type: 'button', onclick: function () { i = 0; out = []; live = true; next(); } }, 'Exam mode again'),
+            el('button', { id: 'examback', type: 'button', onclick: quit }, 'Back to the questions')));
+          logAttempt(item, ctx.step, 0, false, true, 'exam mode ' + heardN + '/' + out.length, '', secsSince(t0));       // how many answers were heard; never the words
+        }
+        next();
+      }
+
+      /* ---------- 2. record your audio ---------- */
+      var status = el('p', { class: 'muted', id: 'audiostatus', 'aria-live': 'polite' }, '');
+      var steps = el('div', { class: 'tk-steps' }, ['mic|RECORD', 'stop|STOP', 'ear|LISTEN', 'send|SEND'].map(function (x) { var a = x.split('|'), s = el('div', {}); s.appendChild(ASK.iconEl(a[0])); s.appendChild(document.createTextNode(a[1])); return s; }));
+      function stage(n) { Array.prototype.forEach.call(steps.children, function (c, i) { c.className = i === n ? 'on' : (i < n ? 'done' : ''); }); }
+      var send = ibtn('send', 'Send to ' + (S.config.teacher || 'your teacher'), { class: 'primary tk-send', id: 'sendbtn', type: 'button', style: 'display:none', onclick: doSend });
+      var wa = el('div', { style: 'display:none' },
+        el('p', {}, 'Record a voice note of one minute and send it to ' + (S.config.teacher || 'your teacher') + ' on WhatsApp.'),
+        el('button', { id: 'wabtn', onclick: function () {
+          call('audioByWhatsApp', S.num, S.pin, item.m).then(function () { done('Thank you. Your teacher will listen to it.'); }, function (e) { toast(e.message); });
+        } }, 'I sent it on WhatsApp'));
+      var finish = el('button', { id: 'finishbtn', class: 'tk-finish dim', style: 'margin-top:14px', onclick: function () {
+        if (!sent && !finish._sure) { finish._sure = true; finish.textContent = 'Finish without your audio'; finish.classList.remove('dim'); warn.style.display = ''; return; }
+        logAttempt(item, ctx.step, 0, false, sent, sent ? 'audio sent' : 'no audio', '', 0); stopAll(); resolve({});
+      } }, 'Finish mission');
+      var goal = el('p', { class: 'tk-goal' }, '30 to 60 seconds \u00b7 +' + AUDIO_KM + ' km when you send it');
+      var warn = el('p', { class: 'tk-warn', id: 'noaudio', style: 'display:none' }, 'Your audio is not sent yet. Record it now, or tap again to finish without it.');
+      function done(msg) {          // the audio reached the teacher: the first time in this mission, 5 km
+        var st = mState(item.m);
+        sent = true; send.style.display = 'none'; goal.style.display = 'none'; stage(4); finish.classList.remove('dim'); finish.classList.add('primary'); finish._sure = true; finish.textContent = 'Finish mission'; warn.style.display = 'none';
+        if (!st.au) { st.au = 1; addKm(AUDIO_KM); status.textContent = msg + ' +' + AUDIO_KM + ' km.'; toast('+' + AUDIO_KM + ' km for your audio!'); } else status.textContent = msg;
+      }
+      function doSend() {
+        if (!take) return;
+        send.disabled = true; status.textContent = 'Sending\u2026';
+        blobToB64(take.blob).then(function (b64) { return call('saveAudio', S.num, S.pin, item.m, b64, take.mime, take.secs); }).then(function () {
+          done('Sent \u2713 Your teacher will listen to it.');
+        }, function () { status.textContent = 'It was not sent. Try again, or send a voice note on WhatsApp.'; send.disabled = false; wa.style.display = ''; });
+      }
+      /* the recorder: one big button, a meter that shows the goal of 30 to 60 seconds, and the recording to listen to before sending */
+      var recBox = null, rb = null, player2 = el('div', { class: 'tk-player' }), recOn = false, timer = null, limit = null;
+      var meter = el('div', { class: 'tk-meter', id: 'recmeter', style: 'display:none' }, el('i', {}), el('em', { class: 'a' }, '30 s'), el('em', { class: 'b' }, '60 s'));
+      var again = el('button', { class: 'link', id: 'recagain', type: 'button', style: 'display:none', onclick: toggle }, 'Record again');
+      function gauge(secs) { meter.style.display = ''; meter.firstChild.style.width = Math.min(100, secs / 75 * 100) + '%'; meter.className = 'tk-meter' + (secs >= 30 && secs <= 60 ? ' good' : (secs > 60 ? ' long' : '')); }
+      if (canRec()) {
+        rb = ibtn('mic', 'RECORD', { id: 'recbtn', class: 'tk-rec', type: 'button', onclick: toggle });
+        recBox = el('div', {}, rb, meter, status, player2);
+      } else wa.style.display = '';
+      function toggle() {
+        if (!recOn) {
+          stopAll();
+          Rec.start().then(function () {
+            recOn = true; rb.style.display = ''; again.style.display = 'none'; rb.lastChild.textContent = 'STOP'; rb.classList.add('rec'); player2.innerHTML = ''; send.style.display = 'none'; stage(1);
+            var s0 = Date.now();
+            gauge(0); status.textContent = 'Recording\u2026 0 s'; status.classList.add('tk-live');
+            if (dots) Array.prototype.forEach.call(dots.children, function (c) { c.classList.remove('on'); });
+            timer = setInterval(function () { var n = Math.round((Date.now() - s0) / 1000); status.textContent = 'Recording\u2026 ' + n + ' s'; gauge(n); }, 500);
+            limit = setTimeout(function () { if (recOn) toggle(); }, 75000);
+            busy = function () { if (recOn) toggle(); };
+          }).catch(function () {
+            MIC_OK = false; recBox.innerHTML = '';
+            recBox.appendChild(el('p', { class: 'muted', id: 'recblocked' }, 'The microphone is blocked on this page. Allow it when your phone asks. If your phone does not ask, allow the microphone for this site in the settings of your browser.'));
+            wa.style.display = ''; send.style.display = 'none';
+          });
+        } else {
+          recOn = false; busy = null; clearInterval(timer); clearTimeout(limit); rb.lastChild.textContent = 'RECORD'; rb.classList.remove('rec'); status.classList.remove('tk-live');
+          Rec.stop().then(function (r) {
+            if (!r) { status.textContent = 'The recording failed. Try again.'; meter.style.display = 'none'; stage(0); return; }
+            gauge(r.secs);
+            status.textContent = 'Recorded ' + r.secs + ' s. ' + (r.secs < 30 ? 'The goal is 30 to 60 seconds. ' : (r.secs <= 60 ? 'Great length! ' : '')) + 'Listen to yourself:'; stage(2);
+            try { player2.appendChild(el('audio', { controls: 'controls', src: URL.createObjectURL(r.blob) })); } catch (e) {}
+            take = r; send.style.display = ''; send.disabled = false; rb.style.display = 'none'; again.style.display = '';
+          });
+        }
+      }
+      /* the task of the audio: what to say, how to start, and circles to count what was said */
+      var parts = /^(.*?)\s*Start with:\s*(.*)$/.exec(String(d.prompt || '')), what = parts ? parts[1] : String(d.prompt || ''), nums = { two: 2, three: 3, four: 4, five: 5, six: 6 }, cm = /\b(two|three|four|five|six)\b/.exec(what.toLowerCase()), count = cm ? nums[cm[1]] : 0, dots = null, i;
+      if (count) { dots = el('div', { class: 'tk-five', id: 'tkcount' }); for (i = 1; i <= count; i++) (function (n) { var c = el('button', { type: 'button', 'aria-label': 'I said number ' + n, onclick: function () { c.classList.toggle('on'); } }, String(n)); dots.appendChild(c); })(i); }
+      var note = S.notes && S.notes[item.m] ? S.notes[item.m] : null;
+      var card2 = el('div', { class: 'card tk' },
+        el('div', { class: 'tk-h' }, el('span', { class: 'tk-n' }, '2'), el('h2', {}, 'Record your audio')),
+        lab('mic', 'YOUR TEACHER LISTENS', 'rec'),
+        el('p', { class: 'tk-p', id: 'audioprompt' }, el('b', {}, what), parts ? el('br') : null, parts ? 'Start with: ' : null, parts ? el('b', {}, parts[2]) : null),
+        dots, dots ? el('p', { class: 'tk-tip' }, 'Tap a number for each sentence you say.') : null, canRec() ? steps : null, recBox,
+        canRec() ? goal : null,
+        send, canRec() ? again : null, wa, canRec() ? null : status,
+        note ? el('div', { class: 'tk-note', id: 'heardnote' }, lab('check', 'YOUR TEACHER LISTENED', 'ok'), note.note ? el('p', {}, note.note) : null) : null,
+        warn, finish);
+      if (canRec()) stage(0);
+      if (mState(item.m).au) { finish.classList.remove('dim'); finish.classList.add('primary'); finish._sure = true; }       // this mission already has its audio
+      frame(ctx, [card, card2]);
+    });
+  }
+  return { play: play, plan: plan, structure: structure, AUDIO_KM: AUDIO_KM };
+})();
+/*TALK-END*/
+/*NAV-START*/
+/* ------------------------------------------------------------------------------------------------------------------
+   The short home and the bar of the screens (version 1.0, decisions D-39 and D-41).
+   HOME · TRAINING · STANDINGS · ME, and PANEL for the teacher. On a phone the bar is at the bottom of the screen;
+   on a computer it is a menu at the left. Inside a mission, a game or a practice the bar is hidden.
+   Nothing new is saved in the sheet: the bar, the mission sheet and the Me screen show what the page already has.
+   ------------------------------------------------------------------------------------------------------------------ */
+var NAV = (function () {
+  var bar = null, cur = '';
+  function tabs() {
+    var t = [['home', 'nav-home', 'home', 'Home'], ['train', 'trainbtn', 'train', 'Training']];
+    if (S.config && S.config.board !== false) t.push(['rank', 'boardbtn', 'trophy', 'Standings']);
+    if (S.me === '0') t.push(['panel', 'coachbtn', 'chart', 'Panel']);
+    t.push(['me', 'mebtn', 'me', 'Me']);
+    return t;
+  }
+  function go(k) {
+    TTS.unlock(); try { SND.play('tap'); } catch (e) {}
+    closeSheet();
+    if (k === 'home') { flush(true); home(); } else if (k === 'train') hub(); else if (k === 'rank') standings(); else if (k === 'panel') coach(); else me();
+  }
+  /* the place of the student in the table that the home follows: "2nd" on the trophy */
+  function place() {
+    try {
+      if (S.me === '0' || !boardOn()) return '';
+      var key = boardKey(), p = 0;
+      if (!key) return '';
+      boardRank(boardRows(), key).forEach(function (r) { if (r.me) p = r.place; });
+      return p ? ordinal(p) : '';
+    } catch (e) { return ''; }
+  }
+  function on(tab) {
+    cur = tab;
+    if (!bar) { bar = document.createElement('nav'); bar.id = 'nav'; bar.setAttribute('aria-label', 'Screens'); document.body.appendChild(bar); }
+    bar.innerHTML = '';
+    var list = tabs();
+    bar.className = 'n' + list.length;
+    list.forEach(function (t) {
+      var b = el('button', { type: 'button', id: t[1], class: t[0] === tab ? 'on' : '', 'aria-current': t[0] === tab ? 'page' : null, onclick: function () { go(t[0]); } }), p;
+      b.appendChild(ASK.iconEl(t[2])); b.appendChild(el('span', {}, t[3]));
+      if (t[0] === 'rank' && (p = place())) b.appendChild(el('em', { id: 'navplace' }, p));
+      if (t[0] === 'me' && unseen().length) b.appendChild(el('em', { id: 'navnew', class: 'dot', 'aria-label': 'New note from your teacher' }, ''));
+      bar.appendChild(b);
+    });
+    bar.style.display = ''; document.documentElement.classList.add('has-nav');
+  }
+  function off() { cur = ''; if (bar) bar.style.display = 'none'; document.documentElement.classList.remove('has-nav'); }
+  function badge() { if (cur) on(cur); }
+  return { on: on, off: off, badge: badge, tab: function () { return cur; } };
+})();
+
+/* A phone that turns, or a window of a computer that changes its width: the home is drawn again for the new size.
+   The height alone does not count, because the bars of a phone browser change it all the time. */
+(function () {
+  var w0 = window.innerWidth, t = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(t);
+    t = setTimeout(function () {
+      var w = window.innerWidth;
+      if (Math.abs(w - w0) < 40) return;
+      w0 = w;
+      if (document.getElementById('homescr') && !document.getElementById('msheet') && !document.getElementById('roadfull')) home();
+    }, 250);
+  });
+})();
+
+/* ---- the notes of the teacher that this phone has not shown yet (kept on the phone only) ---- */
+/* the phone remembers that it showed a note with a short print of it, never with its words */
+function noteMark(n) {
+  var s = String((n && n.note) || ''), h = 5381, i;
+  for (i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return '1' + (h >>> 0).toString(36);
+}
+function seenNotes() { try { var o = JSON.parse(LS.get('rti_seen_' + S.num) || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } }
+function unseen() {
+  var s = seenNotes(), out = [], k;
+  for (k in (S.notes || {})) if (Object.prototype.hasOwnProperty.call(S.notes, k) && s[k] !== noteMark(S.notes[k])) out.push(k);
+  return out;
+}
+function markSeen() {
+  var s = {}, k;
+  for (k in (S.notes || {})) if (Object.prototype.hasOwnProperty.call(S.notes, k)) s[k] = noteMark(S.notes[k]);
+  LS.set('rti_seen_' + S.num, JSON.stringify(s));
+}
+
+/* ---------------------------------------------------------------- the pieces of the home ---- */
+function examLine() {
+  var d = daysToExam();
+  return d === null ? '' : (d > 0 ? 'Your exam is in ' + d + (d === 1 ? ' day.' : ' days.') : (d === 0 ? 'Your exam is today. Good luck!' : 'The exam is over. Keep practicing!'));
+}
+function nextMission() { var next = null; S.missions.forEach(function (m) { if (!next && m.open && peek(m.id).st !== 'done') next = m; }); return next; }
+/* four numbers that are also buttons: kilometers, days in a row, answers of today and the practice score */
+function statRow() {
+  var st = streak(), today = TR.days[S.today] || 0, sc = practiceScore(), pass = S.config.passMark || 70;
+  function chip(id, val, label, cls, aria, go) {
+    return el('button', { type: 'button', class: 'hstat' + (cls ? ' ' + cls : ''), 'aria-label': aria, onclick: function () { try { SND.play('tap'); } catch (e) {} go(); } }, el('b', { id: id }, val), el('small', {}, label));
+  }
+  return el('div', { class: 'hstats', id: 'hstats' },
+    chip('km', String(TR.km), 'km', '', TR.km + ' kilometers. Open my ride.', function () { RIDE.open(); }),
+    chip('streak', String(st), st === 1 ? 'day in a row' : 'days in a row', st >= 2 ? 'hot' : '', st + ' days in a row.', function () { toast(DAY_GOAL + ' answers make the day count. Come back every day!'); }),
+    chip('today', Math.min(today, DAY_GOAL) + '/' + DAY_GOAL, 'today', today >= DAY_GOAL ? 'good' : '', today + ' answers today. Open the training.', function () { TTS.unlock(); hub(); }),
+    chip(sc === null ? 'pscore0' : 'pscore', sc === null ? '\u2014' : String(sc), 'score', sc !== null && sc >= pass ? 'good' : '', 'Practice score. Open my progress.', function () { me(); }));
+}
+function allLink() { return el('button', { class: 'link hm-all', id: 'allbtn', type: 'button', onclick: function () { missionsScreen(); } }, 'All missions \u203a'); }
+function missionCard(next) {
+  if (next) {
+    var st = peek(next.id);
+    return el('div', { class: 'card hero hm-mis', id: 'todaycard' },
+      el('div', { class: 'hm-row' }, el('span', { class: 'tag' }, 'Today \u00b7 Mission ' + next.day), allLink()),
+      el('h2', {}, next.title),
+      next.why ? el('p', { class: 'hm-why' }, 'Why: ' + next.why) : null,
+      el('p', { class: 'muted hm-proof' }, 'Proof: new questions with no hints at the end.'),
+      el('button', { class: 'primary', id: 'startbtn', onclick: function () { TTS.unlock(); runMission(next); } }, st.st === 'started' ? 'Continue' : 'Start'));
+  }
+  var soon = S.missions.filter(function (m) { return !m.open; })[0];
+  return el('div', { class: 'card hero hm-mis', id: 'todaycard' },
+    el('div', { class: 'hm-row' }, el('span', { class: 'tag' }, soon ? 'Mission ' + soon.day : 'The road is done'), allLink()),
+    el('h2', {}, soon ? 'Next mission: ' + niceDate(soon.date) : 'All missions are done'),
+    el('p', { class: 'hm-soon' }, (soon ? 'Mission ' + soon.day + ' opens on ' + niceDate(soon.date) + '. ' : '') + 'Use the time to train: the training never runs out.'),
+    el('button', { class: 'primary', id: 'trainnow', onclick: function () { TTS.unlock(); hub(); } }, 'Train now'));
+}
+/* the teacher listened to an audio and this phone has not shown it yet */
+function heardPill() {
+  if (!unseen().length) return null;
+  var b = el('button', { type: 'button', class: 'hm-pill', id: 'heardpill', onclick: function () { me(); } });
+  b.appendChild(ASK.iconEl('check')); b.appendChild(el('span', {}, 'Your teacher listened to your audio')); b.appendChild(el('b', {}, '\u203a'));
+  return b;
+}
+
+/* ---------------------------------------------------------------- all the missions ---- */
+function missionsScreen() {
+  RUN = null; TTS.stop();
+  var done = S.missions.filter(function (m) { return peek(m.id).st === 'done'; }).length;
+  show(el('div', { class: 'top' }, el('button', { class: 'link', id: 'allhome', onclick: home }, '\u2190 Home'), el('div', { class: 'steplabel' }, done + ' of ' + S.missions.length + ' done')),
+    el('h1', { id: 'allscr' }, 'Missions'),
+    el('div', { class: 'mlist' }, S.missions.map(function (m) {
+      var st = peek(m.id), ok = st.st === 'done';
+      var sub = ok ? ('Done' + (st.proof && st.proof[1] ? ' \u00b7 ' + st.proof[0] + '/' + st.proof[1] + ' with no hints' : '')) : (m.open ? m.block : 'Opens ' + niceDate(m.date));
+      return el('button', { class: 'm', disabled: m.open ? false : 'disabled', onclick: function () { TTS.unlock(); runMission(m); } },
+        el('span', { class: 'badge' + (ok ? ' done' : (m.open ? '' : ' lock')) }, ok ? '\u2713' : String(m.day)),
+        el('span', { class: 'grow' }, el('span', {}, m.title), el('br'), el('span', { class: 'muted' }, sub)));
+    })));
+  NAV.on('home');
+}
+
+/* ---------------------------------------------------------------- one mission, from its stop of the road ---- */
+function closeSheet() { var s = document.getElementById('msheet'); if (s && s.parentNode) s.parentNode.removeChild(s); }
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+function missionSheet(i) {
+  var m = (S.missions || [])[i];
+  if (!m) return;
+  closeSheet();
+  var st = peek(m.id), done = st.st === 'done', open = !!m.open, going = st.st === 'started';
+  var state = done ? 'Done' + (st.proof && st.proof[1] ? ' \u00b7 ' + st.proof[0] + '/' + st.proof[1] + ' with no hints' : '') : (open ? (going ? 'In progress' : 'Open') : 'Opens ' + niceDate(m.date));
+  var box = el('div', { class: 'sheet', id: 'msheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Mission ' + m.day },
+    el('div', { class: 'sheet-in' },
+      el('button', { class: 'link sheet-x', id: 'msheetx', type: 'button', 'aria-label': 'Close', onclick: closeSheet }, '\u2715'),
+      el('span', { class: 'tag' }, 'Stop ' + (i + 1) + ' of ' + (S.missions || []).length + ' \u00b7 ' + (ROAD.PLACES[i] || '')),
+      el('h2', {}, m.title),
+      m.why ? el('p', {}, 'Why: ' + m.why) : null,
+      el('p', { class: 'sheet-st' + (done ? ' done' : (open ? ' open' : ' lock')), id: 'msheetst' }, state),
+      open ? el('button', { class: 'primary', id: 'msheetgo', type: 'button', onclick: function () {
+        closeSheet(); var f = document.getElementById('roadfull'); if (f && f.parentNode) f.parentNode.removeChild(f);
+        TTS.unlock(); runMission(m);
+      } }, done ? 'Practice again' : (going ? 'Continue' : 'Start')) : null,
+      done ? el('p', { class: 'muted' }, 'A mission that you already finished gives no more km.') : null));
+  box.addEventListener('click', function (e) { if (e.target === box) closeSheet(); });
+  document.body.appendChild(box);
+}
+
+/* ---------------------------------------------------------------- Me ---- */
+function audiosCard() {
+  var rows = [], f = S.feedback;
+  (S.missions || []).forEach(function (m) {
+    var sent = !!peek(m.id).au, n = S.notes ? S.notes[m.id] : null;
+    if (!sent && !n) return;
+    var line = el('div', { class: 'me-aud' }, el('b', {}, 'Mission ' + m.day), el('span', { class: 'muted' }, ' \u00b7 ' + String(m.title).split(':')[0]));
+    var tags = el('div', { class: 'me-tags' });
+    tags.appendChild(el('span', { class: 'me-t sent' }, 'Sent \u2713'));
+    if (n) tags.appendChild(el('span', { class: 'me-t heard' }, 'Your teacher listened \u2713')); else tags.appendChild(el('span', { class: 'me-t wait' }, 'Waiting for your teacher'));
+    line.appendChild(tags);
+    if (n && n.note) line.appendChild(el('p', { class: 'me-note' }, '\u201c' + n.note + '\u201d'));
+    rows.push(line);
+  });
+  if (!rows.length && !(f && (f.p !== null || f.f !== null || f.g !== null || f.c !== null))) return null;
+  var card = el('div', { class: 'card', id: 'myaudios' }, el('span', { class: 'tag' }, 'My audios'), rows);
+  if (f) {
+    var bits = [];
+    if (f.p !== null) bits.push('Pronunciation ' + f.p);
+    if (f.f !== null) bits.push('Fluency ' + f.f);
+    if (f.g !== null) bits.push('Grammar ' + f.g);
+    if (f.c !== null) bits.push('Comprehension ' + f.c);
+    if (bits.length) add(card, el('div', { class: 'me-aud', id: 'audiofb' }, el('b', {}, 'Grades of your last audio'), el('p', {}, bits.join(' \u00b7 ')), f.comment && !rows.length ? el('p', { class: 'me-note' }, f.comment) : null));
+  }
+  return card;
+}
+function me() {
+  RUN = null; TTS.stop(); VOICE.stop();
+  var km = (TR && TR.km) || 0, veh = el('span', { class: 'me-veh v-' + ROAD.rideOf(km).id, 'aria-hidden': 'true' });
+  try { veh.innerHTML = ROAD.rideSvg(km, undefined, ROAD.myCrown()); } catch (e) {}
+  var parts = [
+    el('h1', { id: 'mescr' }, S.name || 'Student ' + S.num),
+    el('p', { class: 'muted' }, S.me === '0' ? 'Teacher' : 'Student ' + S.num + ' \u00b7 ' + examLine()),
+    el('button', { class: 'me-ride', id: 'merride', type: 'button', onclick: function () { RIDE.open(); } }, veh,
+      el('span', { class: 'grow' }, el('b', {}, 'My ride'), el('small', {}, km + ' km \u00b7 stickers, stamps and my card')), el('span', { class: 'me-go' }, '\u203a')),
+    audiosCard(),
+    progressCard(),
+    S.config.board === false && S.group ? el('div', { class: 'card', id: 'groupcard' }, el('span', { class: 'tag' }, 'Group road'), groupBox()) : null,
+    el('button', { id: 'allbtn2', type: 'button', style: 'margin-top:4px', onclick: function () { missionsScreen(); } }, 'All missions'),
+    el('p', { style: 'text-align:center;margin-top:18px' }, el('button', { class: 'link', id: 'signout', onclick: function () { flush(true).then(function () { LS.del('rti_tok'); LS.del('rti_pin'); LS.del('rti_rank'); S.pin = ''; loginScreen(''); }); } }, 'Sign out')),
+    el('p', { class: 'foot', id: 'foot' }, 'Road to Intermediate \u00b7 version ' + PAGE_VERSION + ' \u00b7 ' + (GAS ? 'Google page' : 'microphone page'))];
+  show.apply(null, parts);
+  markSeen();
+  NAV.on('me');
+}
+/*NAV-END*/
+
 /* ------------------------------------------------------------------ start */
 
 /* Saves when the student leaves the page or changes to another app. */
@@ -4494,13 +5531,14 @@ function comeBack() {
     var changed = false;
     if (r.today && r.today !== S.today) { S.today = r.today; POOL = null; changed = true; }
     if (r.missions && JSON.stringify(r.missions) !== JSON.stringify(S.missions)) { S.missions = r.missions; POOL = null; changed = true; }
+    if (r.notes && JSON.stringify(r.notes) !== JSON.stringify(S.notes || {})) { S.notes = r.notes; changed = true; }      // the teacher listened to an audio
     if (typeof r.rev === 'number' && r.rev !== S.rev && r.state !== undefined) {
       var mine = JSON.stringify(S.state) !== S.synced;
       takeState(r.state, mine);
       changed = true;
     }
     if (JSON.stringify(S.state) !== S.synced) flush(true);          // a join that could not be saved while the page was leaving
-    if (changed && document.getElementById('foot')) home();
+    if (changed && document.getElementById('homescr')) home(); else if (changed) NAV.badge();
   }, function () {});
 }
 window.addEventListener('pagehide', leaving);
