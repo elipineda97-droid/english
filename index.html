@@ -1589,7 +1589,7 @@ var RUN = null;      // the activity on screen
 /* The same file runs in two places.
    Inside Google (the page that the web app link opens): it talks to the sheet with google.script.run, and Google gives that page no microphone.
    On any other address (GitHub Pages): it sends its requests to the web app link written in line 4, and it can use the microphone. */
-var PAGE_VERSION = '1.1.6';
+var PAGE_VERSION = '1.1.7';
 var GAS = !!(window.google && window.google.script && window.google.script.run);
 var API_URL = (function () {
   if (typeof window.__rtiApi === 'string') return window.__rtiApi;   // for the tests
@@ -1709,8 +1709,71 @@ var LS = {
   get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
   /* set and del say whether the phone did it (version 1.1.5, audit A46): a phone can refuse to write (no room left, a private window) */
   set: function (k, v) { try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; } },
-  del: function (k) { try { window.localStorage.removeItem(k); return true; } catch (e) { return false; } }
+  del: function (k) { try { window.localStorage.removeItem(k); return true; } catch (e) { return false; } },
+  /* the phone SAYS that it has nothing under this name. An error is not an answer: then nobody knows (version 1.1.7, audit A62) */
+  gone: function (k) { try { return !window.localStorage.getItem(k); } catch (e) { return false; } }
 };
+/* ---- The key of the session that the phone keeps (rti_tok) ----
+   A sign out is finished only when the phone says that the key is not there any more (version 1.1.7, audit A62). Before, the page asked the phone to delete it and
+   showed the sign-in form whatever the phone had done. After a refusal, the next person who opened the page was inside the account of the student before,
+   with the private notes of the teacher.
+   A phone that refuses to delete the key can still let the page empty it. When it refuses both, the page says so and tries again (outScreen), and a mark outside that
+   storage makes every later opening finish the sign out before anything else (start, continueHere). The mark is a cookie, rti_out: it says that a sign out did not
+   end, and nothing about the person or the phone. It is written only in that case, and it goes away when the key does, or when another sign in takes its place.
+   Its value: '1' = the phone kept a key in this visit; '2' = this phone kept nothing in this visit, and it does not say what it has from before. */
+var KEPT = false;          // the phone keeps the key of the session of this page
+function keyGone() { return (LS.del('rti_tok') && LS.gone('rti_tok')) || (LS.set('rti_tok', '') && LS.gone('rti_tok')); }
+function outMark(v) {
+  try {
+    if (v !== undefined) document.cookie = 'rti_out=' + v + '; max-age=' + (v ? 31536000 : 0) + '; SameSite=Lax';
+    var m = /(?:^|;\s*)rti_out=([12])/.exec(document.cookie);
+    return m ? m[1] : '';
+  } catch (e) { return ''; }
+}
+/* takes the key out of the phone. When the phone does not say that it is gone, the mark stays. True = the next opening of the page asks for the number and the PIN. */
+function dropKey() {
+  var gone = keyGone(), was = outMark();
+  if (!gone) outMark(KEPT ? '1' : '2'); else if (was) outMark('');
+  return gone;
+}
+/* a sign in that used the key of the phone (nobody wrote a PIN): while the sheet was answering, somebody signed out in another tab, or another student signed in */
+function keyChanged(p) { return outMark() !== '' || LS.gone('rti_tok') || (LS.get('rti_tok') || p) !== p; }
+
+/* ---- A tab that was stopped listens before it writes (version 1.1.7; found with the random histories while audit A61 was repaired) ----
+   A phone stops the tabs that are in the background, and a long task can stop any tab. Meanwhile the student opens the link again, works in the new tab with no
+   connection and closes it: his answers wait in the phone. When the stopped tab goes on, the browser first ends what was already in its queue (a save that failed, a
+   timer). That code still reads the OLD records of the phone and believes that it has the account: it wrote its own list and copy over the ones of the other
+   tab, and an answer was lost with no notice.
+   Now a tab knows that it was stopped: its beat has a hole of more than STOP_MS. (Nothing can be written over in less: the tab that asks for the account waits WAIT_MS for an answer,
+   and signs in before it writes.) Then it listens: it writes nothing in the phone and asks nothing to the sheet until it has run for WAKE_MS with no other stop in between (three more stops at
+   most: a phone that stops all the time does not wait for ever). The news of the other tabs arrive in that time, and then it knows whether the account is still its own.
+   A tab that is BEHIND another one is not stopped, but the browser runs its timers once a second, or once a minute, so its beat has holes too. It listens when it has something to write
+   or to answer, and it counts the time with messages that it sends to itself, which are not slowed down: with timers every wait looked like another stop, and that tab did not
+   save and did not hand over its account until the student came back to it. */
+var BEAT = Date.now(), STOPPED = false, HEARS = null, STOP_MS = 600, WAKE_MS = 250;
+function slept() {
+  var now = Date.now();
+  if (now - BEAT > STOP_MS) STOPPED = true;
+  BEAT = now;
+  if (STOPPED && document.visibilityState !== 'hidden') afterWaking();
+  return STOPPED;
+}
+function afterWaking() {
+  if (!HEARS) HEARS = new Promise(function (ok) {
+    var from = Date.now(), last = from, stops = 0, ch = null;
+    function go() {
+      var now = Date.now();
+      if (now < last || (now - last > STOP_MS && ++stops < 4)) from = now;          // now < last: somebody moved the clock of the phone back
+      last = now;
+      if (now - from >= WAKE_MS) { STOPPED = false; BEAT = now; HEARS = null; if (ch) ch.port1.close(); ok(); return; }
+      if (ch && document.visibilityState === 'hidden') ch.port2.postMessage(0); else setTimeout(go, 50);
+    }
+    try { ch = new MessageChannel(); ch.port1.onmessage = go; } catch (e) { ch = null; }
+    go();
+  });
+  return HEARS;
+}
+setInterval(slept, 300);
 
 /* ---- One active tab for each account in this browser (version 1.1.2, decision D-73; the rest of audit A03).
    The copy of the progress that the sheet does not have yet (rti_st_<number>) is one record of the phone. A second tab of the same account
@@ -1739,6 +1802,10 @@ var LS = {
            the account. If it cannot save, it keeps the account, and the other tab says that there are answers to save there.
          . an owner with the mark that does not answer is closed or asleep, and nobody can know which: the tab that asks does not take the
            account by itself. It says where the answers are, and the student says "I closed the other tab" when that is so.
+         . a phone that refuses everything refuses the mark too, and a tab that is asleep cannot answer: its account can be taken while it has work that only
+           its memory has. When it wakes up it does not throw that work away: it saves it to the sheet by itself (OWED; version 1.1.7, audit A61).
+     - Each visit writes in the record which copy of the progress it found in the phone (note): "bbb<aaa.5" = the visit bbb took the copy number 5 of the visit aaa,
+       "bbb<" = it found none. The newest is first, and six stay. So a tab that lost the account knows exactly what the other one has of its work.
        A page that opens again in the same tab (a reload) is not another tab: sessionStorage keeps the id of the last page of the tab (rti_tab). ---- */
 var TAB_ID = Math.random().toString(36).slice(2) + Date.now().toString(36);
 var TAB_WAS = '';         // the id of the page that this same tab had before
@@ -1748,24 +1815,45 @@ var OWN = (function () {
   function key(n) { return 'rti_own_' + n; }
   function owner(n) { try { var o = JSON.parse(LS.get(key(n)) || 'null'); return o && typeof o.id === 'string' ? o : null; } catch (e) { return null; } }
   function claim(n) {
-    var rec = JSON.stringify({ id: TAB_ID, t: Date.now(), m: 0 });
+    var was = owner(n), rec = JSON.stringify({ id: TAB_ID, t: Date.now(), m: 0, c: was ? was.c : undefined });
     LS.set(key(n), rec);
     broken = LS.get(key(n)) !== rec;          // the browser did not keep it: there is nothing to share between tabs
-    marked = 0;
+    LS.set(mkey(n), JSON.stringify({ id: TAB_ID, m: 0 }));          // the place of the mark: a full phone can only write over what it has
+    marked = 0; known = String(n);
   }
-  /* the mark of this tab: does it have work that only its memory has? (the record keeps its length, so a full phone can write it too) */
+  /* the mark of this tab: does it have work that only its memory has? (it keeps its length, so a full phone can write it too). It has a record of its own since version 1.1.7:
+     a tab that wakes up writes its mark before the browser tells it that another tab has the account now, and that write put its old name over the new one. */
+  function mkey(n) { return 'rti_own_m_' + n; }
   function mark(n, yes) {
-    var o;
     yes = yes ? 1 : 0;
-    if (yes === marked || free(n)) return;
-    o = owner(n);
-    if (o && o.id === TAB_ID && LS.set(key(n), JSON.stringify({ id: TAB_ID, t: o.t, m: yes }))) marked = yes;
+    if (yes !== marked && !free(n) && mine(n) && LS.set(mkey(n), JSON.stringify({ id: TAB_ID, m: yes }))) marked = yes;
   }
-  /* another tab has the mark (the page before this one in this same tab does not count: its memory is gone) */
-  function holds(o) { return !!o && o.m === 1 && o.id !== TAB_ID && o.id !== TAB_WAS; }
+  /* another tab has the mark (the page before this one in this same tab does not count: its memory is gone). A tab of version 1.1.6 has it in the record of the account. */
+  function holds(n) {
+    var o = owner(n), k = null;
+    if (!o || o.id === TAB_ID || o.id === TAB_WAS) return false;
+    try { k = JSON.parse(LS.get(mkey(n)) || 'null'); } catch (e) { k = null; }
+    return o.m === 1 || (!!k && k.id === o.id && k.m === 1);
+  }
+  function note(n, what) {
+    var o = owner(n);
+    if (free(n) || !o || o.id !== TAB_ID) return;
+    o.c = [what].concat(isArr(o.c) ? o.c : []).slice(0, 6);
+    LS.set(key(n), JSON.stringify(o));
+  }
   function free(n) { return broken || String(n) === '0'; }
-  function mine(n) { var o; if (free(n)) return true; o = owner(n); return !!o && o.id === TAB_ID; }
-  function release(n) { var o = owner(n); if (o && o.id === TAB_ID) LS.del(key(n)); }
+  /* A record that cannot be READ now does not say that another tab has the account: this tab goes on as the last time that it could read it (known), or as a message of the
+     browser said (version 1.1.7, with audit A62). Before, a phone that stopped reading took the account away from its only tab: Sign out never ran, and the sign-in form
+     came all the same. */
+  var known = '';
+  function mine(n) {
+    var o = null;
+    if (free(n)) return true;
+    try { o = JSON.parse(window.localStorage.getItem(key(n)) || 'null'); } catch (e) { if (!(e instanceof SyntaxError)) return known === String(n); }
+    known = o && o.id === TAB_ID ? String(n) : '';
+    return known !== '';
+  }
+  function release(n) { var o = owner(n); known = ''; if (o && o.id === TAB_ID) { LS.del(key(n)); LS.del(mkey(n)); } }
   /* asks the owner; answers true when it answered, 'kept' when it keeps the account (it has answers that it could not save yet), false when
      WAIT_MS passed with no answer (the owner is closed or asleep), and null when the phone did not write the question. An owner that says "hold" is
      saving: it answers again when it ends. */
@@ -1798,7 +1886,7 @@ var OWN = (function () {
       if (yes && now && now.id !== TAB_ID) return false;          // the owner is alive: this tab waits
       /* another tab took the account while this one was asking (a browser that opens several tabs at once): it is asked too (version 1.1.6) */
       if (now && now.id !== TAB_ID && now.id !== o.id) return enter(n, null);
-      if (!yes && holds(now)) return 'unsaved';                   // closed or asleep, with answers that only it has
+      if (!yes && holds(n)) return 'unsaved';                     // closed or asleep, with answers that only it has
       claim(n); return true;
     });
   }
@@ -1810,7 +1898,7 @@ var OWN = (function () {
     if (!o || o.id === TAB_ID) { claim(n); return Promise.resolve(true); }
     return ask(n, true).then(function (r) {
       if (mine(n)) return true;
-      if (r === 'kept' || (!r && !sure && holds(owner(n)))) return false;
+      if (r === 'kept' || (!r && !sure && holds(n))) return false;
       claim(n); return true;
     });
   }
@@ -1819,6 +1907,7 @@ var OWN = (function () {
      sheet first (version 1.1.6, audit A53: before, it was thrown away). */
   function handOver(v) {
     var n = S.me, s = SESSION;
+    if (slept()) { afterWaking().then(function () { if (s === SESSION && mine(n)) handOver(v); }); return; }
     if (KEEP || QFAIL || PHONE_BAD) keepNow();
     /* a question that is old when it arrives: this tab slept, and nobody waits for the answer any more. It keeps the account, and saves what it has. */
     if (Date.now() - Number(v.t) > WAIT_MS + 1000) { if (onlyHere()) flush(true); return; }
@@ -1830,14 +1919,16 @@ var OWN = (function () {
     });
   }
   function give(n, v) {
-    if (!LS.set(key(n), JSON.stringify({ id: v.from, t: Date.now(), m: 0 }))) return;      // the account goes to the tab that asked; a phone that does not write it leaves it here
+    var o = owner(n);
+    if (!LS.set(key(n), JSON.stringify({ id: v.from, t: Date.now(), m: 0, c: o ? o.c : undefined }))) return;      // the account goes to the tab that asked; a phone that does not write it leaves it here
     here(v, {});
-    otherTab(true);
+    otherTab(true, true);
   }
   try {
     window.addEventListener('storage', function (e) {
       var v = null, o;
       if (!e || !e.key) return;
+      if (e.key === 'rti_tok' && !e.newValue && WAITS) WAITS.key = '';          // somebody signed out in another tab: this one does not keep a sign in either
       /* the two records of the account of this tab, written by ANOTHER tab while this tab is the owner (version 1.1.3): see ownAgain */
       if (S.me !== '' && S.pin && !free(S.me) && (e.key === 'rti_q_' + S.me || e.key === 'rti_st_' + S.me)) { if (mine(S.me)) ownAgain(); return; }
       if (e.key.indexOf('rti_own_') !== 0) return;
@@ -1845,10 +1936,10 @@ var OWN = (function () {
       if (!v) return;
       /* This tab waits for the account. When the record of the phone names this tab now, the account came late, and it opens. When the other tab had
          answers to save (audit A53) and has none any more, the notice says so. */
-      if (WAITS && S.me === '' && e.key === key(WAITS.me) && document.getElementById('othertab')) {
+      if (WAITS && S.me === '' && (e.key === key(WAITS.me) || e.key === mkey(WAITS.me)) && document.getElementById('othertab')) {
         o = owner(WAITS.me);
         if (o && o.id === TAB_ID) continueHere(WAITS.n, WAITS.me);
-        else if (WAITS.how === 'unsaved' && !(o && o.m === 1)) waitScreen(WAITS.n, WAITS.me);
+        else if (WAITS.how === 'unsaved' && !holds(WAITS.me)) waitScreen(WAITS.n, WAITS.me);
         return;
       }
       if (e.key === 'rti_own_ask') {
@@ -1859,11 +1950,11 @@ var OWN = (function () {
       } else if (e.key === 'rti_own_here') { if (asks[v.ask]) asks[v.ask](v); }
       /* another tab took this account. The news can be older than what the phone says now: when this tab took it after that one, it is still the
          owner (version 1.1.6; before, three tabs that opened at the same moment ended all of them waiting for another one) */
-      else if (S.me !== '' && S.pin && e.key === key(S.me) && !free(S.me) && v.id !== TAB_ID && !mine(S.me)) otherTab(true);
+      else if (S.me !== '' && S.pin && e.key === key(S.me) && !free(S.me) && v.id !== TAB_ID) { known = ''; if (!mine(S.me)) otherTab(true); }
     });
   } catch (e0) {}
   function alone() { return broken; }                              // the phone did not keep the record of the account (see ALONE)
-  return { enter: enter, take: take, mine: mine, alive: alive, probe: probe, release: release, mark: mark, alone: alone };
+  return { enter: enter, take: take, mine: mine, alive: alive, probe: probe, release: release, mark: mark, alone: alone, note: note, who: owner };
 })();
 /* An error of the connection (not an answer of the sheet) carries net = true: the page keeps the session and the answers, and offers to try again. */
 function netError(msg) { var e = new Error(msg); e.net = true; return e; }
@@ -1892,11 +1983,17 @@ function request(fn, args, o) {
   });
 }
 /* A phone stops a tab that is in the background, and the tab reads the answer of the sheet when it wakes: hours later, or another day. An answer that is
-   read more than a minute after its question is old: what it says about the day is not used, and the sign in and the question "what changed" are
-   asked again (version 1.1.6; before, the page could go back to the day, and to the progress, of the moment when it fell asleep). */
+   read more than a minute after its question is old, and the sign in and the question "what changed" are asked again (version 1.1.6; before, the page could
+   go back to the progress of the moment when it fell asleep). An answer that says how long the day still lasts also gets the moment of its question and the
+   moment at which it was read (r.asked, r.read): dayIs() needs both to know when the day ends. When the day had less time left than the answer took, midnight
+   can have passed on the way: that answer is old too, however short it was (version 1.1.7, audit A60). */
 var OLD_MS = window.__rtiOldMs || 60000;          // the tests shorten it
 function aged(r, t0) {
-  if (r && typeof r === 'object' && Date.now() - t0 > OLD_MS) { r.old = true; delete r.today; delete r.left; }
+  if (r && typeof r === 'object') {
+    var now = Date.now(), took = Math.max(0, now - t0), left = Number(r.left);
+    if (left > 0) { r.asked = now - took; r.read = now; }
+    if (took > OLD_MS || (left > 0 && left <= took)) r.old = true;
+  }
   return r;
 }
 /* A step that goes on later (after a file was read, after a recording was encoded) belongs to the student who started it:
@@ -2000,12 +2097,145 @@ function listenButtons(text, o) {
     el('button', { class: 'small', onclick: function () { TTS.say(text, { other: o.other, slow: true }); } }, '\u25B6 Slow'));
 }
 
+/* ---- Listening with the speech recognition of the browser (version 1.1.7; the first real test, R1) ----
+   "Say it", "Answer", the exam mode and "Listen and repeat" without the scoring service ask the browser for the words. Chrome on a computer, asked
+   for one answer, stops at the first short silence: "She ... has traveled to Mexico" came back as "She", and the page took it for the whole answer.
+   A student who thinks between two words is the usual case here. What EAR.open gives has the face of the recognition of the browser (onresult,
+   onerror, onend, start, abort, stop), and it gives ONE result with the whole answer. There are three ways of listening:
+     long   a computer with Chrome or Edge: the browser goes on listening, its pieces are joined, and the answer ends QUIET_MS after its last word
+     again  Android: that browser gives one piece at a time, whatever the page asks. While the answer is shorter than the model and not right, the
+            page listens again for the words that follow
+     one    an iPhone, an iPad and the rest: the recognition of the browser itself, exactly as before. It waits for the end of the sentence by itself
+            (the real test: it works), and there a longer listening never gives the final text
+   o.good(text)  the answer is already right: there is no need to wait for more
+   o.lost(text)  the phone did not understand that text: it is not an answer (the rule of the screen that asks)
+   o.words       how many words the model answer has
+   o.open        a question with a free answer: a right pattern is not the end of what the student wants to say
+   onhear() tells the screen that the browser does listen: a student who thinks for some seconds and then speaks slowly is not "a phone that did not
+            answer". The watch of 12 seconds of the screen becomes one of WAIT_MS
+   finish()  the time of the screen is over: the browser gives the words that it has */
+var EAR = (function () {
+  var QUIET_MS = 1800, GOOD_MS = 600, TAIL_MS = 1200, FIRST_MS = 10000, MORE_MS = 3000, MAX_MS = 25000, WAIT_MS = 30000, TURNS = 7;
+  function source() { return window.SpeechRecognition || window.webkitSpeechRecognition; }
+  function way() {
+    var u = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
+    if (DEVICE === 'iOS' || (/Macintosh/.test(u) && touch)) return 'one';
+    if (DEVICE === 'Android' || (/Linux/.test(u) && touch)) return 'again';          // the second one: an Android phone that asks for the page of a computer
+    return /Chrome\//.test(u) ? 'long' : 'one';
+  }
+  function fresh(long) { var R = source(), r = new R(); r.lang = 'en-US'; r.interimResults = long; r.maxAlternatives = 1; if (long) r.continuous = true; return r; }
+  function low(t) { return t.toLowerCase().replace(/[^a-z0-9' ]/g, ''); }
+  /* Two pieces of one answer. The words that are said again at the start of the second one count once: a student who stops, and goes on with "She ... she
+     is writing" or "She is ... is writing", said one sentence */
+  function join(a, b) {
+    var x = a ? a.split(' ') : [], y = b ? b.split(' ') : [], k = Math.min(x.length, y.length);
+    while (k > 0 && low(x.slice(-k).join(' ')) !== low(y.slice(0, k).join(' '))) k--;
+    return x.concat(y.slice(k)).join(' ');
+  }
+  function open(o) {
+    var how = way(), r = fresh(how === 'long'), old = [], now = [], right = '', over = false, closing = false, turn = 0, quiet = null, first = null, max = null, me;
+    /* an iPhone: the recognition of the browser itself. The page only looks at the moment when it says that somebody speaks */
+    if (how === 'one') { r.onspeechstart = function () { if (r.onhear) r.onhear(); }; return r; }
+    o = o || {};
+    me = { onresult: null, onerror: null, onend: null, onhear: null, start: start, abort: drop, stop: drop, text: all, finish: function () { if (!over && !closing) hush(); } };
+    function good(t) { try { return !!(t && o.good && o.good(t)); } catch (e) { return false; } }
+    function lost(t) { try { return !!(t && o.lost && o.lost(t)); } catch (e) { return false; } }
+    function sum(p) { return p.reduce(join, ''); }
+    /* what was said until now. A beginning that the phone did not understand and then the whole answer, right: that is the answer, as when the
+       student taps the button again */
+    function all() {
+      var p = old.concat(now), t = sum(p), i;
+      if (o.lost && p.length > 1 && !good(t)) for (i = 1; i < p.length; i++) if (good(sum(p.slice(i))) && lost(sum(p.slice(0, i)))) return sum(p.slice(i));
+      return t;
+    }
+    function enough() { return good(all()); }
+    function many() { var t = sum(old.concat(now)); return t ? t.split(' ').length : 0; }
+    function loose() { clearTimeout(quiet); clearTimeout(first); try { r.onresult = r.onerror = r.onend = r.onaudiostart = r.onspeechstart = null; } catch (e) {} }
+    function drop() { if (over) return; over = true; clearTimeout(max); loose(); try { r.abort(); } catch (e) {} }
+    /* the end of the answer: the page gets it as the browser gives it, the result first and then the end. An answer that was right when the listening
+       stopped stays right: what comes after that is the same audio, written again by the browser */
+    function give() {
+      var t = all();
+      if (over) return;
+      if (right && !good(t)) t = right;
+      drop();
+      if (t && me.onresult) me.onresult({ results: [[{ transcript: t }]] });
+      if (me.onend) me.onend();
+    }
+    function fail(e) {
+      if (over) return;
+      if (many()) { give(); return; }                    // words that were heard count, whatever happened after them
+      drop();
+      if (me.onerror) me.onerror(e);
+      if (me.onend) me.onend();
+    }
+    /* no new word for a while: the browser stops listening, and its last words can still come */
+    function hush() { closing = true; if (enough()) right = all(); clearTimeout(quiet); clearTimeout(max); quiet = setTimeout(give, TAIL_MS); try { r.stop(); } catch (e) { give(); } }
+    function wire() {
+      if (how === 'long') r.onaudiostart = function () {
+        if (over) return;
+        if (me.onhear) me.onhear();
+        clearTimeout(first); first = setTimeout(function () { if (!many()) fail({ error: 'no-speech' }); }, FIRST_MS);
+      };
+      else r.onspeechstart = function () { if (over || closing) return; clearTimeout(quiet); if (me.onhear) me.onhear(); };          // the student speaks: no hurry
+      r.onresult = function (e) {
+        var was = now.join('|'), i;
+        if (over) return;
+        now = [];
+        for (i = 0; i < (how === 'long' ? e.results.length : 1); i++) now.push(String((e.results[i][0] || {}).transcript || '').replace(/\s+/g, ' ').trim());
+        now = now.filter(function (x) { return x; });
+        if (closing || now.join('|') === was) return;
+        clearTimeout(first);
+        if (me.onhear) me.onhear();
+        if (!max) max = setTimeout(hush, MAX_MS);
+        if (how === 'again') { if (enough() || many() >= (o.words || 3) || turn >= TURNS) give(); return; }
+        /* the quick end: a right answer that is as long as the model. A shorter one can still go on ("right now") */
+        clearTimeout(quiet); quiet = setTimeout(hush, !o.open && many() >= (o.words || 1) && enough() ? GOOD_MS : QUIET_MS);
+      };
+      r.onerror = fail;
+      r.onend = function () {
+        if (over) return;
+        if (how === 'again' && now.length && !closing) {          // a piece that is not the whole answer: the page listens again for what follows
+          old = old.concat(now); now = []; turn++;
+          try { loose(); r = fresh(false); wire(); r.start(); quiet = setTimeout(hush, MORE_MS); return; } catch (e) {}
+        }
+        give();
+      };
+    }
+    function start() { wire(); r.start(); }
+    return me;
+  }
+  return { open: open, way: way, WAIT_MS: WAIT_MS };
+})();
+
+/* A finger that touches a button two times: the second touch, less than half a second later, does nothing. On STOP it started a new recording over
+   the one that had just ended (version 1.1.7, R2). */
+function oneTap(fn) { var last = 0; return function () { var now = Date.now(), again = now - last < 500; last = now; if (!again) fn(); }; }
+
+/* The screen of the phone stays on while a student records (version 1.1.7, decision D-109): the audio for the teacher takes 30 to 60 seconds with no
+   touch, and a phone that turns its screen off stops the microphone. A browser that cannot do it, or a phone that refuses, records as before. */
+var AWAKE = (function () {
+  var want = false, lock = null, KIND = 'screen';
+  function free(l) { try { var p = l.release(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+  return {
+    on: function () {
+      want = true;
+      if (lock || !(navigator.wakeLock && navigator.wakeLock.request)) return;
+      try { navigator.wakeLock.request(KIND).then(function (l) { if (want && !lock) lock = l; else free(l); }, function () {}); } catch (e) {}
+    },
+    off: function () { want = false; if (lock) { free(lock); lock = null; } }
+  };
+})();
+
+/* One recorder for the whole page. The parts of a recording (its recorder, its microphone, its pieces) belong to it alone (version 1.1.7, the first
+   real test, R2). Before, they were shared: a second tap while the phone was opening the microphone started a second recording over the first one,
+   whose microphone stayed open and whose limit of time stopped the next recording after some seconds. */
 var Rec = {
   supported: !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder),
-  gen: 0, tap: null,
+  gen: 0, tap: null, lost: null,
   /* o.pcm: also keep a copy of the signal (VOICE.prepare), for the automatic report of the speaking challenge */
   start: function (o) {
-    var self = this, g = self.gen, tap = null;
+    var self = this, g = ++self.gen, tap = null;          // a start that still waits for the microphone gives its place to this one
     try { if (o && o.pcm && typeof VOICE !== 'undefined' && VOICE.can) tap = VOICE.prepare(); } catch (e9) { tap = null; }
     return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
       /* the student left that screen while the phone was asking for the microphone: it closes at once, and the caller learns it (e.left) */
@@ -2018,17 +2248,21 @@ var Rec = {
         if (window.MediaRecorder.isTypeSupported && window.MediaRecorder.isTypeSupported(m)) { mime = m; return true; }
         return false;
       });
-      self.stream = stream; self.chunks = [];
+      var pieces = [];
+      self.stream = stream; self.chunks = pieces;
       self.rec = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 32000 }) : new MediaRecorder(stream);
-      self.rec.ondataavailable = function (e) { if (e.data && e.data.size) self.chunks.push(e.data); };
+      self.rec.ondataavailable = function (e) { if (e.data && e.data.size) pieces.push(e.data); };
       self.t0 = Date.now();
       self.rec.start();
+      AWAKE.on();
+      /* the phone took the microphone away (a call, another app): the screen that records learns it */
+      stream.getTracks().forEach(function (t) { t.onended = function () { if (self.stream === stream && self.lost) self.lost(); }; });
     });
   },
   /* stops at once and keeps nothing: the screen that was recording is gone */
   cancel: function () {
     var self = this, rec = self.rec;
-    self.gen++;
+    self.gen++; self.lost = null; AWAKE.off();
     if (self.tap) { self.tap.drop(); self.tap = null; }
     self.rec = null; self.chunks = [];
     try { if (rec) { rec.ondataavailable = null; rec.onstop = null; if (rec.state !== 'inactive') rec.stop(); } } catch (e) {}
@@ -2039,15 +2273,21 @@ var Rec = {
     var self = this;
     return new Promise(function (resolve) {
       if (!self.rec) { resolve(null); return; }
-      var rec = self.rec;
-      rec.onstop = function () {
-        var blob = new Blob(self.chunks, { type: rec.mimeType || 'audio/webm' }), pcm = null;
-        if (self.tap) { try { pcm = self.tap.finish(); } catch (e0) { pcm = null; } self.tap = null; }
-        try { self.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
-        self.rec = null;
-        resolve({ blob: blob, secs: Math.round((Date.now() - self.t0) / 1000), mime: blob.type || 'audio/webm', pcm: pcm });
-      };
-      try { rec.stop(); } catch (e) { self.rec = null; resolve(null); }
+      var rec = self.rec, stream = self.stream, pieces = self.chunks, tap = self.tap, secs = Math.round((Date.now() - self.t0) / 1000);
+      self.rec = null; self.stream = null; self.tap = null; self.lost = null; AWAKE.off();
+      var over = false;
+      function end() {
+        if (over) return;
+        over = true;
+        var blob = new Blob(pieces, { type: rec.mimeType || 'audio/webm' }), pcm = null;
+        if (tap) { try { pcm = tap.finish(); } catch (e0) { pcm = null; } }
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+        resolve(blob.size ? { blob: blob, secs: secs, mime: blob.type || 'audio/webm', pcm: pcm } : null);
+      }
+      rec.onstop = end;
+      /* a recorder that the phone already stopped, or that never says that it stopped: its last piece has a moment to come, and the page goes on */
+      if (rec.state === 'inactive') { setTimeout(end, 500); return; }
+      try { rec.stop(); setTimeout(end, 5000); } catch (e) { setTimeout(end, 500); }
     });
   }
 };
@@ -2199,7 +2439,7 @@ function praise() { return PRAISE[Math.floor(Math.random() * PRAISE.length)]; }
 var SEQ = Math.floor(Math.random() * 900) + 1;   // a number for each answer of this visit: two answers of the same instant stay different
 var SENDING = 0;      // answers at the start of Q that are in a request now; they stay in Q, and in the phone, until the sheet answers
 var CHUNK = 200;      // answers in one request, at most
-var DAY_END = 0;      // the moment when the day of Honduras ends, by the clock of the sheet
+var DAY_END = 0, DAY_MAX = 0;      // the first and the last moment at which the day of Honduras can end, by the clock of the sheet (dayIs)
 var PENDS = [];       // tries to save that the sheet has not answered: [{sid, json}]. json: the progress that was sent, kept whole until the sheet answers
 var PEND_MAX = 8;     // tries that can wait for an answer at the same time. With eight waiting, no ninth is made: the eighth is sent again (audit A40)
 var PEND_IDS = 200;   // a list kept by a page of an earlier version can be longer, and its old tries have only their id (json '')
@@ -2242,6 +2482,13 @@ function devId() {
    it (this page starts from the count S.rev, and the sheet writes the try only when it still has that count). PAGE: this visit, three letters and digits made
    by chance at each sign in. KIN: the visit that wrote the copy of the progress that this page took from the phone, or PAGE when there was none. */
 var PAGE = '', KIN = '';
+/* The name of a visit: three letters or digits made by chance, that the record of the account and the list of saves of the sheet do not have. Two visits with the same name (1 of 46 656) were taken
+   for one, and what one of them did could be left out (version 1.1.7, found with the random histories). */
+function newVisit(st) {
+  var o = OWN.who(S.me), known = [].concat(o && isArr(o.c) ? o.c : [], st && isArr(st.sids) ? st.sids : []).join(' '), p = '', i;
+  for (i = 0; i < 60 && (!p || known.indexOf(p) >= 0); i++) p = chance(3);
+  return p;
+}
 function newSid() { return devId() + '.' + ((Number(S.rev) || 0) + 1).toString(36) + '.' + PAGE + KIN + (SEQ++).toString(36); }
 /* The copies of the progress that this page took from the phone at its sign in, newest first, until a save of this page is in the sheet:
    { json, dev, page, rev }. The first one is the copy itself (the visit "page" wrote it, from the count rev); the ones after it (rec.was) are the copies
@@ -2251,17 +2498,40 @@ function newSid() { return devId() + '.' + ((Number(S.rev) || 0) + 1).toString(3
    just closed can arrive after the next page signed in: it has the work of the copy, and not what the next page did with it.
    copyInside: the place in ADOPT of the newest copy that is inside a save of the sheet, or -1. A copy is inside a save of the visit that wrote it or of a visit
    that took it, when the count of that save is over the one that the copy started from. */
-var ADOPT = [];
+var ADOPT = [], TOOK = null;
 function copyInside(sids) {
-  var i, j, m;
-  for (i = 0; i < ADOPT.length; i++) for (j = 0; j < sids.length; j++) {
-    m = /^([a-z][a-z0-9]{7})\.([a-z0-9]{1,4})\.([a-z0-9]{3})([a-z0-9]{3})[a-z0-9]+$/.exec(String(sids[j]));
-    if (m && m[1] === ADOPT[i].dev && parseInt(m[2], 36) > ADOPT[i].rev && (m[3] === ADOPT[i].page || m[4] === ADOPT[i].page)) return i;
+  var i, j, m, a;
+  for (i = 0; i < ADOPT.length; i++) {
+    a = ADOPT[i];
+    if (a.v && !(TOOK && (TOOK.v || TOOK.guess) === a.v)) continue;          // a copy that this same visit wrote: only the one that another tab took can be in the saves of that tab
+    for (j = 0; j < sids.length; j++) {
+      m = /^([a-z][a-z0-9]{7})\.([a-z0-9]{1,4})\.([a-z0-9]{3})([a-z0-9]{3})[a-z0-9]+$/.exec(String(sids[j]));
+      if (m && m[1] === a.dev && parseInt(m[2], 36) > a.rev && (m[4] === a.page || (m[3] === a.page && !a.v) || (TOOK && (TOOK.v === a.v || TOOK.page === a.page) && TOOK.by.indexOf(m[3]) >= 0)) && !(a.v && m[3] === a.page)) return i;
+    }
   }
   return -1;
 }
 /* what a page writes in the phone (rti_st_<number>): its progress, where it comes from, the tries that wait, and whose it is */
-function phoneCopy() { return JSON.stringify({ rev: S.rev, base: S.synced, state: S.state, pend: PENDS, dev: devId(), page: PAGE, was: ADOPT.length ? ADOPT : undefined }); }
+function phoneCopy() { return JSON.stringify({ rev: S.rev, base: S.synced, state: S.state, pend: PENDS, dev: devId(), page: PAGE, v: COPIES.length ? COPIES[COPIES.length - 1].v : 0, was: ADOPT.length ? ADOPT : undefined }); }
+/* The copies that this visit made for the phone and that have something that the sheet does not have, newest last (version 1.1.7, audit A61):
+   { v, at, kept, q, json, rev }. v: the number of the copy, which is also in the copy. at: the moment of the work. kept: the moment at which the phone wrote it
+   whole, or 0 when the phone refused it. q: the answers that waited (ansKey). json, rev: the progress, and the count of saves that it started from. */
+var COPIES = [], COPY_N = 0;
+function copied() {
+  var json, q, last = COPIES[COPIES.length - 1];
+  if (!Q.length && !dirty()) { COPIES = []; return; }
+  json = JSON.stringify(S.state); q = Q.map(ansKey);
+  if (last && last.json === json && last.q.join() === q.join()) return;
+  COPIES.push({ v: ++COPY_N, at: Date.now(), kept: 0, q: q, json: json, rev: S.rev });
+  if (COPIES.length > 8) COPIES.shift();
+}
+/* A write that waits, because this tab has just woken up (slept): the work gets its number and its moment now, and the phone knows at once that this tab has work that it does
+   not have yet. So another tab that asks for the account in the meantime waits, and does not take it (the case of audit A30 when the tab woke up just before the answer). */
+function willKeep() { copied(); if (COPIES.length && !COPIES[COPIES.length - 1].kept) OWN.mark(S.me, true); }
+/* the sheet has a save of this page with this progress: that copy and the ones before it are settled */
+function savedCopies(json) { for (var i = COPIES.length - 1; i >= 0; i--) if (COPIES[i].json === json) { COPIES = COPIES.slice(i + 1); return; } }
+/* the copies as takeState() needs them, newest first */
+function copyList(copies, dev, page) { return copies.slice().reverse().map(function (c) { return { json: c.json, dev: dev, page: page, rev: c.rev, v: c.v, o: 1000 + c.v }; }); }
 function isArr(x) { return Object.prototype.toString.call(x) === '[object Array]'; }
 function canonNum(x) { x = String(x === null || x === undefined ? '' : x).trim(); return /^\d+$/.test(x) ? String(parseInt(x, 10)) : x; }
 function qKey() { return 'rti_q_' + S.me; }
@@ -2276,7 +2546,9 @@ function ansKey(a) { return a ? a.t + '|' + a.q + '|' + a.item + '|' + a.n : '';
 function saveQ() {
   /* A tab that is not the owner of its account writes nothing in the phone (decision D-73). keepNow() already said so; the answer of a save called this
      function directly: a tab that had lost its account in the meantime wrote its list and not its progress (version 1.1.6). */
-  if (S.me === '' || !OWN.mine(S.me)) return true;
+  if (S.me === '') return true;
+  if (slept()) { QFAIL = 1; return true; }          // the next keepNow() writes the list
+  if (!OWN.mine(S.me)) return true;
   if (ALONE) return false;
   var kept = [], mine = {};
   try { kept = JSON.parse(LS.get(qKey()) || '[]'); } catch (e) { kept = []; }
@@ -2322,14 +2594,21 @@ function phoneFail() {
   setTimeout(function () { if (s === SESSION && PHONE_BAD && S.pin && S.state && S.me !== '') flush(true); }, 0);
 }
 /* the two records are written: they are the pair that the phone has whole now */
-function phoneGood() { PHONE_BAD = false; PHONE_OWES = false; WHOLE = [LS.get(qKey()), LS.get(stKey())]; }
+function phoneGood() {
+  var last = COPIES[COPIES.length - 1];
+  PHONE_BAD = false; PHONE_OWES = false; WHOLE = [LS.get(qKey()), LS.get(stKey())];
+  if (last && !last.kept) last.kept = Date.now();
+}
 function keepNow() {
   var owed = KEEP || QFAIL || PHONE_BAD;
   KEEP = 0;
   /* a tab that is not the owner of its account writes nothing in the phone (decision D-73): neither the list nor the copy */
-  if (S.me === '' || !S.state || !S.pin || !OWN.mine(S.me)) return;
+  if (S.me === '' || !S.state || !S.pin) return;
+  if (slept()) { willKeep(); KEEP = 1; afterWaking().then(function () { if (KEEP) keepNow(); }); return; }          // the work has its number and its moment now, and is written later
+  if (!OWN.mine(S.me)) return;
   QFAIL = 0;
   if (ALONE) { phoneFail(); return; }          // a phone that writes nothing: its records are not touched
+  copied();
   var ok = owed ? saveQ() : true;
   if (ok) {
     if (JSON.stringify(S.state) === S.synced) { PENDS = []; ok = LS.del(stKey()); }
@@ -2341,7 +2620,7 @@ function keepNow() {
 function keepState() {
   /* new work that the sheet does not have: the mark does not go on saying "Saved" (version 1.1.3, audit A06) */
   if (!flushing && (Q.length > SENDING || dirty())) { var mk = document.getElementById('sync'); if (mk && /^Saved/.test(mk.textContent)) mk.textContent = ''; }
-  if (KEEP) return;
+  if (KEEP) { Promise.resolve().then(function () { if (KEEP) willKeep(); }); return; }          // a write that waits (this tab has just woken up): the new work gets its number and its moment too
   KEEP = 1;
   Promise.resolve().then(function () { if (KEEP) keepNow(); });
 }
@@ -2351,6 +2630,7 @@ function keepState() {
    that lost the account is not kept: that tab shows "This page is open in another tab", and the question is asked by the tab that is active. */
 function ownAgain() {
   if (S.me === '' || !S.pin || !S.state || !OWN.mine(S.me)) return;
+  copied();
   var q = Q.length ? JSON.stringify(Q) : null;
   var st = JSON.stringify(S.state) === S.synced ? null : phoneCopy();
   var ok = true;
@@ -2359,12 +2639,37 @@ function ownAgain() {
   if (ok) phoneGood(); else phoneFail();                    // together or not at all (audit A46)
   OWN.mark(S.me, onlyHere());
 }
-/* The day changes at midnight of Honduras. Every answer of the sheet says how long is left, so a page that stays open
-   past midnight gives the kilometers to the new day without trusting the clock setting of the phone. */
-function dayCheck() {
+/* The day changes at midnight of Honduras. Every answer of the sheet says which day it is and how long is left, so a page that stays open
+   past midnight gives the kilometers to the new day without trusting the clock setting of the phone.
+   The sheet read its clock at some moment between the question of the page and its answer, and the page cannot know at which one: a request can be slow on its
+   way up, or its answer on its way down. So the day ends between "question + time left" (DAY_END) and "answer + time left" (DAY_MAX). A quicker answer
+   brings the two closer; an answer that does not agree with them (somebody changed the clock of the phone) takes their place.
+   The page goes on to the next day at the FIRST of the two moments: an answer that the student gives after midnight never counts for the day before
+   (version 1.1.7, audit A60). Before, the page counted the time left from the moment at which it read the answer: an answer that took five seconds moved
+   midnight five seconds, and the first right answers of the new day went to the day before, which could be full already (31 answers, 30 kilometers).
+   What can happen now: in the last moments of a day, no more than the time that the quickest answer of the sheet took, an answer counts for the day that begins. */
+function dayRoll() {
   var rolled = false;
-  while (DAY_END && S.today && Date.now() >= DAY_END) { S.today = addDays(S.today, 1); DAY_END += 86400000; rolled = true; }
-  if (rolled) { POOL = null; BACK_AT = 0; setTimeout(comeBack, 0); }
+  while (DAY_END && S.today && Date.now() >= DAY_END) { S.today = addDays(S.today, 1); DAY_END += 86400000; DAY_MAX += 86400000; rolled = true; }
+  return rolled;
+}
+function dayCheck() { if (dayRoll()) { POOL = null; BACK_AT = 0; setTimeout(comeBack, 0); } }
+/* What an answer of the sheet says about the day. True when the day of the page changed with it. */
+function dayIs(r) {
+  var was = S.today, left = r.asked ? Number(r.left) : 0, lo, hi, far;
+  if (!r.today) return false;
+  if (left > 0) {
+    lo = r.asked + left; hi = r.read + left;
+    if (DAY_END && was) {          // what the page knew already, moved to the end of the same day
+      far = 86400000 * Math.round((Date.parse(r.today + 'T00:00:00Z') - Date.parse(was + 'T00:00:00Z')) / 86400000);
+      if (DAY_END + far <= hi && DAY_MAX + far >= lo) { lo = Math.max(lo, DAY_END + far); hi = Math.min(hi, DAY_MAX + far); }
+    }
+    DAY_END = lo; DAY_MAX = hi;
+  }
+  S.today = r.today;
+  /* midnight can have passed since the sheet read its clock: the page goes on to the next day, and asks again */
+  if (dayRoll()) setTimeout(function () { BACK_AT = 0; comeBack(); }, 0);
+  return S.today !== was;
 }
 
 function logAttempt(item, step, n, hint, ok, ans, err, sec, idSuffix, tag) {
@@ -2382,7 +2687,8 @@ var flushing = null, flushNext = null, flushWant = false, flushTold = false, flu
 function flush(withState, leaving, again, more) {
   /* only the tab that owns the account sends (decision D-73); a tab that lost it stops here and waits. With nobody signed in there is nothing to send: a
      save that was waiting for the one before it could still start after the account was gone (version 1.1.6). */
-  if (S.me === '' || !S.pin) return Promise.resolve(false);
+  if (S.me === '' || !S.pin) { if (OWED.length) owedGo(); return Promise.resolve(false); }
+  if (!leaving && slept()) return afterWaking().then(function () { return flush(withState, leaving, again, more); });
   if (!OWN.mine(S.me)) { otherTab(); return Promise.resolve(false); }
   if (flushing) {
     flushWant = flushWant || !!withState;
@@ -2412,7 +2718,7 @@ function flush(withState, leaving, again, more) {
     else {
       if (lastP && lastP.json && PENDS.length >= PEND_MAX) { try { held = JSON.parse(lastP.json); } catch (e0) { held = null; } }
       if (held && typeof held === 'object') { sid = lastP.sid; sent = lastP.json; state = held; }
-      else { sid = newSid(); PENDS.push({ sid: sid, json: sent }); while (PENDS.length > PEND_IDS) PENDS.shift(); }
+      else { copied(); sid = newSid(); PENDS.push({ sid: sid, json: sent, o: 1000 + (COPIES.length ? COPIES[COPIES.length - 1].v : 0) }); while (PENDS.length > PEND_IDS) PENDS.shift(); }
     }
     keepNow();
   }
@@ -2431,15 +2737,14 @@ function flush(withState, leaving, again, more) {
        sheet does not is sent again below, from where the page stands now. */
     var here = S.rev === from;
     if (conflict) { if (here) { takeState(r.state, true); flushJoined = true; } }
-    else if (wrote) { if (here) { S.synced = sent; S.rev = r.rev; PENDS = []; ADOPT = []; } }
+    else if (wrote) { if (here) { S.synced = sent; S.rev = r.rev; PENDS = []; ADOPT = []; savedCopies(sent); } }
     else if (send && r.tooBig === true) {
       /* the sheet did not write this try and never will (it does not fit in its cell): it does not wait for an answer any more */
       PENDS = PENDS.filter(function (p) { return p.sid !== sid; });
       if (!flushTold) { flushTold = true; toast('Your progress could not be saved. Tell your teacher.'); }
     }
     keepNow();
-    if (Number(r.left) > 0) DAY_END = Date.now() + Number(r.left);
-    if (r.today && S.today && r.today !== S.today) { S.today = r.today; POOL = null; BACK_AT = 0; setTimeout(comeBack, 0); }   // a new day began while the page was open
+    if (dayIs(r)) { POOL = null; BACK_AT = 0; setTimeout(comeBack, 0); }   // a new day began while the page was open
     /* more to do: the rest of a long list, or the state joined after a conflict (twice at most) */
     if ((Q.length && took > 0) || (conflict && !(again >= 2))) return flush(withState || conflict, leaving, conflict ? (again || 0) + 1 : again, more);
     /* The progress changed while this save was on its way, or this request carried answers only: what still waits is sent now, and "Saved" is
@@ -2471,6 +2776,10 @@ function takeState(st, join) {
   delete next.sids; delete next.sidx;          // the ids of the last saves are the bookkeeping of the sheet, not progress
   normTr(next);
   var received = JSON.stringify(next);
+  /* The copies of this visit go in front of the others (version 1.1.7, audit A61). Another tab can have taken one of them while this page still works: a tab that wakes up goes on for a moment
+     before the browser tells it. Its next save finds the save of that tab, and what that tab took is not added again. */
+  var alone = !TOOK;
+  if (join && mine && alone) { TOOK = tookOf({ me: S.me, page: PAGE, copies: COPIES }); ADOPT = copyList(COPIES, S.me === '' ? '' : devId(), PAGE).concat(ADOPT); }
   if (join && mine) {
     /* A save of this page that the sheet has, although its answer never arrived: what was sent then is the starting point now.
        Without this, the same progress would be added a second time. */
@@ -2483,7 +2792,10 @@ function takeState(st, join) {
        page then does not add. */
     /* a copy that this page took from the phone is inside a save that the sheet has: it is the starting point, and only what came after it is added
        (version 1.1.6, audit A54) */
-    var old = hit < 0 ? copyInside(sids) : -1;
+    var old = copyInside(sids.filter(function (x) { return !PENDS.some(function (p) { return p.sid === x; }); }));          // a try that is known says exactly what it had: it is no news of a copy
+    /* The sheet can have both: a try of this page, and a save of a tab that took a copy (version 1.1.7: the list has the last save of each visit). The later of the two is the starting
+       point. o is their order: the copies that came with the copy of the phone (0), its tries (1 to 2), that copy (2), and the tries and the copies of this visit (1000 and more). */
+    if (hit >= 0 && old >= 0) { if (ADOPT[old].o >= (PENDS[hit].o || 0)) hit = -1; else old = -1; }
     var blind = hit < 0 && old < 0 && PENDS.length > 0 && dropped > before + 1;
     try { base = JSON.parse(hit >= 0 ? (PENDS[hit].json || 'null') : (old >= 0 ? ADOPT[old].json : (blind ? 'null' : (S.synced || 'null')))); } catch (e) { base = null; }
     base = base && typeof base === 'object' ? base : null;
@@ -2497,7 +2809,7 @@ function takeState(st, join) {
       var n = JSON.parse(received), m = JSON.parse(a.json);
       joinState(n, back ? addedSince(m, base) : m, base);
       normTr(n);
-      return { json: JSON.stringify(n), dev: a.dev, page: a.page, rev: Math.max(a.rev, S.rev) };
+      return { json: JSON.stringify(n), dev: a.dev, page: a.page, rev: Math.max(a.rev, S.rev), v: a.v, o: a.o };
     }).filter(function (a) { return a.json !== received; });
     if (back) mine = addedSince(mine, base);
     joinState(next, mine, base);
@@ -2506,6 +2818,15 @@ function takeState(st, join) {
   /* An answer of the sheet with another count of saves settles every try that waited (version 1.1.5, audit A40): one of them at most is in
      the sheet (the one found above), and the others started from a count that the sheet has left behind: it will never write them.
      With the same count nothing was written since, and the tries go on waiting. */
+  if (join && mine && alone) {
+    /* each copy of this visit as it is with what the sheet has now; one that has nothing more than the sheet is the same as the sheet */
+    COPIES.forEach(function (c) {
+      var a = ADOPT.filter(function (x) { return x.v === c.v; })[0];
+      c.json = a ? a.json : received; c.rev = a ? a.rev : S.rev;
+    });
+    ADOPT = ADOPT.filter(function (a) { return !a.v; });
+    TOOK = null;
+  }
   if (S.rev !== before) PENDS = [];
   if (!(join && mine)) ADOPT = [];          // this page had nothing that the sheet does not have
   S.state = next;
@@ -2760,17 +3081,21 @@ function retryScreen(msg) {
     el('h1', {}, 'Road to Intermediate'),
     el('div', { class: 'card', id: 'retry' },
       el('p', { id: 'retrymsg' }, msg),
-      el('p', { class: 'muted' }, 'Answers that were not saved yet stay on this phone.'),
+      el('p', { class: 'muted' }, OWED.length ? 'This tab has answers that are not saved yet. Do not close it.' : 'Answers that were not saved yet stay on this phone.'),
       el('button', { class: 'primary', id: 'retrybtn', onclick: start }, 'Try again')),
     el('p', { style: 'text-align:center;margin-top:18px' }, el('button', { class: 'link', id: 'usepin', onclick: function () { loginScreen(''); } }, 'Sign in with my number and PIN')));
 }
 
 function start() {
   if (!GAS && !API_URL) { notLinked(); return; }
+  /* a sign out that the phone did not let end: it ends now, before anything else (audit A62) */
+  var out = outMark();
+  if (out && keyGone()) out = outMark('');
+  if (out) { if (out === '1') outScreen(); else loginScreen(''); return; }
   var n0 = LS.get('rti_num'), p0 = LS.get('rti_tok');
   if (!(n0 && p0)) { loginScreen(''); return; }
   show(el('div', { class: 'card' }, el('p', {}, 'Opening\u2026')));
-  doLogin(n0, p0, false).catch(function (e) {
+  doLogin(n0, p0, false, false, true).catch(function (e) {
     if (e && e.net) { retryScreen(e.message); return; }
     LS.del('rti_tok'); loginScreen(/Wrong number|not active|Too many/.test(e.message) ? '' : e.message);
   });
@@ -2793,45 +3118,49 @@ function consentScreen(n, p, board) {
       } }, 'Continue')));
 }
 
-function doLogin(n, p, consent, again) {
+function doLogin(n, p, consent, again, key) {          // key: p is the key that the phone keeps, and nobody wrote a PIN now
   setSync('');
   var asked = OWN.probe(canonNum(n));          // is this account alive in another tab? asked now, while the sheet checks the sign in
-  return call('login', n, p, consent).then(function (r) {
-    if (r.old) return doLogin(n, p, consent);          // this tab slept while the sheet answered: it asks again
+  return call('login', n, p, consent).then(function (r) { return slept() ? afterWaking().then(function () { return r; }) : r; }).then(function (r) {
+    if (r.old) return doLogin(n, p, consent, false, key);          // this tab slept while the sheet answered: it asks again
     if (r.needConsent) { consentScreen(n, p, r.board !== false); return; }
     return OWN.enter(String(r.student), asked).then(function (free) {
     /* this account is open and alive in another tab of this browser: this tab waits, and takes nothing of the student (decision D-73).
        'unsaved': that tab does not answer, and it had answers that are not saved (audit A53) */
-    if (free !== true) { waitScreen(n, String(r.student), free === 'unsaved' ? 'unsaved' : ''); return; }
+    if (free !== true) { waitScreen(n, String(r.student), free === 'unsaved' ? 'unsaved' : '', key ? '' : r.token); return; }
+    if (key && keyChanged(p)) { OWN.release(String(r.student)); start(); return; }          // somebody signed out while this page was opening (audit A62)
     /* The copy of this phone started from a later save than this answer knows: the answer is old, and the sheet is asked one more time (version 1.1.6, found
        with the random histories). Before, the page went back to the older progress and forgot which saves were on their way: an answer of the day,
        or a kilometer, was counted twice. A count that is lower again is a progress that the teacher deleted: takeState knows what to do. */
-    if (!again && newerCopy(String(r.student), r.state)) return doLogin(n, p, consent, true);
+    if (!again && newerCopy(String(r.student), r.state)) return doLogin(n, p, consent, true, key);
     var last = LS.get('rti_num'), rec = null;
     SESSION++;
     flushing = null; flushNext = null; flushWant = false; flushJoined = false;       // no save of an earlier session is waited for (its answer is not delivered any more)
-    S.num = n; S.pin = r.token || p; S.me = String(r.student); S.missions = r.missions || []; S.config = r.config || {}; S.feedback = r.feedback; S.notes = r.notes || {}; S.today = r.today;
+    S.num = n; S.pin = r.token || p; S.me = String(r.student); S.missions = r.missions || []; S.config = r.config || {}; S.feedback = r.feedback; S.notes = r.notes || {};
     S.name = String(r.name || '').slice(0, 16);
     S.group = r.group || null; GROUP_AT = Date.now(); S.board = null; BOARD_AT = 0; BOARD_KM = -1; BOARD_TAB = ''; POOL = null; S.kahoots = r.kahoots || [];
     Q = []; SENDING = 0; SIGN_SURE = false; GONE = {}; PHONE_BAD = false; PHONE_TOLD = false; PHONE_OWES = false; QFAIL = 0;
     WHOLE = [LS.get(qKey()), LS.get(stKey())];          // what this phone has for this student: it was written whole
     ALONE = OWN.alone(); DEV_ID = ''; DEV_KEY = ALONE ? chance(20) : ''; devId();          // the name of this browser is made now, while the phone writes
-    if (Number(r.left) > 0) DAY_END = Date.now() + Number(r.left);
+    dayIs(r);
     /* progress that this phone could not save before it closed: it is joined with what the sheet has now */
     try { rec = ALONE ? null : JSON.parse(LS.get(stKey()) || 'null'); } catch (e0) { rec = null; }
-    PENDS = []; ADOPT = []; PAGE = chance(3); KIN = PAGE;
+    PENDS = []; ADOPT = []; PAGE = newVisit(r.state); KIN = PAGE; COPIES = []; COPY_N = 0;
     if (rec && rec.state && typeof rec.state === 'object') {
       S.state = rec.state; S.synced = typeof rec.base === 'string' ? rec.base : '';
       S.rev = Number(rec.rev) > 0 ? Math.floor(Number(rec.rev)) : 0;         // the count of saves that this kept progress started from
-      if (isArr(rec.pend)) PENDS = rec.pend.filter(function (x) { return x && typeof x.sid === 'string' && typeof x.json === 'string'; }).slice(-PEND_IDS);
+      if (isArr(rec.pend)) PENDS = rec.pend.filter(function (x) { return x && typeof x.sid === 'string' && typeof x.json === 'string'; }).slice(-PEND_IDS).map(function (x, i) { return { sid: x.sid, json: x.json, o: 1 + i / 1000 }; });
       if (typeof rec.page === 'string' && /^[a-z0-9]{3}$/.test(rec.page)) {
         KIN = rec.page;
-        ADOPT = [{ json: JSON.stringify(rec.state), dev: String(rec.dev || ''), page: rec.page, rev: S.rev }]
-          .concat((isArr(rec.was) ? rec.was : []).filter(function (x) { return x && typeof x.json === 'string' && typeof x.page === 'string'; })).slice(0, 4);
+        ADOPT = [{ json: JSON.stringify(rec.state), dev: String(rec.dev || ''), page: rec.page, rev: S.rev, o: 2 }]
+          .concat((isArr(rec.was) ? rec.was : []).filter(function (x) { return x && typeof x.json === 'string' && typeof x.page === 'string'; })
+            .map(function (x) { return { json: x.json, dev: x.dev, page: x.page, rev: x.rev, o: 0 }; })).slice(0, 4);
       }
       takeState(r.state, true);
     } else { S.state = null; S.synced = ''; takeState(r.state, false); }
-    LS.set('rti_num', n); LS.set('rti_tok', S.pin); LS.del('rti_pin');
+    OWN.note(S.me, PAGE + '<' + (KIN !== PAGE ? KIN + '.' + (Number(rec.v) || 0) : ''));          // which copy this visit found in the phone (audit A61)
+    LS.set('rti_num', n); KEPT = LS.set('rti_tok', S.pin) || !!LS.get('rti_tok'); LS.del('rti_pin');
+    if (outMark() && LS.get('rti_tok') === S.pin) outMark('');          // the key of the sign out that did not end is not there any more: this one took its place
     restoreQ(last);
     keepNow();
     if (Q.length || dirty()) flush(true);
@@ -2847,17 +3176,18 @@ function newerCopy(me, st) {
   return !!rec && Number(rec.rev) > (Number(st && st.rev) || 0);
 }
 /* The screen of a tab that waits because the account is active in another tab. It holds nothing of the student: no token and no progress.
-   how: 'unsaved' = the other tab has answers that are not saved yet (it is asleep, or it cannot save now), and the account stays with it; 'lost' = this
-   tab lost the account while it had answers that the phone had refused to keep (audit A53). */
-var WAITS = null;          // the account that this screen waits for: { n, me, how }
-function waitScreen(n, me, how) {
-  WAITS = { n: n, me: me, how: how || '' };
+   how: 'unsaved' = the other tab has answers that are not saved yet (it is asleep, or it cannot save now), and the account stays with it; 'owed' = this
+   tab lost the account with answers that only its memory has, and it is saving them (OWED, audit A61); 'lost' = the sheet did not take them. */
+var WAITS = null;          // the account that this screen waits for: { n, me, how, key }
+function waitScreen(n, me, how, key) {          // key: the sign in that the student has just done here with his PIN, when the account is held by a tab that does not answer
+  WAITS = { n: n, me: me, how: how || '', key: how === 'unsaved' ? key || '' : '' };
   show(
     el('h1', { id: 'othertab' }, 'This page is open in another tab'),
     el('div', { class: 'card' },
       how === 'unsaved' ? el('p', { id: 'unsavedtab' }, 'The other tab has answers that are not saved yet. Go back to the other tab and wait for Saved \u2713. Then continue here.')
-        : (how === 'lost' ? el('p', { id: 'losttab' }, 'Use one tab at a time. The last answers of this tab were not saved.')
-          : el('p', {}, 'Use one tab at a time, so your kilometers are counted once. Your answers are safe.')),
+        : (how === 'owed' ? el('p', { id: 'owedtab' }, 'This tab has answers that are not saved yet. Do not close it. It saves them by itself when the internet works, and then it says: Your answers are safe.')
+          : (how === 'lost' ? el('p', { id: 'losttab' }, 'Use one tab at a time. The last answers of this tab were not saved. Tell your teacher.')
+            : el('p', {}, 'Use one tab at a time, so your kilometers are counted once. Your answers are safe.'))),
       el('button', { class: 'primary', id: 'herebtn', onclick: function () { continueHere(n, me); } }, 'Continue here'),
       el('div', { style: 'height:10px' }),
       how === 'unsaved' ? el('button', { class: 'small', id: 'closedbtn', onclick: function () { continueHere(n, me, true); } }, 'I closed the other tab') : null,
@@ -2870,22 +3200,27 @@ function waitScreen(n, me, how) {
    tab there is none, and the student signs in with the number and the PIN. sure: the student says that the other tab is closed (audit A53). */
 function continueHere(n, me, sure) {
   var tok = canonNum(LS.get('rti_num')) === me ? (LS.get('rti_tok') || '') : '';
+  /* the phone can have no key of this student (another one used it in the meantime, or the sign out was cut), and the student has just written his PIN here, in this tab: the notice
+     keeps that sign in. Before version 1.1.7 "I closed the other tab" went back to the sign-in form, and the notice came again: he could not enter his account on that phone. */
+  var typed = WAITS && WAITS.me === me ? WAITS.key : '';
   WAITS = null;
+  if (typed) tok = typed;
+  else if (outMark()) { start(); return; }          // somebody signed out in another tab and the phone did not let it end (audit A62)
   if (!tok) { loginScreen(''); return; }
   show(el('div', { class: 'card', id: 'opening' }, el('p', {}, 'Opening\u2026')));
   try { NAV.off(); } catch (e0) {}
   OWN.take(me, sure).then(function (ok) {
-    if (!ok) { waitScreen(n, me, 'unsaved'); return; }
-    return doLogin(n, tok, false);
+    if (!ok) { waitScreen(n, me, 'unsaved', typed); return; }
+    return doLogin(n, tok, false, false, tok !== typed);
   }).catch(function (e) { if (e && e.net) retryScreen(e.message); else loginScreen(e && e.message ? e.message : ''); });
 }
 /* This tab is not the owner of its account any more: it keeps nothing of the student in the page, changes nothing in the phone and stops.
    live = true: another tab took the account just now, or this tab gave it: that tab is alive, and this one waits with the notice.
    Otherwise this tab found it out by itself (it slept): it asks the owner. No answer means that the other tab was closed, and this tab
    opens again by itself. */
-function otherTab(live) {
+function otherTab(live, gave) {          // gave: this tab handed the account over, with everything in the phone
   if (S.me === '' || !S.pin) return;
-  var n = S.num, me = S.me, lost = onlyHere();          // lost: the account was taken with "I closed the other tab", and this tab was not closed (audit A53)
+  var n = S.num, me = S.me, box = pack(live === true, gave === true);          // box: the work that only this tab has (audit A61; before, it was thrown away)
   KEEP = 0;
   /* what the activity of this tab still had to do must not draw over the notice (version 1.1.3, found with audit A30): before, a tab that
      lost its account in the middle of an answer went on to the next question, with no notice, and what was answered there was kept nowhere */
@@ -2897,8 +3232,92 @@ function otherTab(live) {
   try { clearTimeout(toast.h); document.getElementById('toast').style.display = 'none'; } catch (e) {}
   try { TTS.stop(); } catch (e1) {}
   setSync('');
-  waitScreen(n, me, lost ? 'lost' : '');
-  if (live !== true && !lost) OWN.alive(me).then(function (yes) { if (!yes && S.me === '' && document.getElementById('othertab')) continueHere(n, me); });
+  COPIES = [];
+  waitScreen(n, me, box ? 'owed' : '');
+  if (box) { OWED.push(box); owedGo(); }
+  else if (live !== true) OWN.alive(me).then(function (yes) { if (!yes && S.me === '' && document.getElementById('othertab')) continueHere(n, me); });
+}
+/* ---- What a tab still owes when it loses its account (version 1.1.7, audit A61) ----
+   A phone can refuse every write, the mark of the account too. Then another tab can take the account while this one is busy or asleep with answers that only its
+   memory has. Before, this tab threw them away when it woke up: two right answers, one row and one kilometer. Now they go in a box: the answers that waited, the
+   progress of that moment, and what the page needs to join it. The screen and the session are emptied as always, and the box goes to the sheet by itself: at once, when the
+   student or the connection comes back, and every few seconds (3, 6, 12… one minute at most), while this tab is open. It writes nothing in the phone.
+   For the sheet the box is this same visit that goes on saving. Nothing is counted twice, because each side knows what the other one has:
+     - the tab that took the account wrote which copy of this visit it found (OWN.note), and its saves say that they come from it: the box adds only what came after that copy;
+     - when the box is saved first, the other tab finds a save of the visit that wrote its copy (copyInside), and adds only what itself did.
+   What this tab did AFTER the account was taken, before it knew, is not in the box: that question is asked again by the tab that has the account (audit A30). */
+var OWED = [];
+function pack(live, gave) {
+  var o = OWN.who(S.me), had = null, i, t, b;
+  for (i = COPIES.length - 1; i >= 0 && !had; i--) if (!o || COPIES[i].at <= Number(o.t)) had = COPIES[i];
+  if (!had) return null;
+  b = { num: S.num, pin: S.pin, me: S.me, dev: devId(), page: PAGE, kin: KIN, copies: COPIES, synced: S.synced, rev: S.rev, pends: PENDS, busy: false, live: live };
+  t = tookOf(b);
+  /* the tab that took the account has all of it: this tab gave it, or the other one says so. In any doubt there is a box: it finds out what the sheet has, and adds nothing twice. */
+  if (o && had.kept && (t.sure ? t.v >= had.v : gave)) return null;
+  b.state = JSON.parse(had.json);
+  b.q = Q.filter(function (a) { return had.q.indexOf(ansKey(a)) >= 0; });
+  b.adopt = copyList(COPIES, b.dev, PAGE).concat(ADOPT);
+  return b;
+}
+/* What the tabs that came after this visit have of its work: v = the number of the copy that the first of them found (0 = none), page = the visit that wrote it,
+   by = all of them, sure = their notes say it. guess: the last copy that the phone had when the account was taken. It is used when there is no note (a page of an earlier version, a record that was
+   erased, a phone that refused it), and when a save of the sheet says that it comes from this visit and the notes do not say how (two tabs that opened at once: one note was lost). */
+function tookOf(b) {
+  var o = OWN.who(b.me), c = o && isArr(o.c) ? o.c.map(String) : [], at = -1, i, m, out = { v: 0, page: '', by: [], sure: false, guess: 0 };
+  for (i = b.copies.length - 1; i >= 0 && !out.guess; i--) if (b.copies[i].kept && (!o || o.id === TAB_ID || b.copies[i].kept <= Number(o.t))) out.guess = b.copies[i].v;
+  for (i = 0; i < c.length && at < 0; i++) if (c[i].slice(0, 4) === b.page + '<') at = i;
+  if (at > 0) {
+    out.sure = true;
+    out.by = c.slice(0, at).map(function (x) { return x.slice(0, 3); });
+    m = /<([a-z0-9]{3})\.(\d+)$/.exec(c[at - 1]);
+    if (m) { out.page = m[1]; if (m[1] === b.page) out.v = Number(m[2]); }
+  }
+  return out;
+}
+function owedGo(timer) {
+  owedGo.n = timer === true ? owedGo.n + 1 : 0;
+  clearTimeout(owedGo.h);
+  OWED.slice().forEach(function (b) { if (!b.busy) owedSend(b, 0); });
+  if (OWED.length) owedGo.h = setTimeout(function () { owedGo(true); }, Math.min(60000, 3000 * Math.pow(2, Math.min(5, owedGo.n))));
+}
+function owedSend(b, again) {
+  var batch = b.q.slice(0, CHUNK), sent = JSON.stringify(b.state), send = sent !== b.synced, last = b.pends[b.pends.length - 1], sid = '';
+  if (!batch.length && !send) { owedEnd(b, ''); return; }
+  if (send) {
+    if (last && last.json === sent) sid = last.sid;
+    else { sid = b.dev + '.' + (b.rev + 1).toString(36) + '.' + b.page + b.kin + (SEQ++).toString(36); b.pends.push({ sid: sid, json: sent, o: 1e9 }); }          // later than every copy of the visit
+  }
+  b.busy = true;
+  rawRequest('saveBatch', [b.num, b.pin, batch, send ? b.state : null, DEVICE, b.rev, sid], { keep: true }).then(function (r) {
+    b.busy = false;
+    r = r && typeof r === 'object' ? r : {};
+    b.q.splice(0, typeof r.saved === 'number' ? Math.max(0, Math.min(batch.length, Math.floor(r.saved))) : batch.length);
+    if (send && r.conflict === true) owedJoin(b, r.state);
+    else if (send && r.tooBig === true) { b.big = true; b.synced = sent; }          // the progress does not fit in its cell: the answers are saved, and the notice says it
+    else if (send && typeof r.rev === 'number') { b.synced = sent; b.rev = r.rev; b.pends = []; b.adopt = []; }
+    if (again < 6) owedSend(b, again + 1);
+  }, function (e) {
+    b.busy = false;
+    if (!(e && e.net) && /Wrong number|not active|Too many/.test(String(e && e.message))) owedEnd(b, 'lost');          // the sheet does not take this account any more (a new PIN)
+  });
+}
+/* the progress of the box and the one of the sheet: takeState, with the box in the place of the page. Nothing else runs in between. */
+function owedJoin(b, st) {
+  var k = [S.state, S.synced, S.rev, PENDS, ADOPT, TR];
+  S.state = b.state; S.synced = b.synced; S.rev = b.rev; PENDS = b.pends; ADOPT = b.adopt; TOOK = tookOf(b);
+  try { takeState(st, true); b.state = S.state; b.synced = S.synced; b.rev = S.rev; b.pends = PENDS; b.adopt = ADOPT; }
+  finally { S.state = k[0]; S.synced = k[1]; S.rev = k[2]; PENDS = k[3]; ADOPT = k[4]; TR = k[5]; TOOK = null; }
+}
+/* the sheet has everything of the box ('lost': it does not take it) */
+function owedEnd(b, how) {
+  OWED = OWED.filter(function (x) { return x !== b; });
+  if (S.me === b.me && S.pin) { BACK_AT = 0; comeBack(); return; }          // the student signed in again in this tab: the page asks what is new
+  if (S.me !== '' || !WAITS || WAITS.me !== b.me || WAITS.how !== 'owed' || !document.getElementById('othertab') || OWED.some(function (x) { return x.me === b.me; })) return;
+  var n = WAITS.n;
+  waitScreen(n, b.me, how || (b.big ? 'lost' : ''));
+  /* as in otherTab: this tab found out by itself that it had lost the account, and the student looks at it. If the other tab is closed, this one opens again */
+  if (!how && !b.live && document.visibilityState !== 'hidden') OWN.alive(b.me).then(function (yes) { if (!yes && S.me === '' && WAITS && WAITS.me === b.me && document.getElementById('othertab')) continueHere(n, b.me); });
 }
 /* The answers that wait in this phone for this student. The page of version 1.0.0 kept one list for the whole phone:
    that list belongs to the number that used the phone last, and only that number gets it. */
@@ -2923,11 +3342,15 @@ function restoreQ(last) {
    what the sheet does not have stays in this phone under the number of this student, and travels when that number signs in here again. */
 var SIGN_SURE = false;
 function signOut() {
-  var w = document.getElementById('signwarn');
+  var w = document.getElementById('signwarn'), key = LS.get('rti_tok');
   keepNow();
+  /* The key goes FIRST, before the last answers are saved (version 1.1.7, with audit A62): saving takes some seconds, and a page that is closed in that moment is signed out too.
+     Before, the next person who opened it was inside the account. What was not saved waits in the phone for this student. */
+  dropKey();
   return flush(true).then(function (ok) {
     if (!ok && !SIGN_SURE) {
       SIGN_SURE = true;
+      if (S.pin) { if (key) LS.set('rti_tok', key); if (outMark()) outMark(''); }          // the student is told first, and is still signed in
       if (w) { w.style.display = ''; w.textContent = PHONE_BAD
         ? 'Your last answers are not saved yet, and this phone could not keep them. Connect to the internet and tap Sign out again. If you sign out now, you lose them.'
         : 'Your last answers are not saved yet. Connect to the internet and tap Sign out again. If you sign out now, they stay on this phone until you sign in here again.'; }
@@ -2935,8 +3358,9 @@ function signOut() {
     }
     SIGN_SURE = false;
     /* everything of this tab is in the sheet: its answers leave the phone. An answer that waits in another tab of this student stays (audit A03). */
-    if (ok) { Q = []; saveQ(); if (!ALONE) LS.del(stKey()); }
-    LS.del('rti_tok'); LS.del('rti_pin'); LS.del('rti_rank');
+    if (ok) { Q = []; saveQ(); if (!ALONE && !slept()) LS.del(stKey()); }
+    var gone = dropKey();
+    LS.del('rti_pin'); LS.del('rti_rank');
     try { LESSON.forget(); } catch (e0) {}        // which lessons this student saw (prototype, D-78): it leaves the phone with the rest
     OWN.release(S.me);
     /* nothing of this student stays in the page: an empty state, so that a late answer of the sheet finds nothing to draw */
@@ -2945,9 +3369,28 @@ function signOut() {
     SESSION++; RUN = null;
     flushing = null; flushNext = null; flushWant = false; flushJoined = false;
     try { clearTimeout(toast.h); document.getElementById('toast').style.display = 'none'; } catch (e) {}
-    loginScreen('');
+    COPIES = [];
+    if (gone || !KEPT) loginScreen(''); else outScreen();
     return true;
   });
+}
+/* The phone did not let the page close the session (audit A62). Nothing of the student is in the page any more. The page says it, and tries again by itself every two seconds. */
+function outScreen() {
+  show(
+    el('h1', { id: 'notout' }, 'You are not signed out yet'),
+    el('div', { class: 'card' },
+      el('p', { id: 'notouttext' }, 'This phone did not let the page close your session. Do not give this phone to another person yet. Tap Try again, or close the page and open it again.'),
+      el('button', { class: 'primary', id: 'outretry', onclick: function () { if (!outAgain()) toast('Not yet. Close the page, open it and try one more time.'); } }, 'Try again'),
+      el('div', { style: 'height:10px' }),
+      el('button', { class: 'small', id: 'outother', onclick: function () { loginScreen(''); } }, 'Use another number')));
+  try { NAV.off(); } catch (e) {}
+  clearInterval(outScreen.h);
+  outScreen.h = setInterval(function () { if (!document.getElementById('notout') || outAgain()) clearInterval(outScreen.h); }, 2000);
+}
+function outAgain() {
+  if (!keyGone()) return false;
+  outMark(''); loginScreen(''); toast('You are signed out.');
+  return true;
 }
 
 /* ------------------------------------------------------------------- home */
@@ -3054,21 +3497,23 @@ function answerInput(onEnter) {
   inp.addEventListener('input', function () { if (inp.value.indexOf('\n') >= 0) inp.value = inp.value.replace(/\s*\n\s*/g, ' '); fit(); });
   return inp;
 }
-function dictateBtn(inp) {
+function dictateBtn(inp, model) {
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR || !MIC_OK) return null;
   var live = null, wd = null;
   function rest() { clearTimeout(wd); live = null; b.disabled = false; b.textContent = 'Say it'; }
+  function deaf() { if (!live) return; try { live.onresult = live.onerror = live.onend = null; live.abort(); } catch (e2) {} rest(); }
   var b = el('button', { class: 'small', 'aria-label': 'Say your answer', onclick: function () {
     if (live) return;
     try {
-      var r = new SR(); r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1;
+      var r = EAR.open({ words: String(model || '').split(' ').length });
       live = r; b.disabled = true; b.textContent = 'Listening\u2026';
+      r.onhear = function () { clearTimeout(wd); wd = setTimeout(deaf, EAR.WAIT_MS); };
       r.onresult = function (e) { inp.value = e.results[0][0].transcript; };
       r.onerror = function (e) { var code = e && e.error; rest(); if (code !== 'no-speech' && code !== 'aborted') b.style.display = 'none'; };
       r.onend = rest;
       /* a phone that never answers: after 12 seconds the button is free again */
-      wd = setTimeout(function () { if (live === r) { try { r.onresult = r.onerror = r.onend = null; r.abort(); } catch (e2) {} rest(); } }, 12000);
+      wd = setTimeout(deaf, 12000);
       r.start();
     } catch (e) { rest(); b.style.display = 'none'; }
   } }, 'Say it');
@@ -3132,7 +3577,7 @@ function typedQuestion(item, mode, ctx, cfg, card) {
     var after = el('div', {});
     inp.addEventListener('input', function () { err.textContent = ''; });
     add(card, [lesson && cfg.head !== false ? (cfg.tag === 'DICTATION' ? actHead('LISTEN AND WRITE', 'Write what you hear.') : ACTS.headFor('write', cfg.tag || item.tag, cfg.q, ctx)) : null,
-      cfg.q ? ASK.q(cfg.q) : null, hu ? hu.box : null, cfg.audioNode || null, el('div', { class: 'row' }, el('div', { class: 'grow' }, inp), mode === 'silent' ? null : dictateBtn(inp)), err,
+      cfg.q ? ASK.q(cfg.q) : null, hu ? hu.box : null, cfg.audioNode || null, el('div', { class: 'row' }, el('div', { class: 'grow' }, inp), mode === 'silent' ? null : dictateBtn(inp, cfg.show)), err,
       hu ? el('div', { class: 'btns2' }, hu.btn, btn) : btn, hu ? hu.note : null, fb, after]);
     /* the card was on the screen before its heading: the focus goes to the line that says what to do, as in every other card (version 1.1.1, audit A27) */
     if (document.body.contains(card)) focusTop();
@@ -3304,19 +3749,23 @@ function recorderBox(onReady) {
   var box = el('div', {}), timer = null, limit = null;
   var status = el('p', { class: 'muted', 'aria-live': 'polite' }, '');
   var player = el('div', {}), pl = recPlayer(player);
-  var b = el('button', { id: 'recbtn', onclick: toggle }, '\u25CF Record');
-  var on = false, gone = false;
+  var b = el('button', { id: 'recbtn', onclick: oneTap(toggle) }, '\u25CF Record');
+  var on = false, gone = false, opening = false;
   onLeave(function () { gone = true; clearInterval(timer); clearTimeout(limit); if (on) { on = false; Rec.cancel(); } }, box);
   function toggle() {
-    if (gone) return;
+    if (gone || opening) return;
     if (!on) {
+      opening = true;
       Rec.start().then(function () {
+        opening = false;
         if (gone) { Rec.cancel(); return; }
         on = true; b.textContent = '\u25A0 Stop'; b.classList.add('rec'); pl.clear();
+        Rec.lost = function () { if (on) toggle(); };
         var t0 = Date.now();
         timer = setInterval(function () { status.textContent = 'Recording\u2026 ' + Math.round((Date.now() - t0) / 1000) + ' s'; }, 500);
         limit = setTimeout(function () { if (on) toggle(); }, 75000);
       }).catch(function (e) {
+        opening = false;
         if (gone || (e && e.left)) return;
         MIC_OK = false; box.innerHTML = '';
         box.appendChild(el('p', { class: 'muted', id: 'recblocked' }, 'The microphone is blocked on this page. Allow it when your phone asks. If your phone does not ask, allow the microphone for this site in the settings of your browser.'));
@@ -7296,17 +7745,23 @@ var TALK = (function () {
   }
 
   /* ---- listening with the recognition of the browser ---- */
-  function listen(ms, onDone) {
-    var R = SRC(), r = null, over = false, timer = null;
+  function listen(ms, q, onDone) {
+    var r = null, over = false, timer = null, hears = false;
     function end(t) { if (over) return; over = true; clearTimeout(timer); try { r.onresult = r.onerror = r.onend = null; r.stop(); } catch (e) {} onDone(t || ''); }
+    function sofar() { return r && r.text ? r.text() : ''; }
+    /* the time is over: the browser gives the words that it has, and they have a moment to come. Before version 1.1.7 a student who was still speaking
+       read "I did not hear an answer" (R1) */
+    function last() { if (over) return; clearTimeout(timer); timer = setTimeout(function () { end(sofar()); }, 1500); try { if (r.finish) r.finish(); else r.stop(); } catch (e) {} }
     try {
-      r = new R(); r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1;
+      r = EAR.open({ open: true, words: keyFor(q) ? 14 : 4, good: function (t) { return structure(q, t) === true; } });
+      r.onhear = function () { hears = true; };
       r.onresult = function (e) { end(e.results[0][0].transcript); };
       r.onerror = function () { end(''); };
       r.onend = function () { setTimeout(function () { end(''); }, 250); };
-      r.start(); timer = setTimeout(function () { end(''); }, ms);
+      /* a student who is speaking finishes the sentence; the exam mode has its own clock, and calls last() */
+      r.start(); timer = setTimeout(function () { if (hears) timer = setTimeout(last, 20000); else last(); }, ms);
     } catch (e) { end(''); }
-    return { stop: function () { end(''); } };
+    return { stop: function () { end(sofar()); }, last: last };
   }
   function lab(icon, text, cls) { var s = el('span', { class: 'tk-lab' + (cls ? ' ' + cls : '') }); s.appendChild(ASK.iconEl(icon)); s.appendChild(document.createTextNode(text)); return s; }
   function ibtn(icon, text, props) { var b = el('button', props); b.appendChild(ASK.iconEl(icon)); if (text) b.appendChild(el('span', {}, text)); return b; }
@@ -7330,7 +7785,7 @@ var TALK = (function () {
       /* ---------- 1. listen and answer: the five rows, one open at a time ---------- */
       var list = el('div', { class: 'tk-list' }), rows = [];
       function openRow(n) {
-        if (rows[n] && !rows[n].classList.contains('open')) stopAll();
+        if (!recording() && rows[n] && !rows[n].classList.contains('open')) stopAll();
         rows.forEach(function (r, j) { if (j === n) r.classList.add('open'); else if (TTS.ok) r.classList.remove('open'); });
       }
       qs.forEach(function (q, i) {
@@ -7338,7 +7793,8 @@ var TALK = (function () {
         var text = el('p', { class: 'tk-text', style: TTS.ok ? 'display:none' : '' }, q);
         var start = p.start ? el('p', { class: 'tk-start', style: TTS.ok ? 'display:none' : '' }, 'Start with: ', el('b', {}, p.start)) : null;
         var res = el('div', { class: 'tk-res', 'aria-live': 'polite' }), player = el('div', { class: 'tk-player' }), hp = recPlayer(player), mark = el('span', { class: 'tk-mark' });
-        function say(slow) { stopAll(); openRow(i); if (!TTS.say(q, { other: true, slow: slow })) reveal(); }
+        /* while the audio for the teacher is recorded the phone does not speak: the question is shown, and the recording goes on (version 1.1.7, R2) */
+        function say(slow) { if (recording()) { reveal(); return; } stopAll(); openRow(i); if (!TTS.say(q, { other: true, slow: slow })) reveal(); }
         function reveal() { openRow(i); text.style.display = ''; if (start) start.style.display = ''; }
         /* the mock exam gives no clue about the question (no icon, no words under it): the student listens */
         var sub = el('small', {}); if (k) sub.appendChild(ASK.iconEl(k)); sub.appendChild(document.createTextNode(noIcon ? 'Listen and answer' : (k || 'YES or NO')));
@@ -7346,7 +7802,7 @@ var TALK = (function () {
         if (canHear()) {
           var ab = ibtn('mic', 'Answer', { class: 'tk-sm', id: 'tans' + i, type: 'button', onclick: function () {
             stopAll(); ab.disabled = true; res.className = 'tk-res'; res.textContent = 'Listening\u2026 answer now.';
-            var h = listen(9000, function (heard) {
+            var h = listen(9000, q, function (heard) {
               busy = null; ab.disabled = false;
               if (verdict(res, q, heard) !== false && heard && !mark.firstChild) mark.appendChild(ASK.iconEl('check'));      // only on this screen: nothing is saved
             });
@@ -7355,19 +7811,24 @@ var TALK = (function () {
           tools.appendChild(ab);
         }
         if (canRec()) {
-          var on = false, hb = ibtn('ear', 'Hear myself', { class: 'tk-sm', id: 'thear' + i, type: 'button', onclick: function () {
+          /* its limit of 20 seconds belongs to one recording: before version 1.1.7 the limit of the first one stopped the next one (R2) */
+          var on = false, opening = false, end20 = null, hb = ibtn('ear', 'Hear myself', { class: 'tk-sm', id: 'thear' + i, type: 'button', onclick: oneTap(turn) });
+          function turn() {
+            if (opening) return;
             if (!on) {
-              stopAll(); hp.clear();
+              stopAll(); hp.clear(); opening = true;
+              busy = function () { Rec.cancel(); };          // another button while the microphone opens: this recording does not start
               Rec.start().then(function () {
-                on = true; hb.lastChild.textContent = 'Stop'; hb.classList.add('rec');
-                busy = function () { if (on) { on = false; hb.lastChild.textContent = 'Hear myself'; hb.classList.remove('rec'); Rec.stop(); } };
-                setTimeout(function () { if (on) hb.click(); }, 20000);
-              }).catch(function (e) { if (left || (e && e.left)) return; MIC_OK = false; tools.style.display = 'none'; });
+                opening = false; on = true; hb.lastChild.textContent = 'Stop'; hb.classList.add('rec');
+                busy = function () { if (on) { on = false; clearTimeout(end20); hb.lastChild.textContent = 'Hear myself'; hb.classList.remove('rec'); Rec.stop(); } };
+                Rec.lost = function () { if (on) turn(); };
+                clearTimeout(end20); end20 = setTimeout(function () { if (on) turn(); }, 20000);
+              }).catch(function (e) { opening = false; if (left || (e && e.left)) return; MIC_OK = false; tools.style.display = 'none'; });
             } else {
-              on = false; busy = null; hb.lastChild.textContent = 'Hear myself'; hb.classList.remove('rec');
+              on = false; busy = null; clearTimeout(end20); hb.lastChild.textContent = 'Hear myself'; hb.classList.remove('rec');
               Rec.stop().then(function (r) { if (r) hp.show(r.blob); });
             }
-          } });
+          }
           tools.appendChild(hb);
         }
         var row = el('div', { class: 'tk-q' + (i === 0 || !TTS.ok ? ' open' : ''), id: 'tq' + i },
@@ -7406,11 +7867,12 @@ var TALK = (function () {
             el('div', { class: 'tk-clock' }, bar), el('button', { class: 'link', id: 'examquit', type: 'button', onclick: quit }, 'Stop the exam mode')]);
           function answer() {
             if (!live) return;
-            var left = SECS, heard = '', h = null, done = false;
+            var left = SECS, h = null, done = false, silent = false, timeUp = false;
             state.textContent = 'Your turn: answer now.'; bar.style.transition = 'width ' + SECS + 's linear'; void bar.offsetWidth; bar.style.width = '0%';
-            function close() { if (done) return; done = true; clearInterval(tick); if (h) h.stop(); out.push({ q: q, heard: heard }); i++; setTimeout(next, 700); }
-            if (canHear()) h = listen(SECS * 1000, function (t) { heard = t; if (t) { state.textContent = 'Got it.'; close(); } });
-            tick = setInterval(function () { left--; if (left <= 0) close(); }, 1000);
+            function close(t) { if (done) return; done = true; clearInterval(tick); out.push({ q: q, heard: t || '' }); i++; setTimeout(next, 700); }
+            if (canHear()) h = listen(SECS * 1000 + 5000, q, function (t) { silent = true; if (t) state.textContent = 'Got it.'; if (t || timeUp) close(t); });
+            /* the clock ends: what the student said until now is the answer (version 1.1.7, R1). Before, a sentence that was not finished was lost */
+            tick = setInterval(function () { if (--left > 0) return; clearInterval(tick); timeUp = true; if (h && !silent) h.last(); else close(''); }, 1000);
             busy = function () { live = false; clearInterval(tick); if (h) h.stop(); };
           }
           /* the answer time starts when the phone finishes the question; a phone that never says that it finished gets the same start a little later */
@@ -7468,6 +7930,7 @@ var TALK = (function () {
       var goal = el('p', { class: 'tk-goal' }, had ? '30 to 60 seconds \u00b7 your teacher already has an audio of this mission' : '30 to 60 seconds \u00b7 +' + AUDIO_KM + ' km when you send it');
       var warn = el('p', { class: 'tk-warn', id: 'noaudio', style: 'display:none' }, 'Your audio is not sent yet. Record it now, or tap again to finish without it.');
       function done(msg) {          // the audio reached the teacher: the first time in this mission, 5 km
+        dayCheck();          // sending takes a while: the kilometers belong to the day of this moment (version 1.1.7, with audit A60)
         var st = mState(item.m);
         sent = true; send.style.display = 'none'; goal.style.display = 'none'; stage(4); finish.classList.remove('dim'); finish.classList.add('primary'); finish._sure = true; finish.textContent = 'Finish mission'; warn.style.display = 'none';
         if (!st.au) { st.au = 1; st.ad = S.today; addKm(AUDIO_KM); status.textContent = msg + ' +' + AUDIO_KM + ' km.'; toast('+' + AUDIO_KM + ' km for your audio!'); } else status.textContent = msg;
@@ -7506,24 +7969,36 @@ var TALK = (function () {
       /* the recorder: one big button, a meter that shows the goal of 30 to 60 seconds, and the recording to listen to before sending */
       var recBox = null, rb = null, player2 = el('div', { class: 'tk-player' }), p2 = recPlayer(player2), recOn = false, timer = null, limit = null;
       var meter = el('div', { class: 'tk-meter', id: 'recmeter', style: 'display:none' }, el('i', {}), el('em', { class: 'a' }, '30 s'), el('em', { class: 'b' }, '60 s'));
-      var again = el('button', { class: 'link', id: 'recagain', type: 'button', style: 'display:none', onclick: toggle }, 'Record again');
+      var again = el('button', { class: 'link', id: 'recagain', type: 'button', style: 'display:none', onclick: oneTap(toggle) }, 'Record again');
       function gauge(secs) { meter.style.display = ''; meter.firstChild.style.width = Math.min(100, secs / 75 * 100) + '%'; meter.className = 'tk-meter' + (secs >= 30 && secs <= 60 ? ' good' : (secs > 60 ? ' long' : '')); }
       if (canRec()) {
-        rb = ibtn('mic', 'RECORD', { id: 'recbtn', class: 'tk-rec', type: 'button', onclick: toggle });
+        rb = ibtn('mic', 'RECORD', { id: 'recbtn', class: 'tk-rec', type: 'button', onclick: oneTap(toggle) });
         recBox = el('div', {}, rb, meter, status, player2);
       } else wa.style.display = '';
+      /* The audio for the teacher stops with STOP, at its limit of 75 seconds, or when the student leaves (version 1.1.7, the first real test, R2).
+         Before, any touch on a question stopped it without a word: to open it, to play it, to show it. A student who looks at the next question is
+         doing the task. The buttons that need the microphone for something else are off while it records.
+         The phone needs a moment to open the microphone. The screen says so, and a second tap in that moment is not a second recording: before, it
+         left a microphone open and a limit of time that stopped the next recording after some seconds. */
+      var opening = false, cut = false;
+      function recording() { return recOn || opening; }
+      function tools(off) { Array.prototype.forEach.call(card.querySelectorAll('[id^="tans"], [id^="thear"], #exammode, #examagain'), function (b) { b.disabled = off; }); }
+      function opened() { opening = false; rb.disabled = again.disabled = false; }
       function toggle() {
+        if (opening) return;
         if (!recOn) {
-          stopAll();
+          stopAll(); opening = true; cut = false; rb.disabled = again.disabled = true; tools(true); status.textContent = 'Opening the microphone\u2026';
           Rec.start({ pcm: wantsReport() }).then(function () {
+            opened(); clearInterval(timer); clearTimeout(limit);
             recOn = true; rb.style.display = ''; again.style.display = 'none'; rb.lastChild.textContent = 'STOP'; rb.classList.add('rec'); p2.clear(); send.style.display = 'none'; stage(1);
+            Rec.lost = function () { if (recOn) { cut = true; toggle(); } };
             var s0 = Date.now();
             gauge(0); status.textContent = 'Recording\u2026 0 s'; status.classList.add('tk-live');
             if (dots) Array.prototype.forEach.call(dots.children, function (c) { c.classList.remove('on'); });
             timer = setInterval(function () { var n = Math.round((Date.now() - s0) / 1000); status.textContent = 'Recording\u2026 ' + n + ' s'; gauge(n); }, 500);
             limit = setTimeout(function () { if (recOn) toggle(); }, 75000);
-            busy = function () { if (recOn) toggle(); };
           }).catch(function (e) {
+            opened(); tools(false);
             if (left || (e && e.left)) return;
             MIC_OK = false; recBox.innerHTML = '';
             recBox.appendChild(el('p', { class: 'muted', id: 'recblocked' }, 'The microphone is blocked on this page. Allow it when your phone asks. If your phone does not ask, allow the microphone for this site in the settings of your browser.'));
@@ -7532,11 +8007,11 @@ var TALK = (function () {
             if (wa.parentNode) wa.parentNode.insertBefore(status, wa.nextSibling);          // what the WhatsApp button answers is shown here
           });
         } else {
-          recOn = false; busy = null; clearInterval(timer); clearTimeout(limit); rb.lastChild.textContent = 'RECORD'; rb.classList.remove('rec'); status.classList.remove('tk-live');
+          recOn = false; tools(false); clearInterval(timer); clearTimeout(limit); rb.lastChild.textContent = 'RECORD'; rb.classList.remove('rec'); status.classList.remove('tk-live');
           Rec.stop().then(function (r) {
             if (!r) { status.textContent = 'The recording failed. Try again.'; meter.style.display = 'none'; stage(0); return; }
             gauge(r.secs);
-            status.textContent = 'Recorded ' + r.secs + ' s. ' + (r.secs < 30 ? 'The goal is 30 to 60 seconds. ' : (r.secs <= 60 ? 'Great length! ' : '')) + 'Listen to yourself:'; stage(2);
+            status.textContent = (cut ? 'The phone stopped the microphone. ' : '') + 'Recorded ' + r.secs + ' s. ' + (r.secs < 30 ? 'The goal is 30 to 60 seconds. ' : (r.secs <= 60 ? 'Great length! ' : '')) + 'Listen to yourself:'; stage(2);
             p2.show(r.blob);
             take = r; send.style.display = ''; send.disabled = false; rb.style.display = 'none'; again.style.display = '';
           });
@@ -7561,7 +8036,7 @@ var TALK = (function () {
       if (canRec()) stage(0);
       if (mState(item.m).au) { finish.classList.remove('dim'); finish.classList.add('primary'); finish._sure = true; }       // this mission already has its audio
       frame(ctx, [card, card2]);
-      onLeave(function () { left = true; stopAll(); }, card);        // Exit, or any other way out of this screen: every microphone and every voice of it stops
+      onLeave(function () { left = true; stopAll(); recOn = false; clearInterval(timer); clearTimeout(limit); }, card);        // Exit, or any other way out of this screen: every microphone and every voice of it stops
     });
   }
   return { play: play, plan: plan, structure: structure, judge: judge, count: count, keyOf: keyOf, keyFor: keyFor, NEED: NEED, AUDIO_KM: AUDIO_KM };
@@ -8131,10 +8606,11 @@ var ACTS = (function () {
         if (done || live) return;
         var r, got = false;
         TTS.stop();
-        try { r = new SR(); } catch (e) { SR_OK = false; toBuild(); return; }
-        r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1;
+        try { r = EAR.open({ good: function (t) { return reading(t).ok; }, lost: function (t) { return !verdict(reading(t).val).close; }, words: show.split(' ').length }); } catch (e) { SR_OK = false; toBuild(); return; }
         live = r; btn.disabled = true; btn.textContent = 'Listening\u2026'; fb.className = 'fb';
-        wd = setTimeout(function () { if (live === r && !got) { got = true; stop(); SR_OK = false; toast('Your phone did not answer. Build the sentence.'); toBuild(); } }, 12000);
+        function deaf() { if (live === r && !got) { got = true; stop(); SR_OK = false; toast('Your phone did not answer. Build the sentence.'); toBuild(); } }
+        r.onhear = function () { if (got) return; clearTimeout(wd); wd = setTimeout(deaf, EAR.WAIT_MS); };          // the phone does listen
+        wd = setTimeout(deaf, 12000);
         r.onresult = function (e) { if (got) return; got = true; clearTimeout(wd); live = null; heard(String(e.results[0][0].transcript || '')); };
         r.onerror = function (e) {
           var code = e && e.error;
@@ -8146,12 +8622,23 @@ var ACTS = (function () {
         r.onend = function () { if (!got) { got = true; rest(); setFb(fb, 'hint', 'I did not hear you. Try again.'); } };
         try { r.start(); } catch (e2) { stop(); SR_OK = false; toBuild(); }
       }
-      function heard(text) {
-        if (done) return;
+      /* what the phone heard, read as an answer: { ok, val } */
+      function reading(text) {
         /* the phone writes names its own way (Martha, Louis, Anna): a name of the question is read as that name */
-        var named = ASK.fixNames(text, cfg.q || '').val, val = SPEAK.open(named, ''), a = DIFF.accept(val, cfg.ans, null, cfg.q), ok = a.ok;
+        var named = ASK.fixNames(text, cfg.q || '').val, val = SPEAK.open(named, ''), ok = DIFF.accept(val, cfg.ans, null, cfg.q).ok;
         /* words that sound the same are the same word when the answer is spoken: "who's umbrella" is "whose umbrella" */
         if (!ok) { var same = DIFF.sounds(named, cfg.ans, show, function (w) { return SPEAK.open(w, ''); }); if (same) { ok = true; val = same; } }
+        return { ok: ok, val: val };
+      }
+      /* a sentence that is close to an accepted one, or that shows a known mistake, is an answer: it counts.
+         Anything else is the phone that did not understand: it is written down as a note, and it is not a mistake. */
+      function verdict(val) {
+        var trap = trapFor({ d: item.d, tag: cfg.tag || item.tag }, val), near = trap ? null : nearHint(val, cfg.ans, show, false), b = DIFF.closest(val, cfg.ans, show);
+        return { trap: trap, near: near, close: !!trap || !!near || !!(b && b.cost <= Math.max(2, b.v.length * 0.34)) };
+      }
+      function heard(text) {
+        if (done) return;
+        var got = reading(text), val = got.val, ok = got.ok;
         heardP.style.display = ''; heardP.textContent = 'I heard: \u201c' + text + '\u201d';
         if (ok) {
           tries++; if (first === null) { first = true; firstTry(ctx, true, null); }
@@ -8159,10 +8646,7 @@ var ACTS = (function () {
           finish(true, praise() + '\n' + show);
           return;
         }
-        /* a sentence that is close to an accepted one, or that shows a known mistake, is an answer: it counts.
-           Anything else is the phone that did not understand: it is written down as a note, and it is not a mistake. */
-        var trap = trapFor({ d: item.d, tag: cfg.tag || item.tag }, val), near = trap ? null : nearHint(val, cfg.ans, show, false), b = DIFF.closest(val, cfg.ans, show);
-        var close = !!trap || !!near || (b && b.cost <= Math.max(2, b.v.length * 0.34));
+        var j = verdict(val), trap = j.trap, near = j.near, close = j.close;
         if (!close) {
           lost++;
           logAttempt(item, ctx.step, 0, false, false, 'not understood: ' + text, '', secsSince(t0), cfg.suffix, cfg.tag);
@@ -8662,11 +9146,12 @@ var SPEAK = (function () {
       function go() {
         var got = false;
         TTS.stop();
-        try { r = new SR(); } catch (e) { SR_OK = false; selfCheck(); return; }
-        r.lang = 'en-US'; r.interimResults = false; r.maxAlternatives = 1;
+        try { r = EAR.open({ good: function (t) { return heardOk(say, t).ok; }, words: say.split(' ').length }); } catch (e) { SR_OK = false; selfCheck(); return; }
+        function deaf() { if (!got && !done) { got = true; try { r.abort(); } catch (e) {} SR_OK = false; fb.className = 'fb'; selfCheck(); } }
+        r.onhear = function () { if (got) return; clearTimeout(wd); wd = setTimeout(deaf, EAR.WAIT_MS); };          // the phone does listen
         b.disabled = true; b.textContent = 'Listening\u2026';
         /* some phones never answer: after 12 seconds the page stops waiting and offers the recorder */
-        wd = setTimeout(function () { if (!got && !done) { got = true; try { r.abort(); } catch (e) {} SR_OK = false; fb.className = 'fb'; selfCheck(); } }, 12000);
+        wd = setTimeout(deaf, 12000);
         r.onresult = function (e) {
           if (got) return;
           got = true; clearTimeout(wd);
@@ -11588,11 +12073,13 @@ var LESSON = (function () {
 /* ------------------------------------------------------------------ start */
 
 /* Saves when the student leaves the page or changes to another app. */
-function leaving() { if (S.num && S.pin && S.state && OWN.mine(S.me)) { keepNow(); flush(true, true); } }   // nothing to save before sign in or after sign out
+function leaving() { if (OWED.length) owedGo(); if (S.num && S.pin && S.state && OWN.mine(S.me)) { keepNow(); flush(true, true); } }   // nothing to save before sign in or after sign out
 /* When the student comes back to the page, it asks the sheet what changed: a new day, a mission that opened,
    or progress saved from another phone or browser. */
 var BACK_AT = 0, BACK_MS = window.__rtiBackMs || 15000;   // at most one question to the sheet every 15 seconds (the tests shorten it)
 function comeBack() {
+  if (OWED.length) owedGo();
+  if (slept()) { afterWaking().then(comeBack); return; }
   /* a tab that slept while another tab took its account finds it out here, before it asks or writes anything */
   if (S.num && S.pin && S.state && !OWN.mine(S.me)) { otherTab(); return; }
   if (!(S.num && S.pin && S.state) || Date.now() - BACK_AT < BACK_MS) return;
@@ -11603,13 +12090,12 @@ function comeBack() {
     return request('sync', [S.num, S.pin, asked], null);
   }).then(function (r) {
     if (!r || !S.pin || !S.state) return;
-    if (r.old) { BACK_AT = 0; setTimeout(comeBack, 0); return; }          // this tab slept while the sheet answered: it asks again
+    if (r.old) { dayIs(r); BACK_AT = 0; setTimeout(comeBack, 0); return; }          // this tab slept while the sheet answered: it asks again
     var changed = false;
     /* The day and how long it lasts always come together. Before version 1.1.6 this answer changed the day and left DAY_END at the midnight that had
        passed: a page that stayed open during the night gave the first answer of the morning (its kilometer and its mark of the streak) to the
        day after. */
-    if (Number(r.left) > 0) DAY_END = Date.now() + Number(r.left);
-    if (r.today && r.today !== S.today) { S.today = r.today; POOL = null; changed = true; }
+    if (dayIs(r)) { POOL = null; changed = true; }
     if (r.missions && JSON.stringify(r.missions) !== JSON.stringify(S.missions)) { S.missions = r.missions; POOL = null; changed = true; }
     if (r.notes && JSON.stringify(r.notes) !== JSON.stringify(S.notes || {})) { S.notes = r.notes; changed = true; }      // the teacher listened to an audio
     if (r.feedback !== undefined && JSON.stringify(r.feedback || null) !== JSON.stringify(S.feedback || null)) { S.feedback = r.feedback || null; changed = true; }
@@ -11632,6 +12118,7 @@ function comeBack() {
   }, function () {});
 }
 window.addEventListener('pagehide', leaving);
+window.addEventListener('online', function () { if (OWED.length) owedGo(); });
 window.addEventListener('pageshow', function (e) { if (e && e.persisted) comeBack(); });
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') leaving(); else comeBack(); });
 start();
