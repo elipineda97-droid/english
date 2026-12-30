@@ -1589,7 +1589,7 @@ var RUN = null;      // the activity on screen
 /* The same file runs in two places.
    Inside Google (the page that the web app link opens): it talks to the sheet with google.script.run, and Google gives that page no microphone.
    On any other address (GitHub Pages): it sends its requests to the web app link written in line 4, and it can use the microphone. */
-var PAGE_VERSION = '1.1.7';
+var PAGE_VERSION = '1.1.8';
 var GAS = !!(window.google && window.google.script && window.google.script.run);
 var API_URL = (function () {
   if (typeof window.__rtiApi === 'string') return window.__rtiApi;   // for the tests
@@ -6589,7 +6589,21 @@ var ROAD = (function () {
     for (k = 0; k < 14; k++) g += '<rect class="chk" x="' + (-70 + k * 10) + '" y="' + (k % 2 ? -46 : -41) + '" width="10" height="5"/>';
     return g + '<text y="-56">EXAM DAY</text><text class="when" y="-24">Saturday, Jan 9</text></g>';
   }
-  /* measured once: where each stop is along the road, and where the squares go */
+  /* Where each stop is along the road, and where the squares go. The road is always the same drawing. Until 1.1.7 the page measured it at the first screen of every visit, and that stopped the page: 0.7 s
+     on a computer and some seconds on a slow phone (decision D-110). Now it was measured one time, with the same function (tools/road_table.py), and this is the table: the length of the road, the length at
+     each stop, and x, y, angle and length of each square. Another browser can find the same road a little longer or shorter: the lengths follow its own total. The page looks at the
+     fifteen stops and at one square of each part; if one of them is not where the road passes (somebody changed the drawing), it measures the road as before. */
+  var ROAD_GEO = {total:3269.67,stops:[204,408,612,816,1020,1224,1428,1632,1836,2040,2244,2448,2652,2856,3058],tiles:[[181.2,2170.3,-120,29],[166.4,2145.3,-120,58],[151.9,2120,-119,87],[138.4,2094.1,-116,117],[126.7,2067.5,-111,146],[118.4,2039.6,-100,175],[133.2,1986.4,-43,233],[156.3,1968.6,-32,262],[181.4,1953.9,-28,291],[207.2,1940.2,-28,321],[232.7,1926.3,-30,350],[256.9,1910.1,-41,379],[257.1,1862.1,-140,437],[233.3,1845.4,-149,466],[207.9,1831,-151,495],[182.3,1817.2,-151,525],[157,1802.7,-148,554],[133.1,1786,-138,583],[133,1738.1,-40,641],[156.8,1721.4,-31,670],[182.1,1707,-28,699],[207.7,1693.1,-29,729],[233.1,1678.7,-32,758],[256.9,1662,-42,787],[257,1614.1,-140,845],[233.2,1597.3,-149,874],[207.9,1582.9,-152,903],[182.2,1569.1,-151,933],[156.9,1554.7,-148,962],[133,1538,-138,991],[133,1490,-40,1049],[156.9,1473.3,-31,1078],[182.2,1458.9,-28,1107],[207.8,1445.1,-29,1137],[233.2,1430.7,-32,1166],[257,1413.9,-42,1195],[256.9,1366,-140,1253],[233.1,1349.3,-149,1282],[207.8,1334.9,-152,1311],[182.1,1321,-151,1341],[156.8,1306.6,-148,1370],[133,1289.9,-138,1399],[133.1,1242,-40,1457],[157,1225.3,-31,1486],[182.3,1210.9,-28,1515],[207.9,1197,-29,1545],[233.3,1182.6,-32,1574],[257.1,1165.9,-42,1603],[256.8,1117.9,-140,1661],[233,1101.2,-149,1690],[207.7,1086.8,-152,1719],[182,1073,-151,1749],[156.7,1058.6,-148,1778],[132.9,1041.8,-138,1807],[133.2,993.9,-40,1865],[157,977.2,-31,1894],[182.4,962.8,-28,1923],[208,949,-29,1953],[233.3,934.6,-32,1982],[257.2,917.8,-42,2011],[256.8,869.9,-140,2069],[232.9,853.2,-149,2098],[207.6,838.8,-152,2127],[181.9,824.9,-151,2157],[156.6,810.5,-148,2186],[132.8,793.8,-138,2215],[133.3,745.8,-40,2273],[157.1,729.2,-31,2302],[182.5,714.8,-28,2331],[208.1,700.9,-29,2361],[233.4,686.5,-32,2390],[257.2,669.7,-42,2419],[256.7,621.8,-140,2477],[232.8,605.1,-149,2506],[207.5,590.7,-152,2535],[181.8,576.9,-151,2565],[156.5,562.5,-148,2594],[132.7,545.7,-138,2623],[133.4,497.8,-40,2681],[157.2,481.1,-31,2710],[182.6,466.7,-28,2739],[208.2,452.9,-29,2769],[233.5,438.4,-32,2798],[257.3,421.7,-42,2827],[257.7,373.3,-137,2885],[234.9,355.7,-147,2914],[210.4,340.4,-150,2943],[185.4,326,-150,2971],[160.5,311.4,-148,3000],[136.6,295.3,-142,3029]]};
+  function known(path) {
+    var total = path.getTotalLength(), k = total / ROAD_GEO.total;
+    var near = function (L, x, y) { var p = path.getPointAtLength(L * k); return Math.abs(p.x - x) + Math.abs(p.y - y) < 8; };
+    if (!ROAD_GEO.stops.every(function (L, i) { var t = ROAD_GEO.tiles[i * (SEG - 1) + 2]; return near(L, sx(i), sy(i)) && near(t[3], t[0], t[1]); })) { measure(path); return; }
+    geo = {
+      total: total, stopLen: ROAD_GEO.stops.map(function (x) { return x * k; }),
+      tiles: ROAD_GEO.tiles.map(function (t, n) { var i = Math.floor(n / (SEG - 1)), s = n % (SEG - 1) + 1; return { x: t[0], y: t[1], ang: t[2], L: t[3] * k, q: (s === 6 && i % 2 === 0) || (s === 3 && i % 3 === 1) }; })
+    };
+  }
+  /* measured in the page */
   function measure(path) {
     var total = path.getTotalLength(), stopLen = [], k = 0, best = 1e9, bestL = 0, L, tiles = [], i;
     for (L = 0; L <= total; L += 2) {
@@ -6635,7 +6649,7 @@ var ROAD = (function () {
     var ms = S.missions || [], i, th = '', sh = '', r, w, vb, h;
     svg.setAttribute('class', 'rd');
     svg.innerHTML = base();
-    if (!geo) measure(svg.querySelector('.rd-path'));
+    if (!geo) known(svg.querySelector('.rd-path'));
     geo.tiles.forEach(function (t, n) {
       var q = t.q;
       th += '<g transform="translate(' + t.x.toFixed(1) + ' ' + t.y.toFixed(1) + ')"><rect class="tile' + (q ? ' q' : '') + '" data-l="' + t.L.toFixed(0) + '" x="-6.5" y="-6.5" width="13" height="13" rx="3" transform="rotate(' + t.ang.toFixed(0) + ')"/>' + (q ? '<text class="tile-q" y="3.2">?</text>' : '') + '</g>';
@@ -9473,16 +9487,23 @@ function doneText(st) {
   return 'Done' + (st.proof && st.proof[1] ? ' \u00b7 ' + st.proof[0] + '/' + st.proof[1] + ' with no hints' : '');
 }
 function nextMission() { var next = null; S.missions.forEach(function (m) { if (!next && m.open && peek(m.id).st !== 'done') next = m; }); return next; }
-/* The pace (decision D-54): the missions finished against the missions whose date arrived. One short sentence, next to the days to the exam. */
+/* The pace (decision D-54): the missions finished against the missions whose date arrived. One short sentence, next to the days to the exam.
+   A mission that opens today is the work of today, not late (decision D-111): with 15 missions in 11 days, setDates() gives two of them to some days, and
+   the first line that every student read on the first day was "You are 2 missions behind". */
 function paceLine() {
-  var ms = S.missions || [], due = 0, done = 0;
+  var ms = S.missions || [], due = 0, done = 0, now = [], late;
   if (S.me === '0' || !S.today || !ms.length) return '';
-  ms.forEach(function (m) { if (m.date && m.date <= S.today && m.ready !== false) due++; var p = peek(m.id); if (p.st === 'done' || p.d1 === 1) done++; });
+  ms.forEach(function (m) {
+    var p = peek(m.id), ok = p.st === 'done' || p.d1 === 1;
+    if (ok) done++;
+    if (m.date && m.date <= S.today && m.ready !== false) { due++; if (!ok && m.date === S.today) now.push(m.day); }
+  });
   if (!due || (ms[0].date && S.today > ms[ms.length - 1].date && done >= ms.length)) return '';
   if (done > due) return 'You are ' + (done - due) + (done - due === 1 ? ' mission' : ' missions') + ' ahead.';
   if (done === due) return 'You are on pace.';
-  if (due - done === 1 && peek((nextMission() || {}).id || '').st !== 'done' && nextMission() && nextMission().date === S.today) return 'Today: Mission ' + nextMission().day + '.';
-  return 'You are ' + (due - done) + (due - done === 1 ? ' mission' : ' missions') + ' behind.';
+  late = due - done - now.length;
+  if (late <= 0) return 'Today: ' + (now.length === 1 ? 'Mission ' : 'Missions ' + now.slice(0, -1).join(', ') + ' and ') + now[now.length - 1] + '.';
+  return 'You are ' + late + (late === 1 ? ' mission' : ' missions') + ' behind.';
 }
 /* Why a mission is closed, in a few words (decision D-47): its date, and the faster way. */
 function whenOpens(m) {
