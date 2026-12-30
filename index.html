@@ -1589,7 +1589,7 @@ var RUN = null;      // the activity on screen
 /* The same file runs in two places.
    Inside Google (the page that the web app link opens): it talks to the sheet with google.script.run, and Google gives that page no microphone.
    On any other address (GitHub Pages): it sends its requests to the web app link written in line 4, and it can use the microphone. */
-var PAGE_VERSION = '1.1.8';
+var PAGE_VERSION = '1.1.9';
 var GAS = !!(window.google && window.google.script && window.google.script.run);
 var API_URL = (function () {
   if (typeof window.__rtiApi === 'string') return window.__rtiApi;   // for the tests
@@ -1793,7 +1793,7 @@ setInterval(slept, 300);
        its account never writes: a late copy of its progress would be counted again at the next sign in.
      - A tab that finds out by itself that it is not the owner (it slept) asks the owner too. No answer means that the other tab was closed:
        this tab opens again by itself, from the sheet and the phone, as after a sign in.
-     - The teacher (number 0) is not limited: that account keeps no progress, and the projector view can stay open beside the panel.
+     - The teacher (number 0) is not limited: the projector view can stay open beside the panel, and the progress of that account is only for trying things.
      - A browser that keeps nothing (storage turned off) cannot see its other tabs: the rule is off there, as before this version.
      - A phone can refuse to write what a tab must keep (audit A46). The answers that wait then live only in the memory of that tab, and a tab that
        gave the account away lost them: two right answers, no row and no kilometer (version 1.1.6, audit A53). Now the record of the owner has
@@ -1813,9 +1813,10 @@ try { TAB_WAS = String(window.sessionStorage.getItem('rti_tab') || ''); window.s
 var OWN = (function () {
   var WAIT_MS = window.__rtiOwnMs || 500, HOLD_MS = 20000, asks = {}, broken = false, marked = 0;
   function key(n) { return 'rti_own_' + n; }
-  function owner(n) { try { var o = JSON.parse(LS.get(key(n)) || 'null'); return o && typeof o.id === 'string' ? o : null; } catch (e) { return null; } }
+  function record(n) { try { var o = JSON.parse(LS.get(key(n)) || 'null'); return o && typeof o.id === 'string' ? o : null; } catch (e) { return null; } }
+  function owner(n) { var o = record(n); return o && o.id ? o : null; }          // a record with no id has only the notes, after a sign out (release)
   function claim(n) {
-    var was = owner(n), rec = JSON.stringify({ id: TAB_ID, t: Date.now(), m: 0, c: was ? was.c : undefined });
+    var was = record(n), rec = JSON.stringify({ id: TAB_ID, t: Date.now(), m: 0, c: was ? was.c : undefined });
     LS.set(key(n), rec);
     broken = LS.get(key(n)) !== rec;          // the browser did not keep it: there is nothing to share between tabs
     LS.set(mkey(n), JSON.stringify({ id: TAB_ID, m: 0 }));          // the place of the mark: a full phone can only write over what it has
@@ -1833,6 +1834,7 @@ var OWN = (function () {
     var o = owner(n), k = null;
     if (!o || o.id === TAB_ID || o.id === TAB_WAS) return false;
     try { k = JSON.parse(LS.get(mkey(n)) || 'null'); } catch (e) { k = null; }
+    if (lateRead(n, lateKey(n, o.id))) return false;          // that tab wrote everything in a record of its own before it closed (version 1.1.9, audit A64): this one can take the account and that work
     return o.m === 1 || (!!k && k.id === o.id && k.m === 1);
   }
   function note(n, what) {
@@ -1853,7 +1855,15 @@ var OWN = (function () {
     known = o && o.id === TAB_ID ? String(n) : '';
     return known !== '';
   }
-  function release(n) { var o = owner(n); known = ''; if (o && o.id === TAB_ID) { LS.del(key(n)); LS.del(mkey(n)); } }
+  /* left: the phone did not let the page delete the copy of the progress. Then the notes stay too, with no owner: they say which visits have what of that copy, so the next sign in knows that the
+     sheet has it already (version 1.1.9, with audit A64: without them, an answer of the day could be counted two times; found with the random histories) */
+  function release(n, left) {
+    var o = owner(n);
+    known = '';
+    if (!o || o.id !== TAB_ID) return;
+    if (!(left && isArr(o.c) && LS.set(key(n), JSON.stringify({ id: '', t: Date.now(), m: 0, c: o.c })))) LS.del(key(n));
+    LS.del(mkey(n));
+  }
   /* asks the owner; answers true when it answered, 'kept' when it keeps the account (it has answers that it could not save yet), false when
      WAIT_MS passed with no answer (the owner is closed or asleep), and null when the phone did not write the question. An owner that says "hold" is
      saving: it answers again when it ends. */
@@ -1882,6 +1892,9 @@ var OWN = (function () {
     o = owner(n);
     if (!o || o.id === TAB_ID) { claim(n); return Promise.resolve(true); }
     return ((pr && pr.id === o.id) ? pr.alive : ask(n, false)).then(function (yes) { return yes === null ? ask(n, false) : yes; }).then(function (yes) {
+      /* this tab was stopped while it asked: another one can have had the account and closed since then. It listens, and asks again (version 1.1.9, with audit A64: before, it went on with
+         what it had read before it was stopped, and the answers that the other tab had left in the phone were written over) */
+      if (slept()) return afterWaking().then(function () { return enter(n, null); });
       var now = owner(n);
       if (yes && now && now.id !== TAB_ID) return false;          // the owner is alive: this tab waits
       /* another tab took the account while this one was asking (a browser that opens several tabs at once): it is asked too (version 1.1.6) */
@@ -1897,6 +1910,7 @@ var OWN = (function () {
     if (String(n) === '0') return Promise.resolve(true);
     if (!o || o.id === TAB_ID) { claim(n); return Promise.resolve(true); }
     return ask(n, true).then(function (r) {
+      if (slept()) return afterWaking().then(function () { return mine(n) ? true : take(n, sure); });          // the same (audit A64)
       if (mine(n)) return true;
       if (r === 'kept' || (!r && !sure && holds(n))) return false;
       claim(n); return true;
@@ -1954,7 +1968,7 @@ var OWN = (function () {
     });
   } catch (e0) {}
   function alone() { return broken; }                              // the phone did not keep the record of the account (see ALONE)
-  return { enter: enter, take: take, mine: mine, alive: alive, probe: probe, release: release, mark: mark, alone: alone, note: note, who: owner };
+  return { enter: enter, take: take, mine: mine, alive: alive, probe: probe, release: release, mark: mark, alone: alone, note: note, who: record };
 })();
 /* An error of the connection (not an answer of the sheet) carries net = true: the page keeps the session and the answers, and offers to try again. */
 function netError(msg) { var e = new Error(msg); e.net = true; return e; }
@@ -2250,10 +2264,17 @@ var Rec = {
       });
       var pieces = [];
       self.stream = stream; self.chunks = pieces;
-      self.rec = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 32000 }) : new MediaRecorder(stream);
-      self.rec.ondataavailable = function (e) { if (e.data && e.data.size) pieces.push(e.data); };
-      self.t0 = Date.now();
-      self.rec.start();
+      try {
+        self.rec = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 32000 }) : new MediaRecorder(stream);
+        self.rec.ondataavailable = function (e) { if (e.data && e.data.size) pieces.push(e.data); };
+        self.t0 = Date.now();
+        self.rec.start();
+      } catch (e1) {          // the phone gave the microphone and its recorder failed: the microphone closes before the screen says so (version 1.1.9, audit A66)
+        try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e2) {}
+        if (self.tap) { self.tap.drop(); self.tap = null; }
+        self.rec = null; self.stream = null; self.chunks = [];
+        throw e1;
+      }
       AWAKE.on();
       /* the phone took the microphone away (a call, another app): the screen that records learns it */
       stream.getTracks().forEach(function (t) { t.onended = function () { if (self.stream === stream && self.lost) self.lost(); }; });
@@ -2500,19 +2521,44 @@ function newSid() { return devId() + '.' + ((Number(S.rev) || 0) + 1).toString(3
    that took it, when the count of that save is over the one that the copy started from. */
 var ADOPT = [], TOOK = null;
 function copyInside(sids) {
-  var i, j, m, a;
+  var i, j, m, a, c = notesOf(TOOK ? TOOK.me : S.me), has;
   for (i = 0; i < ADOPT.length; i++) {
     a = ADOPT[i];
-    if (a.v && !(TOOK && (TOOK.v || TOOK.guess) === a.v)) continue;          // a copy that this same visit wrote: only the one that another tab took can be in the saves of that tab
     for (j = 0; j < sids.length; j++) {
       m = /^([a-z][a-z0-9]{7})\.([a-z0-9]{1,4})\.([a-z0-9]{3})([a-z0-9]{3})[a-z0-9]+$/.exec(String(sids[j]));
-      if (m && m[1] === a.dev && parseInt(m[2], 36) > a.rev && (m[4] === a.page || (m[3] === a.page && !a.v) || (TOOK && (TOOK.v === a.v || TOOK.page === a.page) && TOOK.by.indexOf(m[3]) >= 0)) && !(a.v && m[3] === a.page)) return i;
+      if (!m || m[1] !== a.dev || !(parseInt(m[2], 36) > a.rev)) continue;
+      if (m[3] === a.page) { if (!a.v && !a.same) return i; continue; }          // same: an older copy of the visit whose newer work this page took (lateKeep): that newer work says exactly what its own saves had
+      has = hasOf(c, m[3], a.page);
+      if (has >= 0) { if (has >= (a.v || a.pv || 0)) return i; continue; }          // the phone remembers which copy of that visit the save has
+      if (a.v && !(TOOK && (TOOK.v || TOOK.guess) === a.v)) continue;          // a copy that this same visit wrote: only the one that another tab took can be in the saves of that tab
+      if (m[4] === a.page || (TOOK && (TOOK.v === a.v || TOOK.page === a.page) && TOOK.by.indexOf(m[3]) >= 0)) return i;
     }
   }
   return -1;
 }
+/* The order (o) of the tries and the copies that came with the copy of the phone: before that copy (2), and in the order that they had there. Before, all its tries were put after all its copies:
+   with the save of a tab in the sheet and an older try too, the older one was the starting point, and a kilometer was counted twice (found with the random histories). d: when it had no order. */
+function sooner(o, d) { o = typeof o === 'number' && o >= 0 ? o : d; return 2 * o / (o + 1); }
+function notesOf(me) { var o = OWN.who(me); return o && isArr(o.c) ? o.c.map(String) : []; }
+/* Which copy of the visit "page" has the visit x: its number, or -1 when the notes of the phone do not say it. A visit has the copy that it took at its sign in, and everything that the visit
+   of that copy had taken before. Needed since a tab that listens leaves its work in a record of its own (version 1.1.9, audit A64): the phone can have two copies of that tab, the one of the
+   account and a newer one. When it then refuses to write, one visit takes the newer one and the next visit finds the older one again: before, the kilometers of the older copy were added a
+   second time, or the ones that only the newer copy had were left out (found with the random histories). */
+function hasOf(c, x, page) {
+  for (var n = 0, i, m; n <= c.length; n++) {
+    for (i = 0; i < c.length && c[i].slice(0, 4) !== x + '<'; i++);
+    m = i < c.length ? /<([a-z0-9]{3})\.(\d+)$/.exec(c[i]) : null;
+    if (!m) return -1;
+    if (m[1] === page) return Number(m[2]);
+    x = m[1];
+  }
+  return -1;
+}
 /* what a page writes in the phone (rti_st_<number>): its progress, where it comes from, the tries that wait, and whose it is */
-function phoneCopy() { return JSON.stringify({ rev: S.rev, base: S.synced, state: S.state, pend: PENDS, dev: devId(), page: PAGE, v: COPIES.length ? COPIES[COPIES.length - 1].v : 0, was: ADOPT.length ? ADOPT : undefined }); }
+function phoneCopy(more) {          // more: a copy of this visit that is in the phone too, in the record of the account (lateKeep)
+  var was = more ? [more].concat(ADOPT) : ADOPT;
+  return JSON.stringify({ rev: S.rev, base: S.synced, state: S.state, pend: PENDS, dev: devId(), page: PAGE, v: COPIES.length ? COPIES[COPIES.length - 1].v : 0, was: was.length ? was : undefined });
+}
 /* The copies that this visit made for the phone and that have something that the sheet does not have, newest last (version 1.1.7, audit A61):
    { v, at, kept, q, json, rev }. v: the number of the copy, which is also in the copy. at: the moment of the work. kept: the moment at which the phone wrote it
    whole, or 0 when the phone refused it. q: the answers that waited (ansKey). json, rev: the progress, and the count of saves that it started from. */
@@ -2527,7 +2573,59 @@ function copied() {
 }
 /* A write that waits, because this tab has just woken up (slept): the work gets its number and its moment now, and the phone knows at once that this tab has work that it does
    not have yet. So another tab that asks for the account in the meantime waits, and does not take it (the case of audit A30 when the tab woke up just before the answer). */
-function willKeep() { copied(); if (COPIES.length && !COPIES[COPIES.length - 1].kept) OWN.mark(S.me, true); }
+function willKeep() { copied(); if (COPIES.length && !COPIES[COPIES.length - 1].kept) { OWN.mark(S.me, true); lateKeep(); } }
+/* ---- What a tab does while it listens is in the phone at once (version 1.1.9, audit A64) ----
+   In the quarter of a second in which a tab that was stopped listens to the others (slept), its new work was only in its memory: the two records of the account can belong to another tab by
+   now. A page that closed in that moment lost an answer that it had just taken as right (0 rows, 0 kilometers, and the same question again).
+   Now that work goes at once to a record of this tab alone, rti_late_<number>_<tab>: the answers that wait and the copy of the progress, as this tab would write them in the two records of
+   the account. It touches nothing of another tab.
+     - The tab has listened and still has the account: it writes the two records as always, and this one goes away (keepNow, lateEnd).
+     - The tab closed before that: the next sign in of the student in this browser takes that work (lateRead, doLogin). It is taken only when no other visit had the account after the one
+       that wrote it (the newest note of the record of the account says it: OWN.note), or when the visit that took it could not write it anywhere before it closed.
+     - Another visit had the account by then: what this tab did after losing it is not counted, as in a tab that stays open. The question is asked again by the tab that has the account
+       (decision D-73, audit A30). ---- */
+var LATE = false;          // the phone has records of this kind for this student
+function lateKey(n, id) { return 'rti_late_' + n + '_' + id; }
+function lateOff(k) { return LS.del(k) || LS.set(k, ''); }
+function lateKeep() {          // true: it is written
+  if (S.me === '0' || ALONE) return false;
+  for (var i = COPIES.length - 1; i >= 0 && !COPIES[i].kept; i--);          // the copy of this visit that the phone has whole in the record of the account
+  var c = i >= 0 ? { json: COPIES[i].json, dev: devId(), page: PAGE, rev: COPIES[i].rev, pv: COPIES[i].v, same: 1 } : null;
+  if (!LS.set(lateKey(S.me, TAB_ID), '{"q":' + JSON.stringify(Q) + ',"st":' + phoneCopy(c) + '}')) return false;
+  return (LATE = true);
+}
+/* The two records of the account were tried (ok: they are written; write: tries again). These records go away when they are, and not before: until then they are the only place of the phone
+   with that work. A phone with no room for both gets back the room of the record of this tab. When it refuses the two records all the same, the work of this tab waits in its own one. */
+function lateEnd(ok, write) {
+  var mine = lateKey(S.me, TAB_ID);
+  if (!LATE) return ok;
+  if (!ok && LS.get(mine)) { lateOff(mine); ok = write(); }
+  if (ok) lateClear(S.me);
+  else if (lateKeep()) lateKeys(S.me).forEach(function (k) { if (k !== mine) lateOff(k); });
+  return ok;
+}
+/* the work of such a record, { q, st }, or null when it does not count: another visit had the account later, or the tab that wrote it wrote the two records of the account afterwards.
+   left: the visit that took it (its note is the newest one) did not write it anywhere: then the record would not be here */
+function lateRead(n, key) {
+  var e = null, was = null, o = OWN.who(n), note = String(o && isArr(o.c) ? o.c[0] : '');
+  try { e = JSON.parse(LS.get(key) || 'null'); } catch (x) { e = null; }
+  if (!e || !isArr(e.q) || !e.st || !e.st.state || typeof e.st.state !== 'object') return null;
+  if (note.slice(0, 4) !== e.st.page + '<') { if (note.slice(4) !== e.st.page + '.' + (Number(e.st.v) || 0)) return null; e.left = true; }
+  try { was = JSON.parse(LS.get('rti_st_' + n) || 'null'); } catch (x2) { was = null; }
+  return was && was.page === e.st.page && Number(was.v) >= Number(e.st.v) ? null : e;
+}
+/* the records of this kind that the phone has for a student */
+function lateKeys(n) {
+  var out = [], i, k;
+  try { for (i = 0; i < window.localStorage.length; i++) { k = window.localStorage.key(i); if (k && k.indexOf(lateKey(n, '')) === 0) out.push(k); } } catch (e) {}
+  return out;
+}
+function lateFor(n) {          // the one that counts: the record of the newest visit, or the one that it took and left
+  var e = null;
+  lateKeys(n).forEach(function (k) { var x = lateRead(n, k); if (x && (!e || !x.left)) e = x; });
+  return e;
+}
+function lateClear(n) { lateKeys(n).forEach(lateOff); LATE = false; }
 /* the sheet has a save of this page with this progress: that copy and the ones before it are settled */
 function savedCopies(json) { for (var i = COPIES.length - 1; i >= 0; i--) if (COPIES[i].json === json) { COPIES = COPIES.slice(i + 1); return; } }
 /* the copies as takeState() needs them, newest first */
@@ -2609,12 +2707,12 @@ function keepNow() {
   QFAIL = 0;
   if (ALONE) { phoneFail(); return; }          // a phone that writes nothing: its records are not touched
   copied();
-  var ok = owed ? saveQ() : true;
-  if (ok) {
-    if (JSON.stringify(S.state) === S.synced) { PENDS = []; ok = LS.del(stKey()); }
-    else ok = LS.set(stKey(), phoneCopy());
+  function write() {
+    if (owed && !saveQ()) return false;
+    if (JSON.stringify(S.state) === S.synced) { PENDS = []; return LS.del(stKey()); }
+    return LS.set(stKey(), phoneCopy());
   }
-  if (ok) phoneGood(); else phoneFail();
+  if (lateEnd(write(), write)) phoneGood(); else phoneFail();
   OWN.mark(S.me, onlyHere());
 }
 function keepState() {
@@ -2809,7 +2907,7 @@ function takeState(st, join) {
       var n = JSON.parse(received), m = JSON.parse(a.json);
       joinState(n, back ? addedSince(m, base) : m, base);
       normTr(n);
-      return { json: JSON.stringify(n), dev: a.dev, page: a.page, rev: Math.max(a.rev, S.rev), v: a.v, o: a.o };
+      return { json: JSON.stringify(n), dev: a.dev, page: a.page, rev: Math.max(a.rev, S.rev), v: a.v, o: a.o, pv: a.pv, same: a.same };
     }).filter(function (a) { return a.json !== received; });
     if (back) mine = addedSince(mine, base);
     joinState(next, mine, base);
@@ -3022,6 +3120,27 @@ function joinState(next, mine, base) {
 function dayCode(d) { d = String(d || ''); return /^\d{4}-\d\d-\d\d$/.test(d) ? d.slice(5, 7) + d.slice(8, 10) : '0000'; }
 function wonDay(rec, i) { var c = String((rec && rec.wd) || '').slice(4 * i, 4 * i + 4); return /^\d{4}$/.test(c) ? c : '0000'; }
 function mState(id) { if (!S.state.missions[id]) S.state.missions[id] = {}; return S.state.missions[id]; }
+/* ---- The audios that the sheet has of this student (version 1.1.9, audit A68) ----
+   The page gives the kilometers of the audio of a mission when it reads the answer of the sheet. When that answer was lost (the internet failed, the student left the page), the teacher had
+   the audio and the student had no kilometers for it: the next time the page said that his audio was missing, and the mission ended with 58 km where 63 were due.
+   Now the sheet says which audios it has, every time that the student signs in or comes back: { M02: '2026-12-30' }, the day of the first audio of each mission. The page gives what is due:
+   one time for each mission (au), on the day of the audio (ad). Two devices that learn it with no connection between them count it one time (joinState, audit A38).
+   A sheet code of an earlier version does not say it: then the page does what it did before. */
+var AUDIO_SEEN = null;          // the speaking screen, when it is open: it says so to the student
+function audioKm(st, day) { st.au = 1; st.ad = day; addKm(TALK.AUDIO_KM, day); }
+function audiosHere(list) {
+  var n = 0;
+  Object.keys(list && typeof list === 'object' ? list : {}).forEach(function (m) {
+    var st = peek(m);
+    if (!st.st || st.au) return;          // a mission that this student has not started has nothing to give; one that has its audio, neither
+    audioKm(st, /^\d{4}-\d\d-\d\d$/.test(list[m]) ? list[m] : S.today); n++;
+    if (AUDIO_SEEN) AUDIO_SEEN(m);
+  });
+  if (n) toast('+' + n * TALK.AUDIO_KM + ' km: your teacher has your audio.');
+  return n > 0;
+}
+/* a sending with no answer: the sheet is asked a moment later which audios it has */
+function audioLost(e) { if (e && e.net) { BACK_AT = 0; setTimeout(comeBack, 2000); } }
 function peek(id) { return S.state.missions[id] || {}; }
 function nbAdd(id) { var nb = S.state.nb; if (nb.indexOf(id) < 0) { nb.push(id); if (nb.length > 40) nb.shift(); } }
 function nbDel(id) { var i = S.state.nb.indexOf(id); if (i >= 0) S.state.nb.splice(i, 1); }
@@ -3132,7 +3251,8 @@ function doLogin(n, p, consent, again, key) {          // key: p is the key that
     /* The copy of this phone started from a later save than this answer knows: the answer is old, and the sheet is asked one more time (version 1.1.6, found
        with the random histories). Before, the page went back to the older progress and forgot which saves were on their way: an answer of the day,
        or a kilometer, was counted twice. A count that is lower again is a progress that the teacher deleted: takeState knows what to do. */
-    if (!again && newerCopy(String(r.student), r.state)) return doLogin(n, p, consent, true, key);
+    var late = OWN.alone() ? null : lateFor(String(r.student));          // what the last tab of this student did and could not write in the records of the account before it closed (audit A64)
+    if (!again && newerCopy(String(r.student), r.state, late)) return doLogin(n, p, consent, true, key);
     var last = LS.get('rti_num'), rec = null;
     SESSION++;
     flushing = null; flushNext = null; flushWant = false; flushJoined = false;       // no save of an earlier session is waited for (its answer is not delivered any more)
@@ -3144,24 +3264,26 @@ function doLogin(n, p, consent, again, key) {          // key: p is the key that
     ALONE = OWN.alone(); DEV_ID = ''; DEV_KEY = ALONE ? chance(20) : ''; devId();          // the name of this browser is made now, while the phone writes
     dayIs(r);
     /* progress that this phone could not save before it closed: it is joined with what the sheet has now */
-    try { rec = ALONE ? null : JSON.parse(LS.get(stKey()) || 'null'); } catch (e0) { rec = null; }
+    try { rec = ALONE ? null : (late ? late.st : JSON.parse(LS.get(stKey()) || 'null')); } catch (e0) { rec = null; }
     PENDS = []; ADOPT = []; PAGE = newVisit(r.state); KIN = PAGE; COPIES = []; COPY_N = 0;
     if (rec && rec.state && typeof rec.state === 'object') {
       S.state = rec.state; S.synced = typeof rec.base === 'string' ? rec.base : '';
       S.rev = Number(rec.rev) > 0 ? Math.floor(Number(rec.rev)) : 0;         // the count of saves that this kept progress started from
-      if (isArr(rec.pend)) PENDS = rec.pend.filter(function (x) { return x && typeof x.sid === 'string' && typeof x.json === 'string'; }).slice(-PEND_IDS).map(function (x, i) { return { sid: x.sid, json: x.json, o: 1 + i / 1000 }; });
+      if (isArr(rec.pend)) PENDS = rec.pend.filter(function (x) { return x && typeof x.sid === 'string' && typeof x.json === 'string'; }).slice(-PEND_IDS).map(function (x, i) { return { sid: x.sid, json: x.json, o: sooner(x.o, 1 + i / 1000) }; });
       if (typeof rec.page === 'string' && /^[a-z0-9]{3}$/.test(rec.page)) {
         KIN = rec.page;
-        ADOPT = [{ json: JSON.stringify(rec.state), dev: String(rec.dev || ''), page: rec.page, rev: S.rev, o: 2 }]
+        ADOPT = [{ json: JSON.stringify(rec.state), dev: String(rec.dev || ''), page: rec.page, rev: S.rev, o: 2, pv: Number(rec.v) || 0 }]
           .concat((isArr(rec.was) ? rec.was : []).filter(function (x) { return x && typeof x.json === 'string' && typeof x.page === 'string'; })
-            .map(function (x) { return { json: x.json, dev: x.dev, page: x.page, rev: x.rev, o: 0 }; })).slice(0, 4);
+            .map(function (x) { return { json: x.json, dev: x.dev, page: x.page, rev: x.rev, o: sooner(x.o, 0), pv: Number(x.pv) || 0, same: x.same === 1 ? 1 : 0 }; })).slice(0, 4);
       }
       takeState(r.state, true);
     } else { S.state = null; S.synced = ''; takeState(r.state, false); }
     OWN.note(S.me, PAGE + '<' + (KIN !== PAGE ? KIN + '.' + (Number(rec.v) || 0) : ''));          // which copy this visit found in the phone (audit A61)
     LS.set('rti_num', n); KEPT = LS.set('rti_tok', S.pin) || !!LS.get('rti_tok'); LS.del('rti_pin');
     if (outMark() && LS.get('rti_tok') === S.pin) outMark('');          // the key of the sign out that did not end is not there any more: this one took its place
-    restoreQ(last);
+    audiosHere(r.audios);
+    restoreQ(last, late);
+    LATE = !ALONE && lateKeys(S.me).length > 0;          // keepNow() writes the two records of the account in this same task, and takes these ones away (lateEnd)
     keepNow();
     if (Q.length || dirty()) flush(true);
     home();
@@ -3170,9 +3292,9 @@ function doLogin(n, p, consent, again, key) {          // key: p is the key that
 }
 /* Is the copy of the progress in this phone newer than this answer of the sheet (st)? Another tab of this browser signed in, worked and saved while the sheet
    was answering this one. */
-function newerCopy(me, st) {
+function newerCopy(me, st, late) {
   var rec = null;
-  try { rec = JSON.parse(LS.get('rti_st_' + me) || 'null'); } catch (e) { rec = null; }
+  try { rec = late ? late.st : JSON.parse(LS.get('rti_st_' + me) || 'null'); } catch (e) { rec = null; }
   return !!rec && Number(rec.rev) > (Number(st && st.rev) || 0);
 }
 /* The screen of a tab that waits because the account is active in another tab. It holds nothing of the student: no token and no progress.
@@ -3221,7 +3343,7 @@ function continueHere(n, me, sure) {
 function otherTab(live, gave) {          // gave: this tab handed the account over, with everything in the phone
   if (S.me === '' || !S.pin) return;
   var n = S.num, me = S.me, box = pack(live === true, gave === true);          // box: the work that only this tab has (audit A61; before, it was thrown away)
-  KEEP = 0;
+  KEEP = 0; if (LATE) { lateOff(lateKey(me, TAB_ID)); LATE = false; }
   /* what the activity of this tab still had to do must not draw over the notice (version 1.1.3, found with audit A30): before, a tab that
      lost its account in the middle of an answer went on to the next question, with no notice, and what was answered there was kept nowhere */
   if (RUN) RUN.cancelled = true;
@@ -3264,7 +3386,7 @@ function pack(live, gave) {
    by = all of them, sure = their notes say it. guess: the last copy that the phone had when the account was taken. It is used when there is no note (a page of an earlier version, a record that was
    erased, a phone that refused it), and when a save of the sheet says that it comes from this visit and the notes do not say how (two tabs that opened at once: one note was lost). */
 function tookOf(b) {
-  var o = OWN.who(b.me), c = o && isArr(o.c) ? o.c.map(String) : [], at = -1, i, m, out = { v: 0, page: '', by: [], sure: false, guess: 0 };
+  var o = OWN.who(b.me), c = notesOf(b.me), at = -1, i, m, out = { me: b.me, v: 0, page: '', by: [], sure: false, guess: 0 };
   for (i = b.copies.length - 1; i >= 0 && !out.guess; i--) if (b.copies[i].kept && (!o || o.id === TAB_ID || b.copies[i].kept <= Number(o.t))) out.guess = b.copies[i].v;
   for (i = 0; i < c.length && at < 0; i++) if (c[i].slice(0, 4) === b.page + '<') at = i;
   if (at > 0) {
@@ -3321,12 +3443,13 @@ function owedEnd(b, how) {
 }
 /* The answers that wait in this phone for this student. The page of version 1.0.0 kept one list for the whole phone:
    that list belongs to the number that used the phone last, and only that number gets it. */
-function restoreQ(last) {
+function restoreQ(last, late) {
   var own = [], old = [], theirs = [], k;
   if (ALONE) { Q = []; return; }          // a phone that writes nothing keeps its list for a later sign in (version 1.1.6, with audit A53)
   try { own = JSON.parse(LS.get(qKey()) || '[]'); } catch (e) { own = []; }
   try { old = JSON.parse(LS.get('rti_q') || '[]'); } catch (e2) { old = []; }
   if (!isArr(own)) own = [];
+  if (late) late.q.forEach(function (a) { if (!own.some(function (b) { return ansKey(b) === ansKey(a); })) own.push(a); });          // audit A64
   if (isArr(old) && old.length && last !== null && last !== '') {
     if (canonNum(last) === S.me) own = old.concat(own);
     else {
@@ -3347,7 +3470,9 @@ function signOut() {
   /* The key goes FIRST, before the last answers are saved (version 1.1.7, with audit A62): saving takes some seconds, and a page that is closed in that moment is signed out too.
      Before, the next person who opened it was inside the account. What was not saved waits in the phone for this student. */
   dropKey();
-  return flush(true).then(function (ok) {
+  /* a tab that was stopped in the meantime listens first, writes what waits, and saves what was done while it listened (version 1.1.9, with audit A64) */
+  function whole(ok) { return slept() ? afterWaking().then(function () { if (KEEP) keepNow(); return S.pin && (Q.length || dirty()) ? flush(true).then(whole) : ok; }) : ok; }
+  return flush(true).then(whole).then(function (ok) {
     if (!ok && !SIGN_SURE) {
       SIGN_SURE = true;
       if (S.pin) { if (key) LS.set('rti_tok', key); if (outMark()) outMark(''); }          // the student is told first, and is still signed in
@@ -3362,7 +3487,8 @@ function signOut() {
     var gone = dropKey();
     LS.del('rti_pin'); LS.del('rti_rank');
     try { LESSON.forget(); } catch (e0) {}        // which lessons this student saw (prototype, D-78): it leaves the phone with the rest
-    OWN.release(S.me);
+    if (!ALONE) lateClear(S.me);
+    OWN.release(S.me, !!LS.get(stKey()));
     /* nothing of this student stays in the page: an empty state, so that a late answer of the sheet finds nothing to draw */
     Q = []; SENDING = 0; PENDS = []; S.pin = ''; S.synced = ''; S.me = ''; S.name = ''; S.notes = {}; S.feedback = null;
     S.state = { missions: {}, nb: [] }; TR = normTr(S.state);
@@ -3622,7 +3748,7 @@ function typedQuestion(item, mode, ctx, cfg, card) {
       /* "Use HOW MANY.": the answer does not use the words that the task asks for (only words that every right answer has) */
       if (!ok && !trap && lesson && cfg.tag !== 'DICTATION') trap = DIFF.taskWords(cfg.q, v2, cfg.ans, cfg.show);
       /* the time of the sentence written two times: its own hint (version 1.1.1, audit A24) */
-      if (!ok && !trap && cfg.tag !== 'DICTATION') trap = DIFF.timeTwice(v2);
+      if (!ok && !trap && cfg.tag !== 'DICTATION') trap = DIFF.timeTwice(v2) || DIFF.timeOfDay(v2, cfg.q);          // a.m. in a sentence about the night: its own hint too (version 1.1.9, audit A71)
       var near = (ok || trap) ? null : nearHint(v2, cfg.ans, cfg.show, cfg.tag === 'DICTATION');
       if (first === null) {
         first = ok;
@@ -3639,7 +3765,7 @@ function typedQuestion(item, mode, ctx, cfg, card) {
       }
       if (mode === 'strict' || tries >= 2) {
         setFb(fb, 'bad', 'The answer is:\n' + (cfg.show || ''));
-        if (cfg.show && cfg.tag !== 'DICTATION') fb.appendChild(lesson ? ACTS.wrote(val, cfg.ans, cfg.show) : ASK.wrote(val, cfg.show));      // what was different, by kind
+        if (cfg.show && cfg.tag !== 'DICTATION') fb.appendChild(lesson ? ACTS.wrote(val, cfg.ans, cfg.show, cfg.q) : ASK.wrote(val, cfg.show));      // what was different, by kind
         finish(false); return;
       }
       setFb(fb, 'hint', (trap && trap.hint) || (near && near.hint) || cfg.hint || 'Not yet. Check the verb and the word order, then try again.');
@@ -3750,10 +3876,10 @@ function recorderBox(onReady) {
   var status = el('p', { class: 'muted', 'aria-live': 'polite' }, '');
   var player = el('div', {}), pl = recPlayer(player);
   var b = el('button', { id: 'recbtn', onclick: oneTap(toggle) }, '\u25CF Record');
-  var on = false, gone = false, opening = false;
+  var on = false, gone = false, opening = false, ending = false;          // ending: from Stop until the last piece of the recording (version 1.1.9, with audit A65)
   onLeave(function () { gone = true; clearInterval(timer); clearTimeout(limit); if (on) { on = false; Rec.cancel(); } }, box);
   function toggle() {
-    if (gone || opening) return;
+    if (gone || opening || ending) return;
     if (!on) {
       opening = true;
       Rec.start().then(function () {
@@ -3772,8 +3898,9 @@ function recorderBox(onReady) {
         if (onReady) onReady(null);
       });
     } else {
-      on = false; clearInterval(timer); clearTimeout(limit); b.textContent = '\u25CF Record again'; b.classList.remove('rec');
+      on = false; ending = true; clearInterval(timer); clearTimeout(limit); b.textContent = '\u25CF Record again'; b.classList.remove('rec');
       Rec.stop().then(function (r) {
+        ending = false;
         if (!r) { status.textContent = 'The recording failed. Try again.'; return; }
         status.textContent = 'Recorded ' + r.secs + ' s. Listen to yourself:';
         pl.show(r.blob);
@@ -4425,10 +4552,11 @@ function tank(key) {
 function capKeyOf(step) { return step === 'extra' ? ((RUN && RUN.cap) || 'PM') : (CAPPED[step] ? step : ''); }
 function tankText(key) { var c = gameCap(); return c > 0 ? 'Today: ' + Math.min(c, tank(key)) + '/' + c + ' km' + (tank(key) >= c ? ' \u2713' : '') : ''; }
 /* TR.kd keeps the kilometers of each day (the standings read it) and TR.kt the moment of the last one (it orders a tie) */
-function addKm(k) {
+function addKm(k, day) {          // day: only for kilometers that belong to another day (the audio of yesterday: audit A68)
   if (!TR || !(k > 0)) return;
+  day = day || S.today;
   TR.km += k;
-  if (S.today) TR.kd[S.today] = (TR.kd[S.today] || 0) + k;
+  if (day) TR.kd[day] = (TR.kd[day] || 0) + k;
   TR.kt = Date.now();
 }
 var HELPED = false;        // the student asked for help in the question on the screen: that question gives no kilometer
@@ -7826,9 +7954,9 @@ var TALK = (function () {
         }
         if (canRec()) {
           /* its limit of 20 seconds belongs to one recording: before version 1.1.7 the limit of the first one stopped the next one (R2) */
-          var on = false, opening = false, end20 = null, hb = ibtn('ear', 'Hear myself', { class: 'tk-sm', id: 'thear' + i, type: 'button', onclick: oneTap(turn) });
+          var on = false, opening = false, ending = false, end20 = null, hb = ibtn('ear', 'Hear myself', { class: 'tk-sm', id: 'thear' + i, type: 'button', onclick: oneTap(turn) });
           function turn() {
-            if (opening) return;
+            if (opening || ending) return;
             if (!on) {
               stopAll(); hp.clear(); opening = true;
               busy = function () { Rec.cancel(); };          // another button while the microphone opens: this recording does not start
@@ -7839,8 +7967,8 @@ var TALK = (function () {
                 clearTimeout(end20); end20 = setTimeout(function () { if (on) turn(); }, 20000);
               }).catch(function (e) { opening = false; if (left || (e && e.left)) return; MIC_OK = false; tools.style.display = 'none'; });
             } else {
-              on = false; busy = null; clearTimeout(end20); hb.lastChild.textContent = 'Hear myself'; hb.classList.remove('rec');
-              Rec.stop().then(function (r) { if (r) hp.show(r.blob); });
+              on = false; ending = true; busy = null; clearTimeout(end20); hb.lastChild.textContent = 'Hear myself'; hb.classList.remove('rec');
+              Rec.stop().then(function (r) { ending = false; if (r) hp.show(r.blob); });
             }
           }
           tools.appendChild(hb);
@@ -7933,7 +8061,7 @@ var TALK = (function () {
           if (b.disabled) return;
           b.disabled = true; sending = true; lockFinish();
           call('audioByWhatsApp', S.num, S.pin, item.m).then(function () { sending = false; lockFinish(); b.textContent = 'Sent on WhatsApp \u2713'; done('Thank you. Your teacher will listen to it.'); },
-            function (e) { sending = false; lockFinish(); b.disabled = false; status.textContent = e.message; toast(e.message); });
+            function (e) { sending = false; lockFinish(); b.disabled = false; status.textContent = e.message; toast(e.message); audioLost(e); });
         } }, 'I sent it on WhatsApp'));
       var finish = el('button', { id: 'finishbtn', class: 'tk-finish dim', style: 'margin-top:14px', onclick: function () {
         if (sending) return;
@@ -7941,16 +8069,18 @@ var TALK = (function () {
         logAttempt(item, ctx.step, 0, false, sent || had, sent ? 'audio sent' : (had ? 'audio sent before' : 'no audio'), '', 0); stopAll(); resolve({});
       } }, 'Finish mission');
       function lockFinish() { finish.disabled = sending; }
-      var goal = el('p', { class: 'tk-goal' }, had ? '30 to 60 seconds \u00b7 your teacher already has an audio of this mission' : '30 to 60 seconds \u00b7 +' + AUDIO_KM + ' km when you send it');
+      function goalText() { return had ? '30 to 60 seconds \u00b7 your teacher already has an audio of this mission' : '30 to 60 seconds \u00b7 +' + AUDIO_KM + ' km when you send it'; }
+      function ready() { finish.classList.remove('dim'); finish.classList.add('primary'); finish._sure = true; finish.textContent = 'Finish mission'; warn.style.display = 'none'; }          // this mission has its audio
+      var goal = el('p', { class: 'tk-goal' }, goalText());
       var warn = el('p', { class: 'tk-warn', id: 'noaudio', style: 'display:none' }, 'Your audio is not sent yet. Record it now, or tap again to finish without it.');
       function done(msg) {          // the audio reached the teacher: the first time in this mission, 5 km
         dayCheck();          // sending takes a while: the kilometers belong to the day of this moment (version 1.1.7, with audit A60)
         var st = mState(item.m);
-        sent = true; send.style.display = 'none'; goal.style.display = 'none'; stage(4); finish.classList.remove('dim'); finish.classList.add('primary'); finish._sure = true; finish.textContent = 'Finish mission'; warn.style.display = 'none';
-        if (!st.au) { st.au = 1; st.ad = S.today; addKm(AUDIO_KM); status.textContent = msg + ' +' + AUDIO_KM + ' km.'; toast('+' + AUDIO_KM + ' km for your audio!'); } else status.textContent = msg;
+        sent = true; send.style.display = 'none'; goal.style.display = 'none'; stage(4); ready();
+        if (!st.au) { audioKm(st, S.today); status.textContent = msg + ' +' + AUDIO_KM + ' km.'; toast('+' + AUDIO_KM + ' km for your audio!'); } else status.textContent = msg;
       }
       function doSend() {
-        if (!take || sending) return;
+        if (!take || sending || recOn || opening || ending) return;          // while another recording is made there is nothing to send (audit A65)
         var mine = take;
         sending = true; lockFinish(); send.disabled = true; status.textContent = 'Sending\u2026';
         var same = sameSession();          // reading the file takes a moment: the audio is sent only by the student who recorded it
@@ -7967,6 +8097,7 @@ var TALK = (function () {
         }, function (e) {
           sending = false; lockFinish();
           status.textContent = (e && e.message && !e.net ? e.message : 'It was not sent.') + ' Try again, or send a voice note on WhatsApp.'; send.disabled = false; wa.style.display = '';
+          audioLost(e);
         });
       }
       /* the automatic report of the speaking challenge (decision D-57): only for a student who said yes to sending the voice */
@@ -7993,15 +8124,17 @@ var TALK = (function () {
          Before, any touch on a question stopped it without a word: to open it, to play it, to show it. A student who looks at the next question is
          doing the task. The buttons that need the microphone for something else are off while it records.
          The phone needs a moment to open the microphone. The screen says so, and a second tap in that moment is not a second recording: before, it
-         left a microphone open and a limit of time that stopped the next recording after some seconds. */
-      var opening = false, cut = false;
+         left a microphone open and a limit of time that stopped the next recording after some seconds.
+         It also needs a moment after STOP, to give the last piece: a slow phone, more than one second (version 1.1.9, audit A65). RECORD, Record again and SEND wait for it. Before, RECORD was
+         free in that moment: a second recording began, the end of the first one took its STOP away, and SEND sent the first one while the second was lost. */
+      var opening = false, ending = false, cut = false;
       function recording() { return recOn || opening; }
       function tools(off) { Array.prototype.forEach.call(card.querySelectorAll('[id^="tans"], [id^="thear"], #exammode, #examagain'), function (b) { b.disabled = off; }); }
       function opened() { opening = false; rb.disabled = again.disabled = false; }
       function toggle() {
-        if (opening) return;
+        if (opening || ending) return;
         if (!recOn) {
-          stopAll(); opening = true; cut = false; rb.disabled = again.disabled = true; tools(true); status.textContent = 'Opening the microphone\u2026';
+          stopAll(); opening = true; cut = false; rb.disabled = again.disabled = send.disabled = true; tools(true); status.textContent = 'Opening the microphone\u2026';
           Rec.start({ pcm: wantsReport() }).then(function () {
             opened(); clearInterval(timer); clearTimeout(limit);
             recOn = true; rb.style.display = ''; again.style.display = 'none'; rb.lastChild.textContent = 'STOP'; rb.classList.add('rec'); p2.clear(); send.style.display = 'none'; stage(1);
@@ -8021,8 +8154,10 @@ var TALK = (function () {
             if (wa.parentNode) wa.parentNode.insertBefore(status, wa.nextSibling);          // what the WhatsApp button answers is shown here
           });
         } else {
-          recOn = false; tools(false); clearInterval(timer); clearTimeout(limit); rb.lastChild.textContent = 'RECORD'; rb.classList.remove('rec'); status.classList.remove('tk-live');
-          Rec.stop().then(function (r) {
+          recOn = false; ending = true; rb.disabled = again.disabled = true; tools(false); clearInterval(timer); clearTimeout(limit); rb.lastChild.textContent = 'RECORD'; rb.classList.remove('rec'); status.classList.remove('tk-live');
+          status.textContent = 'One moment\u2026';
+          Rec.stop().then(function (r) {          // it always ends: a recorder that says nothing has five seconds (Rec.stop)
+            ending = false; rb.disabled = again.disabled = false;
             if (!r) { status.textContent = 'The recording failed. Try again.'; meter.style.display = 'none'; stage(0); return; }
             gauge(r.secs);
             status.textContent = (cut ? 'The phone stopped the microphone. ' : '') + 'Recorded ' + r.secs + ' s. ' + (r.secs < 30 ? 'The goal is 30 to 60 seconds. ' : (r.secs <= 60 ? 'Great length! ' : '')) + 'Listen to yourself:'; stage(2);
@@ -8048,9 +8183,15 @@ var TALK = (function () {
           note.waiting ? el('p', { class: 'tk-which', id: 'newwaits' }, 'Your new audio is waiting for your teacher.') : null) : null,
         warn, finish);
       if (canRec()) stage(0);
-      if (mState(item.m).au) { finish.classList.remove('dim'); finish.classList.add('primary'); finish._sure = true; }       // this mission already has its audio
+      if (had) ready();
+      /* the sheet says that it has an audio of this mission, and its answer never came here (version 1.1.9, audit A68). The recording on the screen can still be sent: the same one is not written twice */
+      var heardOf = AUDIO_SEEN = function (m) {
+        if (m !== item.m) return;
+        had = true; ready(); goal.textContent = goalText();
+        if (!(sending || recOn || opening || ending)) status.textContent = 'Your teacher has your audio \u2713 +' + AUDIO_KM + ' km.';
+      };
       frame(ctx, [card, card2]);
-      onLeave(function () { left = true; stopAll(); recOn = false; clearInterval(timer); clearTimeout(limit); }, card);        // Exit, or any other way out of this screen: every microphone and every voice of it stops
+      onLeave(function () { left = true; if (AUDIO_SEEN === heardOf) AUDIO_SEEN = null; stopAll(); recOn = false; clearInterval(timer); clearTimeout(limit); }, card);        // Exit, or any other way out of this screen: every microphone and every voice of it stops
     });
   }
   return { play: play, plan: plan, structure: structure, judge: judge, count: count, keyOf: keyOf, keyFor: keyFor, NEED: NEED, AUDIO_KM: AUDIO_KM };
@@ -8108,13 +8249,32 @@ var DIFF = (function () {
   function timeKey(t) {
     return String(t).replace(/ o'clock/g, '').replace(/ 00\b/g, '').replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/g, function (w) { return String(NUM[w]); }).replace(/ ?(a m|am|p m|pm)\b/g, '').trim();
   }
-  /* the times that the question itself gives ("Last night at 9:00: Marta / write an email.") */
+  /* the times that the question itself gives ("Last night at 9:00: Marta / write an email."): the answer can repeat them, and the key does not ask for them.
+     Not the times that the answer must leave out (version 1.1.9, audit A73). Before, they were taken away as the others, and a wrong sentence was right:
+       "Change the sentence. Use YESTERDAY. She goes to the market every day."   the time of that sentence is what has to change   (Every day she went to the market yesterday)
+       "Before: you / play soccer. Now you do not play."                         the answer is about BEFORE                        (I used to play soccer now)
+       "You are busy now. Say your plan. Use ... LATER."                         the plan is not for now                           (I am going to call him back now)
+       "Ana buys bread every morning. Use HOW OFTEN."                            the question asks for that time                   (How often does she buy bread every morning) */
+  function changes(q) { return /^\s*change the (sentence|question)\b/i.test(String(q || '')); }
   function timesOf(q) {
-    var n = norm(q), out = {}, m;
-    TIME_ALL.lastIndex = 0;
-    while ((m = TIME_ALL.exec(n))) out[timeKey(m[0])] = 1;
+    var out = {}, often = /\bUse HOW OFTEN\b/.test(String(q));
+    if (changes(q)) return out;
+    String(q).split(/[.?!\n]+/).forEach(function (s) {
+      var n = norm(s), m;
+      if (/^now /.test(n)) return;
+      TIME_ALL.lastIndex = 0;
+      while ((m = TIME_ALL.exec(n))) if (m[0] !== 'now' && !(often && /^every /.test(m[0]))) out[timeKey(m[0])] = 1;
+    });
     return out;
   }
+  /* "At 7 a.m. last night": the hour and the part of the day say two different things, so the hour is not another writing of the right one (version 1.1.9, audit A71). Before, a.m. and p.m.
+     were taken away without reading them. The part of the day is the one of the answer; when the answer says none, the one of the question ("Last night at 7:00: ...", "at 7 a.m.").
+     The hours after midnight stay with the night: "at 2 a.m. last night". */
+  function partOf(t) { return (/\bmornings?\b/.test(t) ? 'm' : '') + (/\b(afternoons?|evenings?)\b/.test(t) ? 'e' : '') + (/\b(tonight|nights?)\b/.test(t) ? 'n' : ''); }
+  function partOfDay(n, q) { var part = partOf(n) || partOf(norm(q || '')); return part.length === 1 ? part : ''; }          // no part of the day, or two different ones: nothing to compare
+  function clashOf(h, part) { return !!part && (h.ap === 'p' ? part === 'm' : (h.ap === 'a' && (part === 'e' || (part === 'n' && h.h >= 5 && h.h < 12)))); }
+  function clash(n, q) { var part = partOfDay(n, q); return hours(n).some(function (h) { return clashOf(h, part); }); }
+  function timeOfDay(val, q) { return clash(norm(val), q) ? { tag: 'TIME_AMPM', hint: 'Check the hour: a.m. is the morning. p.m. is the afternoon and the night.' } : null; }
   function allIn(expr, set) {
     var m, any = false;
     TIME_ALL.lastIndex = 0;
@@ -8127,8 +8287,9 @@ var DIFF = (function () {
      A time made of two parts (at eight + last night) holds each part one time. */
   function twice(n) {
     var seen = {}, m, k;
+    if (/ (00 00|o'clock o'clock)( |$)/.test(n)) return true;          // "at five o'clock o'clock" (version 1.1.9, with audit A72)
     TIME_ALL.lastIndex = 0;
-    while ((m = TIME_ALL.exec(n))) { k = timeKey(m[0]); if (seen[k]) return true; seen[k] = 1; }
+    while ((m = TIME_ALL.exec(n))) { k = timeKey(m[0]); if (k === 'now' || k === 'at the moment') k = 'right now'; if (seen[k]) return true; seen[k] = 1; }          // "right now now" too
     return false;
   }
   function timeTwice(val) { return twice(norm(val)) ? { tag: 'TIME_TWICE', hint: 'Write the time only once: at the start or at the end.' } : null; }
@@ -8147,11 +8308,12 @@ var DIFF = (function () {
      q (optional): the question. With it, two more readings: a time that the question gives and the key does not ask for
      ("She was writing an email at nine"), and an answer that goes on with a sentence of the question. */
   function forms(val, q) {
-    var n = norm(val), out = [{ t: n, how: '' }], seen = {}, i, k, times = q ? timesOf(q) : null, more = q ? sentencesOf(q) : [], dbl = twice(n);
+    var n = norm(val), out = [{ t: n, how: '' }], seen = {}, i, k, times = q ? timesOf(q) : null, more = q && !changes(q) ? sentencesOf(q) : [], dbl = twice(n);
+    if (clash(n, q)) return out;          // the hour of the morning in a sentence about the night (audit A71): only the sentence as it was written
     seen[n] = 1;
     function add(t, how) { t = t.replace(/\s+/g, ' ').trim(); if (t && !seen[t] && out.length < 60) { seen[t] = 1; out.push({ t: t, how: how }); } }
     for (i = 0; i < out.length; i++) {
-      var cur = out[i], hs = i === 0 ? hours(cur.t) : [];
+      var cur = out[i], hs = i === 0 && !dbl ? hours(cur.t) : [];
       /* one hour at a time; a sentence with two hours gets the spellings of the first one only */
       if (hs.length) hourSpellings(hs[0]).forEach(function (sp) { add(cur.t.slice(0, hs[0].at) + sp + cur.t.slice(hs[0].at + hs[0].len), cur.how || 'hour'); });
       if (/\be-?mails?\b|\be mails?\b/.test(cur.t)) { add(cur.t.replace(/\be-mail(s?)\b/g, 'email$1').replace(/\be mail(s?)\b/g, 'email$1'), cur.how || 'email'); add(cur.t.replace(/\bemail(s?)\b/g, 'e-mail$1'), cur.how || 'email'); }
@@ -8260,14 +8422,18 @@ var DIFF = (function () {
     return { cost: d[n][m], ops: ops };
   }
   /* two words that are the same word with a slip, or two forms of the same verb or helper */
+  var PAIRS = {}, PAIRN = 0;          // the pairs of words that were compared already: the same ones come in every sentence of the keys
   function near(a, b) {
-    if (verbBase(a) && verbBase(a) === verbBase(b)) return true;
-    var top = Math.max(a.length, b.length);
-    return top >= 3 && letters(a, b) / top <= 0.5;
+    var k = a + ' ' + b;
+    if (PAIRS[k] === undefined) {
+      if (++PAIRN > 4000) { PAIRS = {}; PAIRN = 1; }
+      PAIRS[k] = verbBase(a) && verbBase(a) === verbBase(b) ? true : Math.max(a.length, b.length) >= 3 && letters(a, b) / Math.max(a.length, b.length) <= 0.5;
+    }
+    return PAIRS[k];
   }
   function shared(a, b) { var left = b.slice(), n = 0; a.forEach(function (w) { var k = left.indexOf(w); if (k >= 0) { left.splice(k, 1); n++; } }); return n; }
-  function closest(val, keys, show) {
-    var s = norm(val).split(' ').filter(function (w) { return w; }), list = variants(keys, show), best = null, i, a;
+  function closest(val, keys, show, all) {          // all: the sentences of the keys, when they were made a moment ago
+    var s = norm(val).split(' ').filter(function (w) { return w; }), list = all || variants(keys, show), best = null, i, a;
     if (!s.length || !list.length) return null;
     for (i = 0; i < list.length; i++) {
       a = align(s, list[i]);
@@ -8282,10 +8448,49 @@ var DIFF = (function () {
   /* ---- a wrong answer, explained ----
      {words: [{w, k, to}], missing: [...], order: bool, target: 'the accepted sentence closest to the answer', notes: [text]}
      k: '' right word | 'spell' | 'form' (the same verb or helper in another form) | 'word' (another word) | 'extra' | 'order' */
-  function explain(val, keys, show) {
-    var raw = String(val).trim().split(/\s+/).filter(function (w) { return norm(w); }), b = closest(val, keys, show);
+  /* The words of an answer for the comparison, each one with the word of the student that it comes from: "7:00" and "a.m." are two words for norm() (7 00, a m) and one word for him.
+     Before version 1.1.9 the two counts were mixed: in the card of a wrong answer with an hour in it the marks were on other words, and the sentence ended with "undefined" (N11). */
+  function wordsOf(val) {
+    var raw = [], list = [];
+    String(val).trim().split(/\s+/).forEach(function (w) { var n = norm(w); if (!n) return; n.split(' ').forEach(function (x) { list.push({ t: x, r: raw.length }); }); raw.push(w); });
+    return { raw: raw, list: list };
+  }
+  function textOf(list) { return list.map(function (x) { return x.t; }).join(' '); }
+  /* the hours in those words: a = its first word, k = how many words it has, ap = the word with a.m. or p.m. */
+  function hoursIn(list) {
+    var n = textOf(list);
+    return hours(n).map(function (h) { var a = n.slice(0, h.at).split(' ').length - 1, k = n.substr(h.at, h.len).split(' ').length; return { h: h, a: a, k: k, ap: h.ap ? a + k - 1 : -1 }; });
+  }
+  /* the same words with each hour in its short form ("at 7:00 p.m." and "at 7 o'clock" are "at 7"): when the hour is right, the rest of it is not a mistake */
+  function shortHours(list) {
+    var out = list.slice(), gone = {};
+    hoursIn(list).forEach(function (x) {
+      var d = /^\d{1,2}/.exec(out[x.a].t), i;
+      if (d) out[x.a] = { t: d[0], r: out[x.a].r };          // "7am"
+      for (i = x.h.mm === '00' ? 1 : 2; i < x.k; i++) gone[x.a + i] = 1;
+    });
+    return out.filter(function (x, i) { return !gone[i]; });
+  }
+  /* the same words, read as accept() reads them: with the short hours, with a time that comes first put at the end, and with no time when it is one that the question gives. A time that is right has no mark */
+  function readings(list, q) {
+    var out = [], seen = {}, few = shortHours(list), n = textOf(few), e = TIME_END.exec(n), s = TIME_START.exec(n), times = q ? timesOf(q) : {}, k;
+    function add(l) { var t = textOf(l); if (t && !seen[t]) { seen[t] = 1; out.push(l); } }
+    add(list); add(few);
+    if (twice(textOf(list))) return out;          // the time written two times: one of them is the mistake
+    if (e && allIn(e[2], times)) add(few.slice(0, e[1].split(' ').length));
+    if (s) { k = s[1].split(' ').length; add(few.slice(k).concat(few.slice(0, k))); if (allIn(s[1], times)) add(few.slice(k)); }
+    return out;
+  }
+  function explain(val, keys, show, q) {
+    var W = wordsOf(val), raw = W.raw, list = W.list, all = variants(keys, show), b = closest(val, keys, show, all), part = partOfDay(norm(val), q), mark = {};
     if (!b) return null;
+    readings(list, q).slice(1).forEach(function (l) { var c = closest(textOf(l), keys, show, all); if (c && c.cost < b.cost - 1e-9) { b = c; list = l; } });
     var out = { words: [], missing: [], order: false, target: b.v.join(' '), notes: [] }, s = b.s, v = b.v, spell = [], form = [], other = [], extra = [];
+    /* one mark for each word of the student. Gives false when that word has its mark already */
+    function set(r, kind, to) { if (mark[r]) return false; mark[r] = { k: kind, to: to }; return true; }
+    function draw() { raw.forEach(function (w, r) { out.words.push({ w: w, k: mark[r] ? mark[r].k : '', to: mark[r] ? mark[r].to : '' }); }); }
+    /* a.m. in a sentence about the night (audit A71): the hour is right, and that word is the mistake */
+    hoursIn(W.list).forEach(function (x) { var to = x.h.ap === 'a' ? 'p.m.' : 'a.m.', r; if (!clashOf(x.h, part)) return; r = W.list[x.ap].r; if (set(r, 'word', to)) other.push(raw[r] + ' \u2192 ' + to); });
     /* the same words in another order: that is the one thing to say */
     if (s.length === v.length && s.length >= 3 && s.slice().sort().join(' ') === v.slice().sort().join(' ') && s.join(' ') !== v.join(' ')) {
       out.order = true;
@@ -8295,22 +8500,20 @@ var DIFF = (function () {
       for (i = s.length - 1; i >= 0; i--) for (j = v.length - 1; j >= 0; j--) L[i][j] = s[i] === v[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
       i = 0; j = 0;
       while (i < s.length && j < v.length) { if (s[i] === v[j]) { keep[i] = 1; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
-      raw.forEach(function (w, k) { out.words.push({ w: w, k: keep[k] ? '' : 'order', to: '' }); });
-      out.notes.push('Word order: the words are right. Check their order.');
+      list.forEach(function (x, k) { if (!keep[k]) set(x.r, 'order', ''); });
+      draw(); out.notes.push('Word order: the words are right. Check their order.');
       return out;
     }
     b.ops.forEach(function (op) {
-      if (op.k === 'same') out.words.push({ w: raw[op.s], k: '', to: '' });
-      else if (op.k === 'extra') { out.words.push({ w: raw[op.s], k: 'extra', to: '' }); extra.push(raw[op.s]); }
-      else if (op.k === 'missing') out.missing.push(v[op.v]);
-      else {
-        var a = s[op.s], t = v[op.v], kind;
-        if (verbBase(a) && verbBase(a) === verbBase(t)) { kind = 'form'; form.push(raw[op.s] + ' \u2192 ' + t); }
-        else if (near(a, t)) { kind = 'spell'; spell.push(t); }
-        else { kind = 'word'; other.push(raw[op.s] + ' \u2192 ' + t); }
-        out.words.push({ w: raw[op.s], k: kind, to: t });
-      }
+      if (op.k === 'missing') { out.missing.push(v[op.v]); return; }
+      if (op.k === 'same') return;
+      var r = list[op.s].r, a = s[op.s], t = v[op.v], kind;
+      if (op.k === 'extra') { if (set(r, 'extra', '')) extra.push(raw[r]); return; }
+      kind = verbBase(a) && verbBase(a) === verbBase(t) ? 'form' : (near(a, t) ? 'spell' : 'word');
+      if (!set(r, kind, t)) return;
+      if (kind === 'form') form.push(raw[r] + ' \u2192 ' + t); else if (kind === 'spell') spell.push(t); else other.push(raw[r] + ' \u2192 ' + t);
     });
+    draw();
     if (form.length) out.notes.push('Verb form: ' + form.slice(0, 2).join(', '));
     if (spell.length) out.notes.push('Spelling: ' + spell.slice(0, 3).join(', '));
     if (other.length) out.notes.push('Another word: ' + other.slice(0, 2).join(', '));
@@ -8408,7 +8611,7 @@ var DIFF = (function () {
     return missing.length ? { tag: 'TASK_WORDS', hint: 'Use the words of the task: ' + missing.join(' and ') + '.' } : null;
   }
 
-  return { forms: forms, accept: accept, timeTwice: timeTwice, markerOf: markerOf, variants: variants, letters: letters, closest: closest, explain: explain, slip: slip, tiles: tiles, isVerb: isVerb, isSmall: isSmall,
+  return { forms: forms, accept: accept, timeTwice: timeTwice, timeOfDay: timeOfDay, markerOf: markerOf, variants: variants, letters: letters, closest: closest, explain: explain, slip: slip, tiles: tiles, isVerb: isVerb, isSmall: isSmall,
     sounds: sounds, taskWords: taskWords };
 })();
 /*DIFF-END*/
@@ -8468,8 +8671,8 @@ var ACTS = (function () {
   function headDialogue() { return actHead('LISTEN', 'Listen to the conversation.'); }
 
   /* ---- what was written, with the different words marked by kind, and what is missing (R4) ---- */
-  function wrote(val, keys, show) {
-    var e = DIFF.explain(val, keys, show), box = el('div', { class: 'wrote' });
+  function wrote(val, keys, show, q) {
+    var e = DIFF.explain(val, keys, show, q), box = el('div', { class: 'wrote' });
     if (!e) return box;
     var p = el('p', { class: 'wrote-l' }, 'You wrote: ');
     e.words.forEach(function (w, k) {
@@ -8580,7 +8783,7 @@ var ACTS = (function () {
         if (mode === 'strict' || tries >= 2) {
           done = true; draw(); barIn.innerHTML = ''; barIn.classList.remove('two');
           setFb(fb, 'bad', 'The answer is:\n' + show);
-          fb.appendChild(wrote(got, cfg.ans, show));
+          fb.appendChild(wrote(got, cfg.ans, show, cfg.q));
           barIn.appendChild(el('button', { class: 'primary', id: 'contbtn', onclick: function () { fixAfter(mode, ctx, cfg).then(function () { resolve({ ok: false, helped: helped }); }); } }, 'Continue'));
           return;
         }
@@ -8681,7 +8884,7 @@ var ACTS = (function () {
         done = true; stop();
         barIn.innerHTML = ''; barIn.classList.remove('two'); alt.style.display = 'none';
         setFb(fb, ok ? 'ok' : 'bad', text);
-        if (!ok && val) fb.appendChild(wrote(val, cfg.ans, show));
+        if (!ok && val) fb.appendChild(wrote(val, cfg.ans, show, cfg.q));
         barIn.appendChild(el('button', { class: 'primary', id: 'contbtn', onclick: function () {
           if (ok) resolve({ ok: first, helped: helped }); else fixAfter(mode, ctx, cfg).then(function () { resolve({ ok: false, helped: helped }); });
         } }, 'Continue'));
@@ -9491,14 +9694,16 @@ function nextMission() { var next = null; S.missions.forEach(function (m) { if (
    A mission that opens today is the work of today, not late (decision D-111): with 15 missions in 11 days, setDates() gives two of them to some days, and
    the first line that every student read on the first day was "You are 2 missions behind". */
 function paceLine() {
-  var ms = S.missions || [], due = 0, done = 0, now = [], late;
+  var ms = S.missions || [], due = 0, done = 0, now = [], past = 0, late;
   if (S.me === '0' || !S.today || !ms.length) return '';
   ms.forEach(function (m) {
     var p = peek(m.id), ok = p.st === 'done' || p.d1 === 1;
     if (ok) done++;
-    if (m.date && m.date <= S.today && m.ready !== false) { due++; if (!ok && m.date === S.today) now.push(m.day); }
+    if (m.date && m.date <= S.today && m.ready !== false) { due++; if (!ok) { if (m.date === S.today) now.push(m.day); else past++; } }
   });
   if (!due || (ms[0].date && S.today > ms[ms.length - 1].date && done >= ms.length)) return '';
+  /* a mission of a day that has passed is missing, also when the student did one of the next days before it (version 1.1.9, audit A69) */
+  if (past) return 'You are ' + past + (past === 1 ? ' mission' : ' missions') + ' behind.';
   if (done > due) return 'You are ' + (done - due) + (done - due === 1 ? ' mission' : ' missions') + ' ahead.';
   if (done === due) return 'You are on pace.';
   late = due - done - now.length;
@@ -12131,7 +12336,8 @@ function comeBack() {
       takeState(r.state, mine);
       changed = true;
     }
-    if (JSON.stringify(S.state) !== S.synced) flush(true);          // a join that could not be saved while the page was leaving
+    if (audiosHere(r.audios)) changed = true;
+    if (JSON.stringify(S.state) !== S.synced) flush(true);          // a join that could not be saved while the page was leaving; or the kilometers of an audio (audit A68)
     if (changed && document.getElementById('homescr')) home(); else if (changed && document.getElementById('mescr')) me();
     else if (changed && document.getElementById('allscr')) { var y = window.pageYOffset || 0; missionsScreen(); window.scrollTo(0, y); }          // the list of missions follows too (audit A58)
     else if (changed) NAV.badge();
