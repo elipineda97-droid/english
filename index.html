@@ -857,6 +857,20 @@ html[data-skin="diary"] .acth-t{font:400 16px/1 var(--font-d);letter-spacing:.04
 .sp-foot{margin:10px 0 0;font-size:13px;color:var(--muted);text-align:center;line-height:1.5}
 .sp-foot button.link{font-size:13px;min-height:28px;padding:2px 4px;text-decoration:underline}
 #app.hasbar{padding-bottom:170px}
+/* On a computer (version 1.1.12, decision D-123): the buttons of an activity go right under its card and as wide as it, and all of it grows with the height of the window, so that a question with its answer
+   still fits. Before, the buttons stayed at the bottom of the window, far from a small card. When the activity is longer than the window the buttons stay in sight, as on a phone. A phone and a tablet
+   (no mouse) and the lessons do not change. */
+@media (min-width:960px) and (hover:hover) and (pointer:fine){
+  .actbar{position:sticky;left:auto;right:auto;margin:0 -14px;padding:5px 14px 12px}
+  .actbar-in{max-width:none}
+  .actbar-in.two>.helpbtn{margin-top:0}
+  #app.hasbar{padding-bottom:16px}
+}
+@media (min-width:1200px) and (min-height:790px) and (hover:hover) and (pointer:fine){html.inrun #app:not(.haslesson){zoom:1.1}}
+@media (min-width:1200px) and (min-height:850px) and (hover:hover) and (pointer:fine){html.inrun #app:not(.haslesson){zoom:1.2}}
+@media (min-width:1200px) and (min-height:880px) and (hover:hover) and (pointer:fine){html.inrun #app:not(.haslesson){zoom:1.25}}
+@media (min-width:1200px) and (min-height:945px) and (hover:hover) and (pointer:fine){html.inrun #app:not(.haslesson){zoom:1.35}}
+@media (min-width:1200px) and (min-height:1010px) and (hover:hover) and (pointer:fine){html.inrun #app:not(.haslesson){zoom:1.45}}
 
 .sp{margin-top:12px}
 .sp-level{height:8px}
@@ -1589,7 +1603,7 @@ var RUN = null;      // the activity on screen
 /* The same file runs in two places.
    Inside Google (the page that the web app link opens): it talks to the sheet with google.script.run, and Google gives that page no microphone.
    On any other address (GitHub Pages): it sends its requests to the web app link written in line 4, and it can use the microphone. */
-var PAGE_VERSION = '1.1.11';
+var PAGE_VERSION = '1.1.12';
 var GAS = !!(window.google && window.google.script && window.google.script.run);
 var API_URL = (function () {
   if (typeof window.__rtiApi === 'string') return window.__rtiApi;   // for the tests
@@ -1876,6 +1890,7 @@ var OWN = (function () {
     var o = record(n), c = o && isArr(o.c) ? o.c.map(String) : [];
     return c.concat((heard[key(n)] || []).filter(function (x) { return c.indexOf(x) < 0; }));
   }
+  function recall(n, list) { heard[key(n)] = (heard[key(n)] || []).concat(list); }          // notes that the phone does not have any more, and that can be known in another way (lateLost)
   /* asks the owner; answers true when it answered, 'kept' when it keeps the account (it has answers that it could not save yet), false when
      WAIT_MS passed with no answer (the owner is closed or asleep), and null when the phone did not write the question. An owner that says "hold" is
      saving: it answers again when it ends. */
@@ -1971,10 +1986,11 @@ var OWN = (function () {
       if (e.key === 'rti_tok' && !e.newValue && WAITS) WAITS.key = '';          // somebody signed out in another tab: this one does not keep a sign in either
       /* the two records of the account of this tab, written by ANOTHER tab while this tab is the owner (version 1.1.3): see ownAgain */
       if (S.me !== '' && S.pin && !free(S.me) && (e.key === 'rti_q_' + S.me || e.key === 'rti_st_' + S.me)) { if (mine(S.me)) ownAgain(); return; }
+      if (S.me !== '' && S.pin && e.newValue && e.key.indexOf('rti_owed_' + S.me + '_') === 0) { if (mine(S.me)) owedTidy(); return; }          // a tab that lost this account wrote its box (version 1.1.12)
       if (e.key.indexOf('rti_own_') !== 0) return;
       try { v = JSON.parse(e.newValue || 'null'); } catch (x) { v = null; }
       if (!v) return;
-      if (isArr(v.c)) heard[e.key] = v.c.map(String).concat(heard[e.key] || []).filter(function (x, i, l) { return l.indexOf(x) === i; }).slice(0, 18);
+      if (isArr(v.c)) { heard[e.key] = v.c.map(String).concat(heard[e.key] || []).filter(function (x, i, l) { return l.indexOf(x) === i; }).slice(0, 18); if (OWED.length) owedHear(e.key.slice(8)); }
       /* This tab waits for the account. When the record of the phone names this tab now, the account came late, and it opens. When the other tab had
          answers to save (audit A53) and has none any more, the notice says so. */
       if (WAITS && S.me === '' && (e.key === key(WAITS.me) || e.key === mkey(WAITS.me)) && document.getElementById('othertab')) {
@@ -1995,7 +2011,7 @@ var OWN = (function () {
     });
   } catch (e0) {}
   function alone() { return broken; }                              // the phone did not keep the record of the account (see ALONE)
-  return { enter: enter, take: take, mine: mine, alive: alive, probe: probe, release: release, mark: mark, alone: alone, note: note, notes: notes, who: record, asked: asked };
+  return { enter: enter, take: take, mine: mine, alive: alive, probe: probe, release: release, mark: mark, alone: alone, note: note, notes: notes, recall: recall, who: record, asked: asked };
 })();
 /* An error of the connection (not an answer of the sheet) carries net = true: the page keeps the session and the answers, and offers to try again. */
 function netError(msg) { var e = new Error(msg); e.net = true; return e; }
@@ -2558,6 +2574,7 @@ function copyInside(sids, only) {          // only: that copy, and not the list 
       has = hasOf(c, m[3], a.page);
       if (has >= 0) { if (has >= (a.v || a.pv || 0)) return i; continue; }          // the phone remembers which copy of that visit the save has
       if (a.v && !(TOOK && (TOOK.v || TOOK.guess) === a.v)) continue;          // a copy that this same visit wrote: only the one that another tab took can be in the saves of that tab
+      if (TOOK && a.page === TOOK.own && a.pv > TOOK.v && TOOK.by.indexOf(m[3]) >= 0) continue;          // the last work of a closed tab (lateJoin): the visits after it found an older copy of it, or none
       if (m[4] === a.page || (TOOK && (TOOK.v === a.v || TOOK.page === a.page) && TOOK.by.indexOf(m[3]) >= 0)) return i;
     }
   }
@@ -2580,9 +2597,10 @@ function hasOf(c, x, page, deep) {
   }, -1);
 }
 /* what a page writes in the phone (rti_st_<number>): its progress, where it comes from, the tries that wait, and whose it is */
-function phoneCopy(more) {          // more: a copy of this visit that is in the phone too, in the record of the account (lateKeep)
-  /* lost: the copy of a lost work that this page joined (lateJoin). It goes apart from the others: a page of an earlier version does not read it, and it would take it for an older copy (was) */
-  var all = more ? [more].concat(ADOPT) : ADOPT, was = all.filter(function (a) { return !a.apart; });
+function phoneCopy(more) {          // more: the copies of this visit that are in the phone too, in the record of the account (lateText)
+  /* lost: the copy of a lost work that this page joined (lateJoin), apart from the others. Since version 1.1.12 it is also in its place among them, marked (apart): a page of an earlier version that takes the
+     account after this one does not read "lost", and it has to know that copy when the tab that did that work saves it by itself. The pages of this version leave the marked one out */
+  var all = more ? more.concat(ADOPT) : ADOPT, was = all.map(function (a) { return a.apart ? { json: a.json, dev: a.dev, page: a.page, rev: a.rev, o: a.o, pv: a.pv, apart: 1 } : a; });
   return JSON.stringify({ rev: S.rev, base: S.synced, state: S.state, pend: PENDS, dev: devId(), page: PAGE, v: COPIES.length ? COPIES[COPIES.length - 1].v : 0, was: was.length ? was : undefined,
     lost: all.filter(function (a) { return a.apart; })[0] });
 }
@@ -2616,12 +2634,53 @@ function willKeep() { copied(); if (COPIES.length && !COPIES[COPIES.length - 1].
 var LATE = false;          // the phone has records of this kind for this student
 function lateKey(n, id) { return 'rti_late_' + n + '_' + id; }
 function lateOff(k) { return LS.del(k) || LS.set(k, ''); }
+function lateText(box) {          // box: { g, c }, only for the record of a box (lateBox)
+  /* The older copies of this visit, newest first. For the record of a tab that listens: the last one that the phone has whole in the record of the account. For a box: all of them, because another visit can
+     have taken any of them, from the record of the account or from the one of a tab that listens, and the notes say which one */
+  var was = COPIES.filter(function (c) { return box || c.kept; }).reverse().slice(box ? 1 : 0, box ? 9 : 1).map(function (c) { return { json: c.json, dev: devId(), page: PAGE, rev: c.rev, pv: c.v, same: 1 }; });
+  return '{"q":' + JSON.stringify(Q) + (box ? ',"g":' + box.g + ',"c":' + JSON.stringify(box.c) : '') + ',"st":' + phoneCopy(was) + '}';
+}
 function lateKeep() {          // true: it is written
   if (S.me === '0' || ALONE) return false;
-  for (var i = COPIES.length - 1; i >= 0 && !COPIES[i].kept; i--);          // the copy of this visit that the phone has whole in the record of the account
-  var c = i >= 0 ? { json: COPIES[i].json, dev: devId(), page: PAGE, rev: COPIES[i].rev, pv: COPIES[i].v, same: 1 } : null;
-  if (!LS.set(lateKey(S.me, TAB_ID), '{"q":' + JSON.stringify(Q) + ',"st":' + phoneCopy(c) + '}')) return false;
+  if (!LS.set(lateKey(S.me, TAB_ID), lateText())) return false;
+  lateKeep.v = COPIES.length ? COPIES[COPIES.length - 1].v : 0;
   return (LATE = true);
+}
+/* ---- The box of a tab that lost its account is in the phone too (version 1.1.12, N16) ----
+   An answer that the student gives in the half second in which another tab is taking the account is his: he still had his turn. The tab that gave it keeps it in a box (OWED) and sends it by itself. Before,
+   the box was only in its memory: a tab that was closed before its save ended lost the answer, or left its row without its kilometer, its day and its mark. Now the box is also in the phone, in a record of
+   its own (rti_owed_<number>_<tab>_<visit>), with nothing of what was done after the loss, until the sheet has it. When the tab is closed before that, the next sign in of the student in this browser takes
+   that work: as the last copy of the newest visit (lateFor), or joined on top of what the visits after it did (lateLost, lateJoin). When both of them send it, each one knows by the notes what the other one has, as before. A page of an earlier version does not know this record:
+   it does not take it, and it does not erase it. */
+function owedKeys(n) { return lateKeys(n, 'rti_owed_' + n + '_'); }
+function lateBox(b) {          // b: what pack() gave. otherTab() empties the page right after this
+  if (S.me === '0' || ALONE) return;
+  /* c: what the notes say at this moment. A page of an earlier version erases them when it signs out. g: the copy of this visit that a tab finds in the phone from now on: the last one of the record of the
+     account. When that record never had any, the one of the tab that listens: a visit that has something of this one took it from there, before */
+  var g = COPIES.reduce(function (a, c) { return c.kept ? c.v : a; }, 0) || (LATE ? lateKeep.v : 0), text;
+  S.state = b.state; Q = b.q; COPIES = COPIES.filter(function (c) { return c.v <= b.v; });
+  b.key = 'rti_owed_' + S.me + '_' + TAB_ID + '_' + PAGE;
+  text = lateText({ g: Math.min(g, b.v), c: OWN.notes(S.me) });
+  if (!LS.set(b.key, text) && LATE) { lateOff(lateKey(S.me, TAB_ID)); LS.set(b.key, text); }          // a phone with no room for both
+}
+/* This tab hears more notes while its box waits (the news of the browser arrive one by one, and the first one is that the account is lost): the record of the box gets them too */
+function owedHear(n) {
+  OWED.forEach(function (b) {
+    var e = null;
+    if (b.me !== n || !b.key) return;
+    try { e = JSON.parse(LS.get(b.key) || 'null'); } catch (x) { e = null; }
+    if (e && e.st) { e.c = OWN.notes(n); LS.set(b.key, JSON.stringify(e)); }
+  });
+}
+/* The record of a box whose work this visit has inside already (its note says it) is not needed any more. The tab that lost the account can write it after this page took the same work from the phone: it hears
+   late that the account is here (version 1.1.12). */
+function owedTidy() {
+  var c = OWN.notes(S.me);
+  owedKeys(S.me).forEach(function (k) {
+    var e = null;
+    try { e = JSON.parse(LS.get(k) || 'null'); } catch (x) { e = null; }
+    if (!e || !e.st || hasOf(c, PAGE, String(e.st.page)) >= (Number(e.st.v) || 0)) lateOff(k);
+  });
 }
 /* The two records of the account were tried (ok: they are written; write: tries again). These records go away when they are, and not before: until then they are the only place of the phone
    with that work. A phone with no room for both gets back the room of the record of this tab. When it refuses the two records all the same, the work of this tab waits in its own one. */
@@ -2635,23 +2694,26 @@ function lateEnd(ok, write) {
 }
 /* the work of such a record, { q, st }, or null when it does not count: another visit had the account later, or the tab that wrote it wrote the two records of the account afterwards.
    left: the visit that took it (its note is the newest one) did not write it anywhere: then the record would not be here */
-function lateRead(n, key) {
+function lateRead(n, key, box) {          // box: the record of a box (owedKeys), and nobody had the account after the visit that wrote it
   var e = null, was = null, o = OWN.who(n), note = String(o && isArr(o.c) ? o.c[0] : '');
   try { e = JSON.parse(LS.get(key) || 'null'); } catch (x) { e = null; }
   if (!e || !isArr(e.q) || !e.st || !e.st.state || typeof e.st.state !== 'object') return null;
-  if (note.slice(0, 4) !== e.st.page + '<') { if (note.slice(4) !== e.st.page + '.' + (Number(e.st.v) || 0)) return null; e.left = true; }
+  if (note.slice(0, 4) !== e.st.page + '<') { if (box || note.slice(4) !== e.st.page + '.' + (Number(e.st.v) || 0)) return null; e.left = true; }
   try { was = JSON.parse(LS.get('rti_st_' + n) || 'null'); } catch (x2) { was = null; }
   return was && was.page === e.st.page && Number(was.v) >= Number(e.st.v) ? null : e;
 }
 /* the records of this kind that the phone has for a student */
-function lateKeys(n) {
+function lateKeys(n, from) {
   var out = [], i, k;
-  try { for (i = 0; i < window.localStorage.length; i++) { k = window.localStorage.key(i); if (k && k.indexOf(lateKey(n, '')) === 0) out.push(k); } } catch (e) {}
+  from = from || lateKey(n, '');
+  try { for (i = 0; i < window.localStorage.length; i++) { k = window.localStorage.key(i); if (k && k.indexOf(from) === 0) out.push(k); } } catch (e) {}
   return out;
 }
 function lateFor(n) {          // the one that counts: the record of the newest visit, or the one that it took and left
   var e = null;
   lateKeys(n).forEach(function (k) { var x = lateRead(n, k); if (x && (!e || !x.left)) e = x; });
+  lateFor.box = '';
+  owedKeys(n).forEach(function (k) { var x = lateRead(n, k, true); if (x) { e = x; lateFor.box = k; } });
   return e;
 }
 function lateClear(n) { lateKeys(n).forEach(lateOff); LATE = false; }
@@ -2665,8 +2727,23 @@ function lateClear(n) { lateKeys(n).forEach(lateOff); LATE = false; }
      - every answer is older than the last question of the tab that took the account (OWN.asked).
    There is no proof when the old tab signed out (its version erases the notes), when two old tabs had the account, or when the answer was given in the half second in which the old tab was
    already asking. */
-function lateLost(n) {          // { key, work: { q, st } }, or null
+function lateLost(n, sids) {          // { key, work: { q, st } }, or null. sids: the saves that the sheet remembers
   var at = OWN.asked(n), c = notesOf(n), had = /^[a-z0-9]{3}<(?:([a-z0-9]{3})\.(\d+))?$/.exec(c[0] || ''), out = null;
+  /* The box of a tab that was closed, and another visit had the account after it: that tab found out by itself that its work was done in time (version 1.1.12, N16). The notes say what the visits after it have
+     of that work. A page of an earlier version erases the notes when it signs out: then the record says what they said when that tab lost the account (c), and the saves of the sheet say which other visits of
+     this browser came after that one, and which copy they took (the last part of their ids): of that visit, the one that the phone had when it lost the account (g). */
+  owedKeys(n).forEach(function (k) {
+    var e = null;
+    try { e = JSON.parse(LS.get(k) || 'null'); } catch (x) { e = null; }
+    if (!e || !isArr(e.q) || !e.st || !e.st.state || typeof e.st.state !== 'object') return;
+    out = { key: k, work: e, box: 1 };
+    if (c.some(function (x) { return x.slice(0, 4) === e.st.page + '<'; })) return;
+    var known = (isArr(e.c) ? e.c : [e.st.page + '<']).map(String), all = c.concat(known);
+    OWN.recall(n, (isArr(sids) ? sids : []).map(function (x) { return /^([a-z0-9]{8})\.([a-z0-9]{1,4})\.([a-z0-9]{3})([a-z0-9]{3})/.exec(String(x)); }).filter(function (x) {
+      return x && x[1] === e.st.dev && parseInt(x[2], 36) > (Number(e.st.rev) || 0) && x[3] !== e.st.page && !all.some(function (y) { return y.slice(0, 4) === x[3] + '<'; });
+    }).map(function (x) { return x[3] + '<' + (x[4] === x[3] || (x[4] === e.st.page && !(Number(e.g) > 0)) ? '' : x[4] + '.' + (Number(e.g) || 1)); }).reverse().concat(known));
+  });
+  if (out) return out;
   if (at && had && c[1]) lateKeys(n).forEach(function (k) {
     var e = null, same;
     try { e = JSON.parse(LS.get(k) || 'null'); } catch (x) { e = null; }
@@ -2689,8 +2766,10 @@ function lateJoin(e, sheet) {
     var L = JSON.parse(JSON.stringify(e.st)), st = JSON.parse(state), kept = function (x) { return x && typeof x.json === 'string'; }, o;
     o = { me: S.me, dev: String(L.dev || ''), page: String(L.page), copies: [], state: L.state, synced: typeof L.base === 'string' ? L.base : '', rev: Math.max(0, Math.floor(Number(L.rev) || 0)),
       pends: (isArr(L.pend) ? L.pend : []).filter(function (x) { return kept(x) && typeof x.sid === 'string'; }).map(function (x, k) { return { sid: x.sid, json: x.json, o: sooner(x.o, 1 + k / 1000) }; }) };
-    o.adopt = [{ json: JSON.stringify(L.state), dev: o.dev, page: o.page, rev: o.rev, o: 2, pv: Number(L.v) || 0, apart: 1 }].concat((isArr(L.was) ? L.was : []).filter(kept).map(function (x) {
-      return { json: x.json, dev: x.dev, page: x.page, rev: x.rev, o: sooner(x.same === 1 ? 1000 + (Number(x.pv) || 0) : x.o, 0), pv: Number(x.pv) || 0, same: x.same === 1 ? 1 : 0 }; }));
+    /* when this page took no other copy from the phone (KIN), that work is for it as any copy that it finds there, and a page of an earlier version can read it too if it takes the account after this one (version 1.1.12) */
+    o.adopt = [{ json: JSON.stringify(L.state), dev: o.dev, page: o.page, rev: o.rev, o: 2, pv: Number(L.v) || 0, apart: KIN === PAGE ? 0 : 1 }].concat((isArr(L.was) ? L.was : []).filter(function (x) { return kept(x) && !x.apart; }).map(function (x) {
+      return { json: x.json, dev: x.dev, page: x.page, rev: x.rev, o: sooner(x.same === 1 ? 1000 + (Number(x.pv) || 0) : x.o, 0), pv: Number(x.pv) || 0, same: x.same === 1 ? 1 : 0 }; }))
+      .concat([L.lost].filter(kept).map(function (x) { return { json: x.json, dev: x.dev, page: x.page, rev: x.rev, o: sooner(x.o, 0), pv: Number(x.pv) || 0 }; }));          // that tab had joined a lost work too: it is an older copy of this one
     st.rev = S.rev; st.sidx = sheet.sidx; st.sids = sids;
     owedJoin(o, st);
     return o;
@@ -2985,9 +3064,13 @@ function takeState(st, join) {
        does not have it: both is its progress with the lost work added (plus). Anybody before the two of them: the copy of the lost work has all of that progress already. */
     var whose = hit >= 0 ? String(PENDS[hit].sid).split('.').pop().slice(0, 3) : (old >= 0 ? ADOPT[old].page : ''), both = '';
     if (it && ((hit < 0 && old >= 0 && ADOPT[old].v) || (whose && String(it.by || '').indexOf(whose) >= 0))) it = null;
-    if (it) both = whose && whose === it.kin ? plus(from) : it.json;
-    if (TOOK) TOOK.from = it && inIt ? both : from;          // for owedJoin
-    try { base = JSON.parse(it && inIt ? both : from); } catch (e) { base = null; }
+    /* part: what the sheet has of the lost work. All of it (inIt), or what a try of the tab that did it had: since version 1.1.12 that tab can be alive, and save by itself before this page does. Without
+       this the copy of the other tab stayed without that part, and when its save arrived on top of it, a kilometer was counted twice */
+    var part = it && typeof it.off === 'string' ? (inIt ? it.on : PENDS.filter(function (p) { return p.json && sids.indexOf(p.sid) >= 0 && String(p.sid).split('.').pop().slice(0, 3) === it.page; }).map(function (p) { return p.json; }).pop() || '') : '';
+    if (it) both = whose && whose === it.kin ? plus(from, it.on) : it.json;
+    if (it && (part || inIt)) from = inIt ? both : (whose === it.kin ? plus(from, part) : part);
+    if (TOOK) TOOK.from = from;          // for owedJoin
+    try { base = JSON.parse(from); } catch (e) { base = null; }
     base = base && typeof base === 'object' ? base : null;
     /* The sheet went back: its count of saves is lower than the one this page started from. The teacher deleted the progress (deleteData, or the row
        of the State tab) or brought an older copy of the sheet back. What this page held from before must not come back: only what it added since
@@ -2996,8 +3079,8 @@ function takeState(st, join) {
     /* The copies that are not in the sheet yet go with the page: the same join, without what this page did later. A save of the page that wrote one of them can
        still arrive, until a save of this page is written (flush). */
     ADOPT = (old >= 0 ? ADOPT.slice(0, old) : ADOPT).map(function (a) {
-      return again(a, it && inIt && !a.v && a.page === it.kin ? plus(a.json) : a.json);
-    }).concat(it && !inIt ? [again(it, both)] : []).filter(function (a) { return a.json !== received; });
+      return again(a, part && !a.v && a.page === it.kin ? plus(a.json, part) : a.json);
+    }).concat(it && !inIt ? [again(it, both)].map(function (a) { if (part) a.off = part; return a; }) : []).filter(function (a) { return a.json !== received; });
     if (back) mine = addedSince(mine, base);
     joinState(next, mine, base);
     normTr(next);
@@ -3010,10 +3093,10 @@ function takeState(st, join) {
     out.json = JSON.stringify(n); out.rev = Math.max(a.rev, S.rev);
     return out;
   }
-  function plus(json) {          // a progress of the old tab, with what the lost work adds to it (lateJoin)
+  function plus(json, on) {          // a progress of the old tab, with what the lost work (on) adds to it (lateJoin)
     var n = JSON.parse(json);
     if (!n || typeof n !== 'object') return it.json;
-    joinState(n, JSON.parse(it.on), JSON.parse(it.off));
+    joinState(n, JSON.parse(on), JSON.parse(it.off));
     normTr(n);
     return JSON.stringify(n);
   }
@@ -3208,19 +3291,22 @@ function joinState(next, mine, base) {
   if (Object.keys(before).length) n.gh = before; else delete n.gh;
   if (!n.sk || typeof n.sk !== 'object') n.sk = {};
   Object.keys(m.sk || {}).forEach(function (x) { var a = m.sk[x], b = n.sk[x]; if (!b || (a && Number(a[1]) > Number(b[1]))) n.sk[x] = a; });
+  function answersOf(t) { return Object.keys((t && t.days) || {}).reduce(function (a, d) { return a + num(t.days[d]); }, 0); }
   /* the marks of the practice score: the new marks of this page go after the marks that the sheet has */
   if (!n.bl || typeof n.bl !== 'object') n.bl = {};
   Object.keys(m.bl || {}).forEach(function (x) {
-    var mb = String(m.bl[x] || ''), nb = String(n.bl[x] || ''), bb = String((b0.bl || {})[x] || ''), k, j, left, fresh = null;
+    var mb = String(m.bl[x] || ''), nb = String(n.bl[x] || ''), bb = String((b0.bl || {})[x] || ''), k, left, fresh = null;
     if (mb === bb && base) return;
     if (base && mb.length < 40 && bb.length < 40) {
       /* no mark has left either list yet. The new ones are the ones that this page has more than its starting point, right and wrong apart, as with the numbers above (version 1.1.11, N15). Before,
          the starting point was looked for at the front of the list: a page that joined a lost work has other marks before it, and a copy can be older than it. All the marks went in a second time. */
       left = [bb.replace(/1/g, '').length, bb.replace(/0/g, '').length];
       for (k = 0, fresh = ''; k < mb.length; k++) { if (left[mb.charAt(k)] > 0) left[mb.charAt(k)]--; else fresh += mb.charAt(k); }
-    } else if (base) {
+    } else if (base && answersOf(m) < answersOf(b0)) fresh = '';          // this progress is older than the starting point (it has fewer answers): it has nothing new
+    else if (base) {
+      /* a full list: the marks that left it are not known any more. The new ones are what this page has after the last part of the list of its starting point. Version 1.1.11 also looked for the list of
+         this page at the front of the other one, to know that it was older: with a list that repeats itself (110110110...) both are true, and the new marks were left out (version 1.1.12, audit A78) */
       for (k = 0; k <= bb.length; k++) { if (mb.indexOf(bb.slice(k)) === 0) { fresh = mb.slice(bb.length - k); break; } }
-      for (j = 0; mb.length - j > bb.length - k; j++) { if (bb.indexOf(mb.slice(j)) === 0) { fresh = ''; break; } }          // this list is older than the starting point: it has nothing new
     }
     if (fresh !== null) { if (fresh) n.bl[x] = (nb + fresh).slice(-40); }
     else if (mb.length >= nb.length && mb !== nb) n.bl[x] = mb;
@@ -3367,7 +3453,7 @@ function doLogin(n, p, consent, again, key) {          // key: p is the key that
        with the random histories). Before, the page went back to the older progress and forgot which saves were on their way: an answer of the day,
        or a kilometer, was counted twice. A count that is lower again is a progress that the teacher deleted: takeState knows what to do. */
     var late = OWN.alone() ? null : lateFor(String(r.student));          // what the last tab of this student did and could not write in the records of the account before it closed (audit A64)
-    var lost = OWN.alone() || late ? null : lateLost(String(r.student)), sheet = { sids: (r.state || {}).sids, sidx: (r.state || {}).sidx };          // audit A74
+    var lost = OWN.alone() || late ? null : lateLost(String(r.student), (r.state || {}).sids), sheet = { sids: (r.state || {}).sids, sidx: (r.state || {}).sidx };          // audit A74
     if (!again && (newerCopy(String(r.student), r.state, late) || (lost && newerCopy('', r.state, lost.work)))) return doLogin(n, p, consent, true, key);
     var last = LS.get('rti_num'), rec = null;
     SESSION++;
@@ -3389,21 +3475,28 @@ function doLogin(n, p, consent, again, key) {          // key: p is the key that
       if (typeof rec.page === 'string' && /^[a-z0-9]{3}$/.test(rec.page)) {
         KIN = rec.page;
         ADOPT = [{ json: JSON.stringify(rec.state), dev: String(rec.dev || ''), page: rec.page, rev: S.rev, o: 2, pv: Number(rec.v) || 0 }]
-          .concat((isArr(rec.was) ? rec.was : []).filter(function (x) { return x && typeof x.json === 'string' && typeof x.page === 'string'; })
-            .map(function (x) { return { json: x.json, dev: x.dev, page: x.page, rev: x.rev, o: sooner(x.o, 0), pv: Number(x.pv) || 0, same: x.same === 1 ? 1 : 0 }; })).slice(0, 4);
+          .concat((isArr(rec.was) ? rec.was : []).filter(function (x) { return x && typeof x.json === 'string' && typeof x.page === 'string' && !x.apart; })
+            .map(function (x) { return { json: x.json, dev: x.dev, page: x.page, rev: x.rev, o: sooner(x.same === 1 ? 1000 + (Number(x.pv) || 0) : x.o, 0), pv: Number(x.pv) || 0, same: x.same === 1 ? 1 : 0 }; }))
+          .filter(function (x, i, l) { return x.same || l.slice(0, i).filter(function (y) { return !y.same; }).length < 4; });
         /* that visit had joined a lost work that no save of its own had yet (lateJoin): this visit has it inside now, too */
         if (rec.lost && ['json', 'dev', 'page', 'by', 'kin', 'on', 'off'].every(function (k) { return typeof rec.lost[k] === 'string'; })) { rec.lost.by += ' ' + PAGE; ADOPT.push(rec.lost); }
       }
       takeState(r.state, true);
     } else { S.state = null; S.synced = ''; takeState(r.state, false); }
-    OWN.note(S.me, PAGE + '<' + (KIN !== PAGE ? KIN + '.' + (Number(rec.v) || 0) : ''));          // which copy this visit found in the phone (audit A61)
+    var note = PAGE + '<' + (KIN !== PAGE ? KIN + '.' + (Number(rec.v) || 0) : ''), has = false;
+    OWN.note(S.me, note);          // which copy this visit found in the phone (audit A61)
     LS.set('rti_num', n); KEPT = LS.set('rti_tok', S.pin) || !!LS.get('rti_tok'); LS.del('rti_pin');
     if (outMark() && LS.get('rti_tok') === S.pin) outMark('');          // the key of the sign out that did not end is not there any more: this one took its place
-    if (lost && lateOff(lost.key)) lateJoin(lost.work, sheet); else lost = null;          // it leaves the phone first: it is joined one time
+    /* The copy that this visit took can have that work inside already (has). And a page joins one lost work at a time: with another one that no save of its own has yet (rec.lost), the record of a box
+       waits in the phone for the next sign in (version 1.1.12) */
+    if (lost) has = hasOf([note].concat(OWN.notes(S.me)), PAGE, String(lost.work.st.page)) >= (Number(lost.work.st.v) || 0);
+    if (lost && lost.box && !has && ADOPT.some(function (a) { return a.apart; })) lost = null;
+    if (lost && lateOff(lost.key)) { if (!has) lateJoin(lost.work, sheet); } else lost = null;          // it leaves the phone first: it is joined one time
     audiosHere(r.audios);
     restoreQ(last, late || (lost && lost.work));
     LATE = !ALONE && lateKeys(S.me).length > 0;          // keepNow() writes the two records of the account in this same task, and takes these ones away (lateEnd)
     keepNow();
+    if (!PHONE_BAD) { if (late && lateFor.box) lateOff(lateFor.box); owedTidy(); }          // the record of a box that this visit took is in the records of the account now
     if (Q.length || dirty()) flush(true);
     home();
     });
@@ -3462,7 +3555,8 @@ function continueHere(n, me, sure) {
 function otherTab(live, gave) {          // gave: this tab handed the account over, with everything in the phone
   if (S.me === '' || !S.pin) return;
   var n = S.num, me = S.me, box = pack(live === true, gave === true);          // box: the work that only this tab has (audit A61; before, it was thrown away)
-  KEEP = 0; if (LATE) { lateOff(lateKey(me, TAB_ID)); LATE = false; }
+  KEEP = 0; if (box) lateBox(box);
+  if (LATE) { lateOff(lateKey(me, TAB_ID)); LATE = false; }
   /* what the activity of this tab still had to do must not draw over the notice (version 1.1.3, found with audit A30): before, a tab that
      lost its account in the middle of an answer went on to the next question, with no notice, and what was answered there was kept nowhere */
   if (RUN) RUN.cancelled = true;
@@ -3492,7 +3586,7 @@ function pack(live, gave) {
   var o = OWN.who(S.me), had = null, i, t, b;
   for (i = COPIES.length - 1; i >= 0 && !had; i--) if (!o || COPIES[i].at <= Number(o.t)) had = COPIES[i];
   if (!had) return null;
-  b = { num: S.num, pin: S.pin, me: S.me, dev: devId(), page: PAGE, kin: KIN, copies: COPIES, synced: S.synced, rev: S.rev, pends: PENDS, busy: false, live: live };
+  b = { num: S.num, pin: S.pin, me: S.me, dev: devId(), page: PAGE, kin: KIN, v: had.v, copies: COPIES, synced: S.synced, rev: S.rev, pends: PENDS, busy: false, live: live };
   t = tookOf(b);
   /* the tab that took the account has all of it: this tab gave it, or the other one says so. In any doubt there is a box: it finds out what the sheet has, and adds nothing twice. */
   if (o && had.kept && (t.sure ? t.v >= had.v : gave)) return null;
@@ -3505,7 +3599,7 @@ function pack(live, gave) {
    by = all of them, sure = their notes say it. guess: the last copy that the phone had when the account was taken. It is used when there is no note (a page of an earlier version, a record that was
    erased, a phone that refused it), and when a save of the sheet says that it comes from this visit and the notes do not say how (two tabs that opened at once: one note was lost). */
 function tookOf(b) {
-  var o = OWN.who(b.me), c = OWN.notes(b.me), at = -1, i, m, out = { me: b.me, v: 0, page: '', by: [], sure: false, guess: 0 };
+  var o = OWN.who(b.me), c = OWN.notes(b.me), at = -1, i, m, out = { me: b.me, own: b.page, v: 0, page: '', by: [], sure: false, guess: 0 };
   for (i = b.copies.length - 1; i >= 0 && !out.guess; i--) if (b.copies[i].kept && (!o || o.id === TAB_ID || b.copies[i].kept <= Number(o.t))) out.guess = b.copies[i].v;
   for (i = 0; i < c.length && at < 0; i++) if (c[i].slice(0, 4) === b.page + '<') at = i;
   if (at > 0) {
@@ -3553,6 +3647,7 @@ function owedJoin(b, st) {
 /* the sheet has everything of the box ('lost': it does not take it) */
 function owedEnd(b, how) {
   OWED = OWED.filter(function (x) { return x !== b; });
+  if (!how && !b.big && b.key) lateOff(b.key);          // what the sheet does not take waits in the phone for the next sign in (version 1.1.12)
   if (S.me === b.me && S.pin) { BACK_AT = 0; comeBack(); return; }          // the student signed in again in this tab: the page asks what is new
   if (S.me !== '' || !WAITS || WAITS.me !== b.me || WAITS.how !== 'owed' || !document.getElementById('othertab') || OWED.some(function (x) { return x.me === b.me; })) return;
   var n = WAITS.n;
@@ -3606,7 +3701,7 @@ function signOut() {
     var gone = dropKey();
     LS.del('rti_pin'); LS.del('rti_rank');
     try { LESSON.forget(); } catch (e0) {}        // which lessons this student saw (prototype, D-78): it leaves the phone with the rest
-    if (!ALONE) lateClear(S.me);
+    if (!ALONE) { lateClear(S.me); owedTidy(); }
     OWN.release(S.me);
     /* nothing of this student stays in the page: an empty state, so that a late answer of the sheet finds nothing to draw */
     Q = []; SENDING = 0; PENDS = []; S.pin = ''; S.synced = ''; S.me = ''; S.name = ''; S.notes = {}; S.feedback = null;
@@ -3682,6 +3777,7 @@ function frame(ctx, body) {
     body);
   /* a screen with its main button at the bottom keeps room for it under the card */
   if ($app.querySelector('.actbar')) $app.classList.add('hasbar');
+  if ($app.querySelector('#lessoncard')) $app.classList.add('haslesson');          // the picture of a lesson keeps its size on a computer (D-123)
   /* inside a mission, a game or a practice the top of the screen is short: the question and the keyboard need the room (decision D-62) */
   document.documentElement.classList.add('inrun');
 }
